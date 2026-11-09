@@ -1,0 +1,66 @@
+import React from 'react';
+import {
+  Unlock,
+  Star,
+  Zap,
+  Coffee,
+  Film,
+  Lightbulb,
+  Brain,
+  Heart,
+  Briefcase,
+  Flame,
+  Crown,
+  Gamepad2,
+  Stars,
+  Tv,
+  Trophy,
+  Scroll,
+  Music,
+  Sparkles,
+  HelpCircle,
+  MessagesSquare,
+  Ghost,
+  Languages,
+  Shield,
+  Smile,
+  Compass,
+  ScanFace,
+  FileQuestion,
+} from 'lucide-react';
+
+const ICON_REGISTRY: Record<string, React.ElementType> = {
+  Unlock,
+  Star,
+  Zap,
+  Coffee,
+  Film,
+  Lightbulb,
+  Brain,
+  Heart,
+  Briefcase,
+  Flame,
+  Crown,
+  Gamepad2,
+  Stars,
+  Tv,
+  Trophy,
+  Scroll,
+  Music,
+  Sparkles,
+  HelpCircle,
+  MessagesSquare,
+  Ghost,
+  Languages,
+  Shield,
+  Smile,
+  Compass,
+  ScanFace,
+  FileQuestion,
+};
+
+export function getIconComponent(iconName?: string | React.ElementType): React.ElementType {
+  if (!iconName) return Sparkles;
+  if (typeof iconName !== 'string') return iconName;
+  return ICON_REGISTRY[iconName] || Sparkles;
+}
