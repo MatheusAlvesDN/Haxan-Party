@@ -23,3 +23,4 @@ timeout /t 1 /nobreak >nul
 start "Häxan Party - APP" cmd /k "cd /d "%ROOT_DIR%\Haxan-Party-APP" && npm run dev"
 
 echo Todos os servicos foram iniciados em janelas separadas.
+

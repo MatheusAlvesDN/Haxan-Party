@@ -34,3 +34,4 @@ npm run dev &
 
 # Aguarda os processos
 wait
+

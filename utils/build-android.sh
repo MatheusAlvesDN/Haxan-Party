@@ -72,3 +72,4 @@ else
     echo "⚠️ O processo terminou, mas o APK não foi encontrado em: $APK_PATH"
 fi
 echo "==================================================="
+

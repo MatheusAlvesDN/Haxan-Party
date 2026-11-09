@@ -24,3 +24,4 @@ npm run build
 
 echo ""
 echo "✅ Build de todos os projetos finalizado com sucesso!"
+

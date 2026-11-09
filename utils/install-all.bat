@@ -41,3 +41,4 @@ echo [ERRO] Ocorreu uma falha durante a instalacao das dependencias.
 popd
 pause
 exit /b 1
+

@@ -41,3 +41,4 @@ echo [ERRO] Ocorreu uma falha durante o processo de build.
 popd
 pause
 exit /b 1
+

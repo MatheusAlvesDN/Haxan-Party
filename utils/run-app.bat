@@ -5,3 +5,4 @@ set "ROOT_DIR=%~dp0.."
 cd /d "%ROOT_DIR%\Haxan-Party-APP"
 echo 🚀 Iniciando Haxan-Party-APP (Dev Server)...
 npm run dev
+

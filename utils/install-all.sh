@@ -25,3 +25,4 @@ npm install
 
 echo ""
 echo "✅ Todas as dependências foram instaladas com sucesso!"
+
