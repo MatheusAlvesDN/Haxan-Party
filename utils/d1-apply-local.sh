@@ -23,3 +23,4 @@ npx wrangler d1 execute "$DB_NAME" --local --file=d1_full.sql
 
 echo ""
 echo "✅ Migração D1 (LOCAL) concluída com sucesso no banco '$DB_NAME'!"
+

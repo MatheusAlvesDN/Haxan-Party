@@ -38,3 +38,4 @@ echo.
 echo [ERRO] Falha ao executar a migracao D1 remota.
 pause
 exit /b 1
+
