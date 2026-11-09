@@ -68,3 +68,4 @@ Thumbs.db
 # Backup git directories
 .git_backup/
 **/.git_backup/
+

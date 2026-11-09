@@ -45,3 +45,4 @@ npm run cap:open:android
 
 ---
 Licenciado para uso pessoal / sob os termos definidos pelo autor.
+
