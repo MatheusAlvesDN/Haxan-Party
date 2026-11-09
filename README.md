@@ -4,31 +4,45 @@ Sistema completo para jogos sociais / party games em grupo (*Ito*, *Impostor*, *
 
 ## 📁 Estrutura do Repositório
 
-O projeto é organizado como um monorepo contendo os seguintes módulos:
+O projeto é estruturado com repositórios e submódulos Git para cada aplicação:
 
-- **[`ito-app`](./ito-app)**: Aplicativo mobile Android & iOS desenvolvido com **Capacitor**, **React** e **TypeScript**, otimizado para celulares com feedback háptico e animações táteis.
-- **[`ito-web`](./ito-web)**: Aplicação web desenvolvida com **Vite**, **React** e **Tailwind CSS**, permitindo jogar diretamente pelo navegador com suporte a salas e QR code.
-- **[`ito-backend`](./ito-backend)**: Backend serverless em **Cloudflare Workers** com **D1 Database**, WebSockets para multiplayer em tempo real, autenticação Google OAuth e sincronização em nuvem.
+- **[`Haxan-Party-APP`](./Haxan-Party-APP)**: Aplicativo mobile Android & iOS desenvolvido com **Capacitor**, **React** e **TypeScript**, otimizado para celulares com feedback háptico e animações táteis.
+- **[`Haxan-Party-WEB`](./Haxan-Party-WEB)**: Aplicação web desenvolvida com **Vite**, **React** e **Tailwind CSS**, permitindo jogar diretamente pelo navegador com suporte a salas e QR code.
+- **[`Haxan-Party-BackEnd`](./Haxan-Party-BackEnd)**: Backend serverless em **Cloudflare Workers** com **D1 Database**, WebSockets para multiplayer em tempo real, autenticação Google OAuth e sincronização em nuvem.
+- **[`utils`](./utils)**: Coleção de scripts utilitários (`.sh` e `.bat`) para orquestrar instalação, execução concorrente e compilação dos módulos.
 
 ## 🚀 Como Iniciar
 
-### 1. Backend (`ito-backend`)
+Você pode iniciar os serviços individualmente ou usar os utilitários da pasta `utils/`.
+
+### 1. Utilizando a pasta `utils/`
 ```bash
-cd ito-backend
+# Instalar dependências em todos os projetos:
+./utils/install-all.sh      # ou utils\install-all.bat no Windows
+
+# Executar todos os serviços juntos em desenvolvimento:
+./utils/run-all.sh          # ou utils\run-all.bat no Windows
+```
+
+### 2. Manualmente por módulo
+
+#### Backend (`Haxan-Party-BackEnd`)
+```bash
+cd Haxan-Party-BackEnd
 npm install
 npm run dev
 ```
 
-### 2. Frontend Web (`ito-web`)
+#### Frontend Web (`Haxan-Party-WEB`)
 ```bash
-cd ito-web
+cd Haxan-Party-WEB
 npm install
 npm run dev
 ```
 
-### 3. Aplicativo Mobile (`ito-app`)
+#### Aplicativo Mobile (`Haxan-Party-APP`)
 ```bash
-cd ito-app
+cd Haxan-Party-APP
 npm install
 npm run dev
 # Para rodar no Android:
@@ -45,4 +59,3 @@ npm run cap:open:android
 
 ---
 Licenciado para uso pessoal / sob os termos definidos pelo autor.
-
