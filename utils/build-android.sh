@@ -63,11 +63,15 @@ chmod +x gradlew
 ./gradlew assembleDebug
 
 APK_PATH="$APP_DIR/android/app/build/outputs/apk/debug/app-debug.apk"
+WEB_PUBLIC_APK="$ROOT_DIR/Haxan-Party-WEB/public/haxan-party.apk"
 echo ""
 echo "==================================================="
 if [ -f "$APK_PATH" ]; then
     echo "🎉 APK gerado com sucesso!"
     echo "📍 Localização: $APK_PATH"
+    mkdir -p "$ROOT_DIR/Haxan-Party-WEB/public"
+    cp -f "$APK_PATH" "$WEB_PUBLIC_APK"
+    echo "📦 APK disponibilizado para download no FrontEnd: $WEB_PUBLIC_APK"
 else
     echo "⚠️ O processo terminou, mas o APK não foi encontrado em: $APK_PATH"
 fi

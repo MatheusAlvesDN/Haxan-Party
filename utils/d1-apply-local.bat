@@ -6,7 +6,7 @@ set "ROOT_DIR=%~dp0.."
 set "BACKEND_DIR=%ROOT_DIR%\Haxan-Party-BackEnd"
 
 set "DB_NAME=%~1"
-if "%DB_NAME%"=="" set "DB_NAME=ito-db"
+if "%DB_NAME%"=="" set "DB_NAME=haxan-party"
 
 cd /d "%BACKEND_DIR%"
 

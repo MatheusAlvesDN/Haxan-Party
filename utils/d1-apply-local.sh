@@ -4,7 +4,7 @@ set -e
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BACKEND_DIR="$ROOT_DIR/Haxan-Party-BackEnd"
 
-DB_NAME="${1:-ito-db}"
+DB_NAME="${1:-haxan-party}"
 
 echo "==================================================="
 echo "🗄️  Executando Migração Completa D1 (LOCAL)"

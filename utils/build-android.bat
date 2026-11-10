@@ -152,6 +152,12 @@ if not exist "%APK_PATH%" goto :no_apk
 echo  APK gerado com sucesso em:
 echo  %APK_PATH%
 echo(
+set "WEB_PUBLIC_DIR=%ROOT_DIR%\Haxan-Party-WEB\public"
+if not exist "%WEB_PUBLIC_DIR%" mkdir "%WEB_PUBLIC_DIR%"
+copy /y "%APK_PATH%" "%WEB_PUBLIC_DIR%\haxan-party.apk" >nul
+echo  APK disponibilizado para download no FrontEnd:
+echo  %WEB_PUBLIC_DIR%\haxan-party.apk
+echo(
 set "OPEN_EXPLORER=N"
 set /p OPEN_EXPLORER="Deseja abrir a pasta onde o APK foi gerado? (S/N): "
 if /i "%OPEN_EXPLORER%"=="S" explorer.exe /select,"%APK_PATH%"

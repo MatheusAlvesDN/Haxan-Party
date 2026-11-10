@@ -6,36 +6,38 @@ set "ROOT_DIR=%~dp0.."
 set "BACKEND_DIR=%ROOT_DIR%\Haxan-Party-BackEnd"
 
 set "DB_NAME=%~1"
-if "%DB_NAME%"=="" set "DB_NAME=ito-db"
+if "%DB_NAME%"=="" set "DB_NAME=haxan-party"
+
+set "SQL_FILE=%~2"
+if "%SQL_FILE%"=="" set "SQL_FILE=d1_seed.sql"
 
 cd /d "%BACKEND_DIR%"
 
 echo ===================================================
-echo  Executando Migracao Completa D1 (REMOTO)
+echo  Executando SQL no Cloudflare D1 (REMOTO)
 echo  Banco de dados: %DB_NAME%
-echo  Arquivo: d1_full.sql
+echo  Arquivo: %SQL_FILE%
 echo ===================================================
 echo.
 
-if not exist "d1_full.sql" (
-    echo [ERRO] Arquivo d1_full.sql nao encontrado!
+if not exist "%SQL_FILE%" (
+    echo [ERRO] Arquivo %SQL_FILE% nao encontrado!
     pause
     exit /b 1
 )
 
-call npx wrangler d1 execute %DB_NAME% --remote --file=d1_full.sql
+call npx wrangler d1 execute %DB_NAME% --remote --file=%SQL_FILE%
 if errorlevel 1 goto error
 
 echo.
 echo ===================================================
-echo  Migracao D1 (REMOTO) concluida com sucesso!
+echo  Execucao D1 (REMOTO) concluida com sucesso!
 echo ===================================================
 pause
 exit /b 0
 
 :error
 echo.
-echo [ERRO] Falha ao executar a migracao D1 remota.
+echo [ERRO] Falha ao executar no D1 remoto.
 pause
 exit /b 1
-

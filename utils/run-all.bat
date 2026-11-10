@@ -9,8 +9,8 @@ echo  Iniciando todos os servicos do Häxan Party
 echo ===================================================
 echo.
 echo Abrindo janelas dedicadas para cada servico:
-echo  1. Haxan-Party-BackEnd (porta 8787)
-echo  2. Haxan-Party-WEB (porta 5173)
+echo  1. Haxan-Party-BackEnd (porta 9999)
+echo  2. Haxan-Party-WEB (porta 9998)
 echo  3. Haxan-Party-APP (porta 5174)
 echo.
 
