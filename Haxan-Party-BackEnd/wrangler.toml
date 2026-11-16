@@ -1,0 +1,38 @@
+name = "haxan-party-backend"
+main = "src/index.ts"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+account_id = "35c1a2a02bb0619469f5c89ffe75bc51"
+
+[dev]
+port = 9999
+ip = "0.0.0.0"
+
+[vars]
+# Origens permitidas (separadas por vírgula). capacitor/localhost cobrem o app Android.
+ALLOWED_ORIGINS = "https://party.haxan.com.br,http://localhost:9998,http://localhost:5173,https://localhost,capacitor://localhost,http://localhost"
+# Client IDs do Google aceitos no ID token (web + android), separados por vírgula
+GOOGLE_CLIENT_IDS = ""
+AI_DAILY_LIMIT_USER = "20"
+AI_DAILY_LIMIT_GUEST = "3"
+# Telefone Sem Fio: máx. de chamadas de tradução por execução (plano free dos Workers limita a 50 subrequests)
+TRANSLATOR_MAX_CALLS = "120"
+TRANSLATOR_DAILY_LIMIT = "50"
+
+# Secrets (wrangler secret put ...): JWT_SECRET, GEMINI_API_KEY
+# Para dev local, crie .dev.vars com JWT_SECRET=... e GEMINI_API_KEY=...
+
+[[d1_databases]]
+binding = "DB"
+database_name = "haxan-party"
+database_id = "2648b710-1883-4837-8a48-c42de95ce719"
+migrations_dir = "migrations"
+remote = true
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "RoomDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RoomDO"]
