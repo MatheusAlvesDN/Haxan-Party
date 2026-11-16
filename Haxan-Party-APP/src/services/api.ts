@@ -18,8 +18,8 @@ export class ApiError extends Error {
   }
 }
 
-/** true quando o erro é de rede (sem internet / servidor fora). */
-export const isNetworkError = (err: unknown) => !(err instanceof ApiError);
+/** true quando o erro é de rede (sem internet / servidor fora / CORS). */
+export const isNetworkError = (err: unknown) => err instanceof TypeError;
 
 let refreshing: Promise<boolean> | null = null;
 
