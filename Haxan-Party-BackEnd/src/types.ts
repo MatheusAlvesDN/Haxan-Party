@@ -4,6 +4,7 @@ export interface Env {
   DB: D1Database;
   ROOMS: DurableObjectNamespace<RoomDO>;
   JWT_SECRET: string;
+  ADMIN_SECRET?: string;
   GEMINI_API_KEY?: string;
   GOOGLE_CLIENT_IDS?: string;
   ALLOWED_ORIGINS?: string;

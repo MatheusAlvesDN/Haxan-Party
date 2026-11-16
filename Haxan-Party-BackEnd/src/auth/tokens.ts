@@ -53,3 +53,24 @@ export async function consumeRefreshToken(env: Env, token: string): Promise<stri
 export async function revokeRefreshToken(env: Env, token: string): Promise<void> {
   await env.DB.prepare('UPDATE refresh_tokens SET revoked = 1 WHERE token_hash = ?').bind(await sha256Hex(token)).run();
 }
+
+const ADMIN_TTL = 12 * 3600; // 12 horas
+
+export async function signAdminToken(env: Env): Promise<string> {
+  return new SignJWT({ role: 'admin' })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setSubject('admin')
+    .setIssuedAt()
+    .setExpirationTime(`${ADMIN_TTL}s`)
+    .setIssuer('ito-backend')
+    .sign(key(env));
+}
+
+export async function verifyAdminToken(env: Env, token: string): Promise<boolean> {
+  try {
+    const { payload } = await jwtVerify(token, key(env), { issuer: 'ito-backend', algorithms: ['HS256'] });
+    return payload.sub === 'admin' && payload.role === 'admin';
+  } catch {
+    return false;
+  }
+}

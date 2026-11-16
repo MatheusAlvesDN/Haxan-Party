@@ -13,6 +13,7 @@ import { rooms } from './routes/rooms';
 import { translator } from './routes/translator';
 import { friends } from './routes/friends';
 import { invites } from './routes/invites';
+import { admin } from './routes/admin';
 
 export { RoomDO } from './rooms/RoomDO';
 
@@ -45,6 +46,7 @@ v1.route('/rooms', rooms);
 v1.route('/translator', translator);
 v1.route('/friends', friends);
 v1.route('/invites', invites);
+v1.route('/admin', admin);
 app.route('/api/v1', v1);
 
 app.notFound((c) => c.json({ detail: 'Não encontrado' }, 404));

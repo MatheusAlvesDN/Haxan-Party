@@ -1,2 +1,3 @@
 JWT_SECRET=troque-por-uma-string-aleatoria-longa
+ADMIN_SECRET=troque-por-uma-senha-admin-forte
 GEMINI_API_KEY=
