@@ -85,14 +85,14 @@ export function ItemsManager({ theme, onCountChange }: ItemsManagerProps) {
       if (isImpostor) {
         const s = item as ScenarioItem;
         return (
-          s.honest.toLowerCase().includes(q) ||
-          s.impostorVariations.some((v) => v.toLowerCase().includes(q))
+          (s.honest ?? '').toLowerCase().includes(q) ||
+          (s.impostorVariations ?? []).some((v) => v.toLowerCase().includes(q))
         );
       }
       if (isWhoami) {
-        return (item as PersonalityItem).name.toLowerCase().includes(q);
+        return ((item as PersonalityItem).name ?? '').toLowerCase().includes(q);
       }
-      return (item as QuestionItem).content.toLowerCase().includes(q);
+      return ((item as QuestionItem).content ?? '').toLowerCase().includes(q);
     });
   }, [items, search, isImpostor, isWhoami]);
 
@@ -149,8 +149,8 @@ export function ItemsManager({ theme, onCountChange }: ItemsManagerProps) {
     setEditingId(item.id);
     if (isImpostor) {
       const s = item as ScenarioItem;
-      setEditText(s.honest);
-      setEditVariations(s.impostorVariations.join(', '));
+      setEditText(s.honest ?? '');
+      setEditVariations((s.impostorVariations ?? []).join(', '));
     } else if (isWhoami) {
       setEditText((item as PersonalityItem).name);
     } else {
@@ -374,10 +374,10 @@ export function ItemsManager({ theme, onCountChange }: ItemsManagerProps) {
                   ) : isImpostor ? (
                     <div>
                       <div className="text-sm font-semibold text-white">
-                        {(item as ScenarioItem).honest}
+                        {(item as ScenarioItem).honest ?? ''}
                       </div>
                       <div className="flex flex-wrap gap-1.5 mt-1.5">
-                        {(item as ScenarioItem).impostorVariations.map((v, idx) => (
+                        {((item as ScenarioItem).impostorVariations ?? []).map((v, idx) => (
                           <span
                             key={idx}
                             className="rounded-md bg-slate-800 px-2 py-0.5 text-xs text-slate-300"

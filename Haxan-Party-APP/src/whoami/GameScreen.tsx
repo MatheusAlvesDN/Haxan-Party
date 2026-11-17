@@ -18,6 +18,8 @@ import {
   Crown,
   ChevronRight,
   Power,
+  Swords,
+  Check,
 } from 'lucide-react';
 import type { GameScreenProps } from '../game/useGameRoom';
 import { seatName, seatAvatar, useCountdown, useOnChange, formatTime } from '../game/useGameRoom';
@@ -30,7 +32,7 @@ import { getAvatarUrl } from '../utils/avatarService';
 export default function GameScreenWhoAmI({ room, view, send, onExit, onEndGame, isMuted, toggleMute }: GameScreenProps<WhoAmIView>) {
   const isOnline = room.kind === 'online';
   const canControl = room.canControl;
-  const { phase, matchNumber, currentRound, players, history } = view;
+  const { phase, assaultMode, maxRounds, matchNumber, currentRound, players, history } = view;
 
   const act = (action: WhoAmIAction) => send(action);
   const nameOf = (id: string) => seatName(room, id);
@@ -143,7 +145,11 @@ export default function GameScreenWhoAmI({ room, view, send, onExit, onEndGame, 
                 </p>
               </div>
               <div className="flex items-center justify-center gap-3 mt-2 text-xs font-bold text-amber-700 font-outfit">
-                <span>{champion.totalRounds} rodadas totais</span>
+                <span>
+                  {assaultMode
+                    ? `${champion.totalScore ?? champion.totalRounds} pts totais`
+                    : `${champion.totalRounds} rodadas totais`}
+                </span>
                 <span>•</span>
                 <span>{champion.matchesGuessed} de {champion.totalMatches} acertos</span>
               </div>
@@ -205,10 +211,12 @@ export default function GameScreenWhoAmI({ room, view, send, onExit, onEndGame, 
                           ? 'text-amber-700 bg-amber-100 border border-amber-300'
                           : 'text-emerald-700 bg-emerald-50 border border-emerald-200'
                       }`}>
-                        {p.totalRounds} {p.totalRounds === 1 ? 'rodada' : 'rodadas'}
+                        {assaultMode
+                          ? `${p.totalScore ?? p.totalRounds} pts`
+                          : `${p.totalRounds} ${p.totalRounds === 1 ? 'rodada' : 'rodadas'}`}
                       </div>
                       <span className="text-[10px] text-slate-400 font-medium block mt-0.5">
-                        Média: {(p.totalRounds / (p.totalMatches || 1)).toFixed(1)} / partida
+                        Média: {((assaultMode ? (p.totalScore ?? p.totalRounds) : p.totalRounds) / (p.totalMatches || 1)).toFixed(1)} / partida
                       </span>
                     </div>
                   </div>
@@ -226,7 +234,7 @@ export default function GameScreenWhoAmI({ room, view, send, onExit, onEndGame, 
                               : 'bg-red-50 text-red-600 border-red-200'
                           }`}
                         >
-                          P{h.matchNumber}: {h.rounds}r
+                          P{h.matchNumber}: {assaultMode ? `${h.score ?? h.rounds}pts` : `${h.rounds}r`}
                         </span>
                       ))}
                     </div>
@@ -275,8 +283,10 @@ export default function GameScreenWhoAmI({ room, view, send, onExit, onEndGame, 
   // ------------------------------------------------------------------
   if (phase === 'ended') {
     const results = history.find((h) => h.matchNumber === matchNumber)?.results ?? [];
-    // Ordenação só para exibição: quem acertou primeiro (menos rodadas), depois quem errou
     const sortedPlayers = [...results].sort((a, b) => {
+      if (assaultMode) {
+        return (a.score ?? a.roundsToGuess) - (b.score ?? b.roundsToGuess);
+      }
       if (a.guessed && !b.guessed) return -1;
       if (!a.guessed && b.guessed) return 1;
       if (a.guessed && b.guessed) return a.roundsToGuess - b.roundsToGuess;
@@ -292,7 +302,11 @@ export default function GameScreenWhoAmI({ room, view, send, onExit, onEndGame, 
             <Trophy size={60} className="text-amber-500 drop-shadow-sm" />
           </div>
           <h2 className="text-3xl font-black mb-1 text-center font-outfit text-slate-900">Fim da Partida {matchNumber}!</h2>
-          <p className="text-slate-500 mb-4 text-center text-sm font-medium">Veja quem adivinhou em menos rodadas nesta partida:</p>
+          <p className="text-slate-500 mb-4 text-center text-sm font-medium">
+            {assaultMode
+              ? 'Menor pontuação vence! (Suas perguntas + diferença do alvo até 11)'
+              : 'Veja quem adivinhou em menos rodadas nesta partida:'}
+          </p>
 
           {totalMatches > 0 && (
             <div className="w-full max-w-md bg-white border border-slate-200/80 px-4 py-2.5 rounded-2xl mb-4 flex items-center justify-between shadow-card">
@@ -314,16 +328,17 @@ export default function GameScreenWhoAmI({ room, view, send, onExit, onEndGame, 
           <div className="w-full max-w-md space-y-3 mb-6 overflow-y-auto max-h-[38vh] pr-1">
             {sortedPlayers.map((p, i) => {
               const rank = i + 1;
-              const isFirst = p.guessed && rank === 1;
-              const isSecond = p.guessed && rank === 2;
-              const isThird = p.guessed && rank === 3;
+              const isRanked = assaultMode || p.guessed;
+              const isFirst = isRanked && rank === 1;
+              const isSecond = isRanked && rank === 2;
+              const isThird = isRanked && rank === 3;
               const name = nameOf(p.seatId);
 
               return (
                 <div
                   key={p.seatId}
                   className={`p-4 rounded-2xl flex items-center justify-between border-2 transition-all duration-200 ${
-                    p.guessed
+                    isRanked
                       ? isFirst
                         ? 'bg-amber-50/80 border-amber-300 shadow-card'
                         : isSecond
@@ -335,7 +350,7 @@ export default function GameScreenWhoAmI({ room, view, send, onExit, onEndGame, 
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    {p.guessed ? (
+                    {isRanked ? (
                       <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-black text-sm font-outfit shrink-0 shadow-sm ${
                         isFirst
                           ? 'bg-gradient-to-br from-amber-400 to-yellow-500 text-slate-950 ring-2 ring-amber-300/40'
@@ -362,10 +377,28 @@ export default function GameScreenWhoAmI({ room, view, send, onExit, onEndGame, 
                     <div>
                       <p className="font-bold text-lg font-outfit text-slate-900 leading-snug">{name}</p>
                       <p className="text-xs text-slate-500 mt-0.5 font-medium">Era: <span className="font-bold text-slate-800">{p.personality}</span></p>
+                      {assaultMode && p.targetSeatId && (
+                        <p className="text-[11px] text-slate-500 mt-0.5 font-medium">
+                          Escolheu <strong className="text-slate-700">{nameOf(p.targetSeatId)}</strong> ({p.targetRoundsToGuess ?? 21}ª • <span className={p.targetPenalty === 0 ? 'text-emerald-600 font-bold' : 'text-orange-600 font-bold'}>+{p.targetPenalty ?? 0}</span>)
+                        </p>
+                      )}
                     </div>
                   </div>
 
-                  {p.guessed ? (
+                  {assaultMode ? (
+                    <div className="text-right shrink-0">
+                      <div className={`flex items-center gap-1 font-black text-xs px-3 py-1 rounded-full font-outfit uppercase tracking-wider ${
+                        isFirst
+                          ? 'text-amber-800 bg-amber-100 border border-amber-300'
+                          : 'text-orange-700 bg-orange-50 border border-orange-200'
+                      }`}>
+                        <span>{p.score ?? p.roundsToGuess} pts</span>
+                      </div>
+                      <span className="text-[10px] text-slate-400 font-medium block mt-1">
+                        {p.guessed ? `${p.roundsToGuess}ª` : 'Não acertou (21)'} + {p.targetPenalty ?? 0}
+                      </span>
+                    </div>
+                  ) : p.guessed ? (
                     <div className="text-right shrink-0">
                       <div className={`flex items-center gap-1 font-black text-xs px-3 py-1 rounded-full font-outfit uppercase tracking-wider ${
                         isFirst
@@ -418,6 +451,175 @@ export default function GameScreenWhoAmI({ room, view, send, onExit, onEndGame, 
               <Home size={16} /> Voltar ao Início
             </button>
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ------------------------------------------------------------------
+  // RENDER CHOOSING PHASE (Modo Assalto — escolher personagem do outro)
+  // ------------------------------------------------------------------
+  if (phase === 'choosing') {
+    if (!isOnline) {
+      const pass = view.pass;
+      if (!pass || !pass.targetSeatId) {
+        return (
+          <div className="flex-1 flex flex-col bg-[#F5F7FB] text-slate-800 relative h-full overflow-hidden font-sans">
+            {header(<span className="font-black text-lg tracking-wide uppercase font-outfit text-slate-900">MODO ASSALTO</span>)}
+            <div className="flex-1 flex items-center justify-center p-6 text-center">
+              <span className="text-xs text-slate-500 font-black uppercase tracking-wider font-outfit animate-pulse">Preparando opções...</span>
+            </div>
+          </div>
+        );
+      }
+
+      const chooserName = nameOf(pass.seatId);
+      const chooserAvatar = avatarOf(pass.seatId);
+      const targetName = nameOf(pass.targetSeatId);
+      const targetAvatar = avatarOf(pass.targetSeatId);
+
+      return (
+        <div className="flex-1 flex flex-col bg-[#F5F7FB] text-slate-800 relative h-full overflow-hidden font-sans">
+          {header(
+            <div className="flex flex-col items-center flex-1">
+              <span className="font-black text-lg tracking-wide uppercase font-outfit text-slate-900">MODO ASSALTO</span>
+            </div>,
+            <div className="text-xs font-black bg-orange-100 border border-orange-200 px-3 py-1.5 rounded-full text-orange-700 font-outfit">
+              {pass.index + 1} de {pass.total}
+            </div>,
+          )}
+
+          <div className="flex-1 overflow-y-auto p-6 flex flex-col items-center justify-center gap-5 text-center animate-fade-in">
+            {!pass.revealed ? (
+              <>
+                <div className="w-24 h-24 rounded-full overflow-hidden bg-white border-4 border-orange-100 shadow-card shrink-0">
+                  <img src={chooserAvatar} alt={chooserName} className="w-full h-full object-cover" />
+                </div>
+                <h2 className="text-2xl font-black text-slate-900 font-outfit">Vez de {chooserName}</h2>
+                <div className="bg-orange-50 border-2 border-orange-200 rounded-3xl p-6 shadow-card max-w-xs w-full">
+                  <p className="text-orange-600 font-black text-sm mb-2 flex items-center justify-center gap-1.5 uppercase tracking-wider font-outfit">
+                    <Swords size={18} /> Escolha Secreta
+                  </p>
+                  <p className="text-slate-700 text-xs sm:text-sm font-medium leading-relaxed">
+                    Só <strong className="text-slate-900">{chooserName}</strong> pode olhar! Você vai escolher o personagem de{' '}
+                    <strong className="text-orange-700">{targetName}</strong>.
+                  </p>
+                </div>
+                <button
+                  onClick={() => tap({ type: 'PASS_REVEAL' }, 'flip', 100)}
+                  className="w-full max-w-xs mt-2 py-4 bg-orange-500 hover:bg-orange-600 text-white rounded-2xl font-black text-lg flex items-center justify-center gap-2 transition-all shadow-md active:scale-95 font-outfit"
+                >
+                  <Eye size={22} /> Ver 4 Opções
+                </button>
+              </>
+            ) : (
+              <>
+                <div className="flex items-center gap-3 bg-white px-4 py-3 rounded-2xl border border-slate-200 shadow-sm max-w-xs w-full">
+                  <img src={targetAvatar} alt={targetName} className="w-10 h-10 rounded-full border border-orange-200 object-cover shrink-0" />
+                  <div className="text-left min-w-0">
+                    <p className="text-[10px] font-black uppercase tracking-wider text-orange-600 font-outfit">Escolhendo para</p>
+                    <p className="text-base font-black text-slate-900 truncate font-outfit">{targetName}</p>
+                  </div>
+                </div>
+                <p className="text-xs text-slate-500 font-medium max-w-xs">
+                  Escolha o personagem que você acha que <strong>{targetName}</strong> acertará mais perto da <strong>11ª pergunta</strong>:
+                </p>
+                <div className="w-full max-w-xs space-y-2.5">
+                  {(pass.options ?? []).map((option) => (
+                    <button
+                      key={option}
+                      onClick={() => tap({ type: 'CHOOSE_PERSONALITY', personality: option }, 'pop', 80)}
+                      className="w-full py-4 px-5 bg-white hover:bg-orange-50 border-2 border-slate-200 hover:border-orange-400 rounded-2xl font-black text-base text-slate-800 shadow-sm transition-all active:scale-95 font-outfit flex items-center justify-between"
+                    >
+                      <span className="truncate">{option}</span>
+                      <ArrowRight size={18} className="text-orange-500 shrink-0" />
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    // Online choosing phase
+    const choice = view.assaultChoice;
+    const targetName = choice ? nameOf(choice.targetSeatId) : '';
+    const targetAvatar = choice ? avatarOf(choice.targetSeatId) : '';
+
+    return (
+      <div className="flex-1 flex flex-col bg-[#F5F7FB] text-slate-800 relative h-full overflow-hidden font-sans">
+        {header(
+          <div className="flex flex-col items-center flex-1">
+            <span className="font-black text-lg tracking-wide uppercase font-outfit text-slate-900">MODO ASSALTO</span>
+          </div>,
+        )}
+
+        <div className="flex-1 overflow-y-auto p-6 flex flex-col items-center justify-center gap-5 text-center animate-fade-in">
+          {choice && !choice.chosen ? (
+            <>
+              <div className="flex items-center gap-3 bg-white px-4 py-3 rounded-2xl border border-orange-200 shadow-sm max-w-xs w-full">
+                <img src={targetAvatar} alt={targetName} className="w-12 h-12 rounded-full border-2 border-orange-300 object-cover shrink-0" />
+                <div className="text-left min-w-0">
+                  <p className="text-[10px] font-black uppercase tracking-wider text-orange-600 font-outfit">Você escolhe para</p>
+                  <p className="text-lg font-black text-slate-900 truncate font-outfit">{targetName}</p>
+                </div>
+              </div>
+              <p className="text-xs text-slate-500 font-medium max-w-xs">
+                Selecione 1 das 4 opções. Quanto mais perto da <strong>11ª pergunta</strong> {targetName} acertar, melhor para você!
+              </p>
+              <div className="w-full max-w-xs space-y-2.5">
+                {choice.options.map((option) => (
+                  <button
+                    key={option}
+                    onClick={() => tap({ type: 'CHOOSE_PERSONALITY', personality: option }, 'pop', 80)}
+                    className="w-full py-4 px-5 bg-white hover:bg-orange-50 border-2 border-slate-200 hover:border-orange-400 rounded-2xl font-black text-base text-slate-800 shadow-sm transition-all active:scale-95 font-outfit flex items-center justify-between"
+                  >
+                    <span className="truncate">{option}</span>
+                    <ArrowRight size={18} className="text-orange-500 shrink-0" />
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <div className="w-full max-w-xs space-y-4">
+              {choice?.chosen && (
+                <div className="bg-emerald-50 border-2 border-emerald-200 rounded-3xl p-5 shadow-card">
+                  <p className="text-[11px] font-black uppercase tracking-wider text-emerald-600 font-outfit mb-1">
+                    Escolha confirmada!
+                  </p>
+                  <p className="text-sm text-slate-600 font-medium">
+                    Você escolheu <strong className="text-slate-900">{choice.chosen}</strong> para{' '}
+                    <strong className="text-emerald-700">{targetName}</strong>.
+                  </p>
+                </div>
+              )}
+
+              <div className="bg-white border border-slate-200 rounded-3xl p-4 shadow-card text-left space-y-2">
+                <p className="text-[11px] font-black uppercase tracking-wider text-slate-400 font-outfit mb-2">
+                  Status dos jogadores
+                </p>
+                {players.map((p) => (
+                  <div key={p.seatId} className="flex items-center justify-between py-1.5 border-b last:border-b-0 border-slate-100">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <img src={avatarOf(p.seatId)} alt={nameOf(p.seatId)} className="w-7 h-7 rounded-full object-cover shrink-0" />
+                      <span className="text-sm font-bold text-slate-800 truncate">{nameOf(p.seatId)}</span>
+                    </div>
+                    {p.hasChosen ? (
+                      <span className="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0">
+                        <Check size={12} /> Pronto
+                      </span>
+                    ) : (
+                      <span className="text-[11px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full animate-pulse shrink-0">
+                        Escolhendo...
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -523,11 +725,17 @@ export default function GameScreenWhoAmI({ room, view, send, onExit, onEndGame, 
       {isOnline && <ReactionsOverlay />}
       {header(<span className="font-black text-xl text-slate-900 font-outfit">Dicas & Personagens</span>)}
 
-      <div className="p-3 bg-emerald-50 border-b border-emerald-100 text-center shrink-0 flex items-center justify-between px-4">
-        <span className="text-[11px] font-black uppercase tracking-wider font-outfit text-emerald-700 bg-emerald-100/80 border border-emerald-200 px-2.5 py-0.5 rounded-full shrink-0">
-          Partida {matchNumber}
+      <div className={`p-3 border-b text-center shrink-0 flex items-center justify-between px-4 ${
+        assaultMode ? 'bg-orange-50 border-orange-100' : 'bg-emerald-50 border-emerald-100'
+      }`}>
+        <span className={`text-[11px] font-black uppercase tracking-wider font-outfit border px-2.5 py-0.5 rounded-full shrink-0 ${
+          assaultMode
+            ? 'text-orange-700 bg-orange-100/80 border-orange-200'
+            : 'text-emerald-700 bg-emerald-100/80 border-emerald-200'
+        }`}>
+          {assaultMode ? `Assalto • Alvo 11ª` : `Partida ${matchNumber}`}
         </span>
-        <p className="text-emerald-800 text-xs sm:text-sm font-semibold font-sans px-2">
+        <p className={`text-xs sm:text-sm font-semibold font-sans px-2 ${assaultMode ? 'text-orange-900' : 'text-emerald-800'}`}>
           {isOnline
             ? 'Olhe para seus amigos! Você vê os personagens deles, mas o seu está oculto.'
             : "Deem as dicas! Toque em 'Revelar' para conferir os personagens."}
@@ -540,18 +748,19 @@ export default function GameScreenWhoAmI({ room, view, send, onExit, onEndGame, 
         <div className="bg-white border border-slate-200/80 px-4 py-3 rounded-2xl shadow-card flex items-center justify-between">
           <div>
             <div className="flex items-center gap-1.5 text-[10px] text-slate-400 font-black uppercase tracking-wider font-outfit">
-              <span className="w-2 h-2 rounded-full bg-emerald-500" />
-              Partida {matchNumber} • Rodada
+              <span className={`w-2 h-2 rounded-full ${assaultMode ? 'bg-orange-500' : 'bg-emerald-500'}`} />
+              Partida {matchNumber} • {assaultMode ? 'Pergunta' : 'Rodada'}
             </div>
             <div className="text-xl font-black font-outfit text-slate-900 tracking-wide mt-0.5">
-              Rodada {currentRound}
+              {assaultMode ? `Pergunta ${currentRound}/${maxRounds ?? 21}` : `Rodada ${currentRound}`}
             </div>
           </div>
 
           {canControl && (
             <button
               onClick={() => tap({ type: 'NEXT_ROUND' })}
-              className="py-1.5 px-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl transition-all active:scale-95 text-xs font-bold font-outfit flex items-center gap-1 shadow-sm"
+              disabled={maxRounds !== null && currentRound >= maxRounds}
+              className="py-1.5 px-3 bg-emerald-50 hover:bg-emerald-100 disabled:opacity-40 disabled:pointer-events-none text-emerald-700 border border-emerald-200 rounded-xl transition-all active:scale-95 text-xs font-bold font-outfit flex items-center gap-1 shadow-sm"
             >
               <span>+ Próxima</span>
               <ChevronRight size={14} />
@@ -650,7 +859,8 @@ export default function GameScreenWhoAmI({ room, view, send, onExit, onEndGame, 
                         <span className="text-xs px-1 text-slate-800 font-black min-w-[16px] text-center">{p.roundsToGuess ?? 1}</span>
                         <button
                           onClick={() => tap({ type: 'ADJUST_ROUNDS', seatId: p.seatId, delta: 1 }, 'tick', 40)}
-                          className="w-5 h-5 flex items-center justify-center hover:bg-slate-200 rounded text-slate-600 text-xs font-bold transition-colors"
+                          disabled={maxRounds !== null && (p.roundsToGuess ?? 1) >= maxRounds}
+                          className="w-5 h-5 flex items-center justify-center hover:bg-slate-200 disabled:opacity-40 rounded text-slate-600 text-xs font-bold transition-colors"
                           title="Aumentar rodada"
                         >
                           <Plus size={11} />

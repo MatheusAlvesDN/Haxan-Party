@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ChevronLeft, Plus, Trash2, X, Sparkles, ScanFace, ArrowRight, Check } from 'lucide-react';
+import { ChevronLeft, Plus, Trash2, X, Sparkles, ScanFace, ArrowRight, Check, Swords } from 'lucide-react';
 import { api } from '../services/api';
 import type { WhoAmITheme } from '../types/game';
 import { triggerVibration } from '../utils/haptics';
@@ -9,10 +9,11 @@ import { TagChip } from '../components/common/TagChip';
 
 interface Props {
   onBack: () => void;
-  onStart: (themes: WhoAmITheme[]) => void;
+  onStart: (themes: WhoAmITheme[], config?: { assaultMode: boolean }) => void;
 }
 
 export default function ThemeSelectionWhoAmI({ onBack, onStart }: Props) {
+  const [assaultMode, setAssaultMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set(['historico']));
   const [dbThemes, setDbThemes] = useState<WhoAmITheme[]>([]);
   const [customThemes, setCustomThemes] = useState<WhoAmITheme[]>([]);
@@ -178,6 +179,55 @@ export default function ThemeSelectionWhoAmI({ onBack, onStart }: Props) {
         className="flex-1 overflow-y-auto p-6 space-y-3.5 max-w-md mx-auto w-full"
         style={{ paddingBottom: 'max(8rem, calc(7rem + env(safe-area-inset-bottom, 0px)))' }}
       >
+        {/* Seletor de Modo Assalto */}
+        <div
+          onClick={() => {
+            triggerVibration(30);
+            setAssaultMode((v) => !v);
+          }}
+          className={`w-full rounded-3xl p-4 border-2 transition-all cursor-pointer flex items-center justify-between gap-3 bg-white shadow-card ${
+            assaultMode ? 'border-orange-500 ring-2 ring-orange-500/20 bg-orange-50/30' : 'border-slate-100 hover:border-slate-200'
+          }`}
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
+              assaultMode ? 'bg-orange-500 text-white' : 'bg-orange-50 text-orange-500'
+            }`}>
+              <Swords size={22} />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h3 className="font-black text-sm text-slate-800">Modo Assalto</h3>
+                <span className="bg-orange-100 text-orange-700 text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">
+                  Novo
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-500 font-medium leading-snug mt-0.5">
+                Escolha o personagem do outro entre 4 opções. Até 21 perguntas — acertar na 11ª dá +0!
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            aria-label="Ativar Modo Assalto"
+            onClick={(e) => {
+              e.stopPropagation();
+              triggerVibration(30);
+              setAssaultMode((v) => !v);
+            }}
+            className={`w-12 h-7 rounded-full p-1 transition-colors shrink-0 ${
+              assaultMode ? 'bg-orange-500' : 'bg-slate-200'
+            }`}
+          >
+            <div
+              className={`w-5 h-5 bg-white rounded-full shadow-md transition-transform ${
+                assaultMode ? 'translate-x-5' : 'translate-x-0'
+              }`}
+            />
+          </button>
+        </div>
+
         {allThemes.map((theme) => {
           const isSelected = selectedIds.has(theme.id);
           const Icon = theme.icon;
@@ -251,7 +301,7 @@ export default function ThemeSelectionWhoAmI({ onBack, onStart }: Props) {
       >
         <div className="max-w-md mx-auto w-full">
           <button
-            onClick={() => onStart(selectedThemes)}
+            onClick={() => onStart(selectedThemes, { assaultMode })}
             disabled={selectedThemes.length === 0}
             className="w-full bg-orange-500 hover:bg-orange-600 disabled:bg-slate-200 disabled:text-slate-400 text-white font-bold text-base py-4 rounded-full shadow-[0_8px_20px_rgba(249,115,22,0.25)] disabled:shadow-none transition-all active:scale-[0.98] flex items-center justify-center gap-2"
           >

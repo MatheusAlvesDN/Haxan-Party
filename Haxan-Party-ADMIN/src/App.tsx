@@ -70,6 +70,7 @@ export function App() {
 
   const loadThemes = async (gameId: GameId, preserveId?: string) => {
     setLoadingThemes(true);
+    if (!preserveId) setSelectedTheme(null);
     try {
       const list = await adminApi.getThemes(gameId);
       setThemes(list);
@@ -139,7 +140,7 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-slate-950 text-slate-100">
       {/* Top Bar */}
       <header className="border-b border-slate-800 bg-slate-900/80 px-5 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
@@ -183,9 +184,9 @@ export function App() {
       </header>
 
       {/* Conteúdo Principal */}
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-0">
+      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-0 lg:overflow-hidden">
         {/* Coluna Esquerda: Temas */}
-        <aside className="lg:col-span-4 xl:col-span-3 border-b lg:border-b-0 lg:border-r border-slate-800 bg-slate-900/30 flex flex-col">
+        <aside className="lg:col-span-4 xl:col-span-3 border-b lg:border-b-0 lg:border-r border-slate-800 bg-slate-900/30 flex flex-col min-h-0 lg:overflow-hidden">
           <div className="p-4 border-b border-slate-800 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-bold text-white">Temas Oficiais</h2>
@@ -285,9 +286,10 @@ export function App() {
         </aside>
 
         {/* Coluna Direita: Opções do Tema */}
-        <main className="lg:col-span-8 xl:col-span-9 flex flex-col min-h-[60vh]">
+        <main className="lg:col-span-8 xl:col-span-9 flex flex-col min-h-[60vh] lg:min-h-0 lg:overflow-hidden">
           {selectedTheme ? (
             <ItemsManager
+              key={selectedTheme.id}
               theme={selectedTheme}
               onCountChange={(themeId, count) => {
                 setThemes((prev) =>

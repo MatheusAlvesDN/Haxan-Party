@@ -237,7 +237,7 @@ export default function App() {
         case 'impostor':
           return <ThemeSelectionImpostor onBack={onBack} onStart={(themes) => start(themes)} />;
         case 'whoami':
-          return <ThemeSelectionWhoAmI onBack={onBack} onStart={(themes) => start(themes)} />;
+          return <ThemeSelectionWhoAmI onBack={onBack} onStart={(themes, config) => start(themes, config)} />;
         case 'whatdoyouknow':
           return <ThemeSelectionWhatDoYouKnow onBack={onBack} onStart={(themes) => start(themes)} />;
       }

@@ -124,7 +124,11 @@ export type ImpostorAction =
   | TimerAction;
 
 // ---------------------------------------------------------------- Quem Sou Eu
-export type WhoAmIPhase = 'reveal' | 'playing' | 'ended' | 'overall_ended';
+export type WhoAmIPhase = 'choosing' | 'reveal' | 'playing' | 'ended' | 'overall_ended';
+
+export interface WhoAmIConfig {
+  assaultMode?: boolean;
+}
 
 export interface WhoAmIPlayerView {
   seatId: string;
@@ -132,6 +136,12 @@ export interface WhoAmIPlayerView {
   personality: string | null;
   guessed: boolean;
   roundsToGuess: number | null;
+  /** Modo Assalto: quem escolheu este personagem */
+  chosenBySeatId?: string;
+  /** Modo Assalto: para quem este jogador escolheu */
+  targetSeatId?: string;
+  /** Modo Assalto: se este jogador já escolheu na fase choosing */
+  hasChosen?: boolean;
 }
 
 export interface WhoAmIMatchResult {
@@ -139,6 +149,11 @@ export interface WhoAmIMatchResult {
   personality: string;
   guessed: boolean;
   roundsToGuess: number;
+  chosenBySeatId?: string;
+  targetSeatId?: string;
+  targetRoundsToGuess?: number;
+  targetPenalty?: number;
+  score?: number;
 }
 
 export interface WhoAmIOverall {
@@ -146,16 +161,27 @@ export interface WhoAmIOverall {
   totalRounds: number;
   matchesGuessed: number;
   totalMatches: number;
-  history: { matchNumber: number; rounds: number; guessed: boolean; personality: string }[];
+  totalScore?: number;
+  history: { matchNumber: number; rounds: number; guessed: boolean; personality: string; score?: number }[];
+}
+
+export interface WhoAmIAssaultChoice {
+  targetSeatId: string;
+  options: string[];
+  chosen: string | null;
 }
 
 export interface WhoAmIView {
   phase: WhoAmIPhase;
+  assaultMode: boolean;
+  maxRounds: number | null;
   currentRound: number;
   matchNumber: number;
   players: WhoAmIPlayerView[];
-  /** local, fase reveal: jogador da vez */
-  pass: (PassView & { personality: string | null }) | null;
+  /** local, fase reveal ou choosing: jogador da vez */
+  pass: (PassView & { personality: string | null; targetSeatId?: string | null; options?: string[] }) | null;
+  /** online, fase choosing: opções do jogador atual para escolher o personagem do alvo */
+  assaultChoice: WhoAmIAssaultChoice | null;
   history: { matchNumber: number; results: WhoAmIMatchResult[] }[];
   /** ranking geral (ordenado) — calculado no servidor */
   overall: WhoAmIOverall[];
@@ -165,6 +191,7 @@ export interface WhoAmIView {
 export type WhoAmIAction =
   | { type: 'PASS_REVEAL' }
   | { type: 'PASS_NEXT' }
+  | { type: 'CHOOSE_PERSONALITY'; personality: string }
   | { type: 'REROLL'; seatId: string }
   | { type: 'PEEK_OWN' }
   | { type: 'TOGGLE_GUESS'; seatId: string }
