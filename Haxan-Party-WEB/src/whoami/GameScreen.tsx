@@ -32,7 +32,8 @@ import { getAvatarUrl } from '../utils/avatarService';
 export default function GameScreenWhoAmI({ room, view, send, onExit, onEndGame, isMuted, toggleMute }: GameScreenProps<WhoAmIView>) {
   const isOnline = room.kind === 'online';
   const canControl = room.canControl;
-  const { phase, assaultMode, maxRounds, matchNumber, currentRound, players, history } = view;
+  const { phase, assaultMode, maxRounds, totalMatches: assaultTotalMatches, matchNumber, currentRound, players, history } = view;
+  const isAssaultFinalMatch = assaultMode && assaultTotalMatches !== null && matchNumber >= assaultTotalMatches;
 
   const act = (action: WhoAmIAction) => send(action);
   const nameOf = (id: string) => seatName(room, id);
@@ -301,7 +302,11 @@ export default function GameScreenWhoAmI({ room, view, send, onExit, onEndGame, 
           <div className="bg-amber-50 border border-amber-200/80 p-6 rounded-full mb-3 shadow-card">
             <Trophy size={60} className="text-amber-500 drop-shadow-sm" />
           </div>
-          <h2 className="text-3xl font-black mb-1 text-center font-outfit text-slate-900">Fim da Partida {matchNumber}!</h2>
+          <h2 className="text-3xl font-black mb-1 text-center font-outfit text-slate-900">
+            {assaultMode && assaultTotalMatches
+              ? `Fim da Partida ${matchNumber} de ${assaultTotalMatches}!`
+              : `Fim da Partida ${matchNumber}!`}
+          </h2>
           <p className="text-slate-500 mb-4 text-center text-sm font-medium">
             {assaultMode
               ? 'Menor pontuação vence! (Suas perguntas + diferença do alvo até 11)'
@@ -425,17 +430,24 @@ export default function GameScreenWhoAmI({ room, view, send, onExit, onEndGame, 
           <div className="flex flex-col gap-2.5 w-full max-w-md mt-auto pt-2 shrink-0">
             {canControl ? (
               <>
-                <button
-                  onClick={() => tap({ type: 'NEXT_MATCH' })}
-                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base py-3.5 rounded-2xl shadow-md transition-all active:scale-95 flex items-center justify-center gap-2 font-outfit"
-                >
-                  <RotateCcw size={18} /> Jogar Próxima Partida
-                </button>
+                {!isAssaultFinalMatch && (
+                  <button
+                    onClick={() => tap({ type: 'NEXT_MATCH' })}
+                    className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base py-3.5 rounded-2xl shadow-md transition-all active:scale-95 flex items-center justify-center gap-2 font-outfit"
+                  >
+                    <RotateCcw size={18} /> Jogar Próxima Partida
+                  </button>
+                )}
                 <button
                   onClick={() => tap({ type: 'SHOW_OVERALL' })}
-                  className="w-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-black text-base py-3.5 rounded-2xl shadow-soft transition-all active:scale-95 flex items-center justify-center gap-2 font-outfit"
+                  className={`w-full font-black text-base py-3.5 rounded-2xl transition-all active:scale-95 flex items-center justify-center gap-2 font-outfit ${
+                    isAssaultFinalMatch
+                      ? 'bg-amber-500 hover:bg-amber-600 text-white shadow-md'
+                      : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 shadow-soft'
+                  }`}
                 >
-                  <Trophy size={18} className="text-amber-600" /> Encerrar Jogo & Ver Placar Geral
+                  <Trophy size={18} className={isAssaultFinalMatch ? 'text-white' : 'text-amber-600'} />{' '}
+                  {isAssaultFinalMatch ? 'Ver Placar Geral Final' : 'Encerrar Jogo & Ver Placar Geral'}
                 </button>
               </>
             ) : (
@@ -749,7 +761,9 @@ export default function GameScreenWhoAmI({ room, view, send, onExit, onEndGame, 
           <div>
             <div className="flex items-center gap-1.5 text-[10px] text-slate-400 font-black uppercase tracking-wider font-outfit">
               <span className={`w-2 h-2 rounded-full ${assaultMode ? 'bg-orange-500' : 'bg-emerald-500'}`} />
-              Partida {matchNumber} • {assaultMode ? 'Pergunta' : 'Rodada'}
+              {assaultMode && assaultTotalMatches
+                ? `Partida ${matchNumber}/${assaultTotalMatches} • Pergunta`
+                : `Partida ${matchNumber} • Rodada`}
             </div>
             <div className="text-xl font-black font-outfit text-slate-900 tracking-wide mt-0.5">
               {assaultMode ? `Pergunta ${currentRound}/${maxRounds ?? 21}` : `Rodada ${currentRound}`}

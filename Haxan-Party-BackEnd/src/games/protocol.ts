@@ -175,6 +175,7 @@ export interface WhoAmIView {
   phase: WhoAmIPhase;
   assaultMode: boolean;
   maxRounds: number | null;
+  totalMatches: number | null;
   currentRound: number;
   matchNumber: number;
   players: WhoAmIPlayerView[];

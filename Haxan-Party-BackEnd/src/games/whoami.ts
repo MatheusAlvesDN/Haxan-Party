@@ -35,6 +35,7 @@ export interface WhoAmIState {
   assaultMode: boolean;
   local: boolean;
   seatIds: string[];
+  assaultOrder: string[];
   pool: string[];
   players: PlayerData[];
   choices: Record<string, AssaultChoiceState>;
@@ -53,8 +54,12 @@ function assign(rng: Rng, pool: string[], seatIds: string[]): PlayerData[] {
   return seatIds.map((seatId, i) => ({ seatId, personality: selected[i], guessed: false, roundsToGuess: null }));
 }
 
-function assignAssaultChoices(rng: Rng, pool: string[], seatIds: string[]): Record<string, AssaultChoiceState> {
-  const order = shuffle(rng, seatIds);
+function assignAssaultChoices(
+  rng: Rng,
+  pool: string[],
+  order: string[],
+  matchNumber: number,
+): Record<string, AssaultChoiceState> {
   let deck = shuffle(rng, pool);
   let cursor = 0;
 
@@ -75,10 +80,11 @@ function assignAssaultChoices(rng: Rng, pool: string[], seatIds: string[]): Reco
     return picked;
   };
 
+  const shift = ((matchNumber - 1) % Math.max(1, order.length - 1)) + 1;
   const choices: Record<string, AssaultChoiceState> = {};
   for (let i = 0; i < order.length; i++) {
     const chooserId = order[i];
-    const targetSeatId = order[(i + 1) % order.length];
+    const targetSeatId = order[(i + shift) % order.length];
     choices[chooserId] = {
       targetSeatId,
       options: drawDistinct(Math.min(ASSAULT_OPTIONS_COUNT, pool.length)),
@@ -94,7 +100,7 @@ function newMatch(s: WhoAmIState, { rng }: Ctx, matchNumber: number): WhoAmIStat
       ...s,
       phase: 'choosing',
       players: s.seatIds.map((seatId) => ({ seatId, personality: '', guessed: false, roundsToGuess: null })),
-      choices: assignAssaultChoices(rng, s.pool, s.seatIds),
+      choices: assignAssaultChoices(rng, s.pool, s.assaultOrder, matchNumber),
       currentRound: 1,
       matchNumber,
       pass: { index: 0, revealed: false },
@@ -174,11 +180,13 @@ export const whoamiEngine: GameEngine<WhoAmIState, WhoAmIAction, WhoAmIView, Par
     if (assaultMode && pool.length < ASSAULT_OPTIONS_COUNT) {
       throw new Error('Os temas escolhidos precisam de pelo menos 4 personalidades para o Modo Assalto.');
     }
+    const seatIds = seats.map((s) => s.id);
     const base: WhoAmIState = {
       phase: 'playing',
       assaultMode,
       local,
-      seatIds: seats.map((s) => s.id),
+      seatIds,
+      assaultOrder: assaultMode ? shuffle(ctx.rng, seatIds) : [],
       pool,
       players: [],
       choices: {},
@@ -354,6 +362,9 @@ export const whoamiEngine: GameEngine<WhoAmIState, WhoAmIAction, WhoAmIView, Par
       case 'NEXT_MATCH': {
         if (!control) return deny('Só o líder avança.');
         if (s.phase !== 'ended') return deny('Agora não.');
+        if (s.assaultMode && s.matchNumber >= s.seatIds.length - 1) {
+          return deny('Todas as partidas do Modo Assalto já foram disputadas.');
+        }
         return { state: newMatch(s, ctx, s.matchNumber + 1) };
       }
       case 'SHOW_OVERALL': {
@@ -377,7 +388,13 @@ export const whoamiEngine: GameEngine<WhoAmIState, WhoAmIAction, WhoAmIView, Par
       }
       case 'RESET': {
         if (!control) return deny('Só o líder recomeça.');
-        return { state: newMatch({ ...s, history: [] }, ctx, 1) };
+        return {
+          state: newMatch(
+            { ...s, history: [], assaultOrder: s.assaultMode ? shuffle(ctx.rng, s.seatIds) : [] },
+            ctx,
+            1,
+          ),
+        };
       }
       default:
         return deny('Ação desconhecida.');
@@ -418,6 +435,7 @@ export const whoamiEngine: GameEngine<WhoAmIState, WhoAmIAction, WhoAmIView, Par
       phase: s.phase,
       assaultMode: s.assaultMode,
       maxRounds: s.assaultMode ? ASSAULT_MAX_ROUNDS : null,
+      totalMatches: s.assaultMode ? Math.max(1, s.seatIds.length - 1) : null,
       currentRound: s.currentRound,
       matchNumber: s.matchNumber,
       players: s.players.map((p) => {
