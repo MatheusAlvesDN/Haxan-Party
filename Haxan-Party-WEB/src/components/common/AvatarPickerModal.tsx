@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { X, RefreshCw } from 'lucide-react';
+import { X, RefreshCw, Check } from 'lucide-react';
 import {
   AVATAR_CATEGORIES,
   getAvatarUrl,
@@ -8,7 +8,6 @@ import {
 } from '../../utils/avatarService';
 import { audioService } from '../../utils/audioService';
 import { triggerVibration } from '../../utils/haptics';
-import { HaxanLogo } from '../common/HaxanLogo';
 
 interface Props {
   isOpen: boolean;
@@ -67,137 +66,155 @@ export function AvatarPickerModal({
     onClose();
   };
 
-  // Mapeamento amigável das categorias conforme o PDF
-  const categoryLabels: Record<string, string> = {
-    avataaars: 'Humanos',
-    bottts: 'Robôs',
-    micah: 'Minimalistas',
-    personas: 'Estilizados',
-    lorelei: 'Monstros',
-    thumbs: 'Divertidos',
-  };
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="bg-[#F0F4FA] rounded-[2.5rem] shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col lg:flex-row relative border border-slate-200/80 animate-fade-in max-h-[92vh]">
-        {/* Botão Fechar */}
-        <button
-          onClick={onClose}
-          aria-label="Fechar"
-          className="absolute top-4 right-4 z-40 w-10 h-10 rounded-full bg-white shadow-sm border border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-800 transition-colors"
-        >
-          <X size={20} />
-        </button>
-
-        {/* Lado Esquerdo (Página 4 do PDF) */}
-        <div className="hidden lg:flex flex-col justify-between w-1/2 p-10 shrink-0">
-          <div className="space-y-4">
-            <HaxanLogo size="lg" stacked={true} />
-            <h2 className="text-3xl font-black text-[#1D4ED8] leading-tight">
-              Escolha seu avatar e entre na diversão!
-            </h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#221D35]/60 backdrop-blur-sm p-4 overflow-y-auto font-body">
+      <div
+        className="bg-[#FEFEFF] rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col relative border-2 border-[#DDDAEB] animate-fade-in max-h-[90vh]"
+        role="dialog"
+        aria-modal="true"
+      >
+        {/* Topo: Prévia do Avatar Selecionado, Botão Aleatório e Fechar */}
+        <div className="p-5 sm:p-6 border-b border-[#DDDAEB] bg-[#F6F5FF]/60 flex items-center justify-between gap-4 shrink-0">
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden bg-white border-4 border-white shadow-md ring-2 ring-[#6B24E0]/30 shrink-0">
+              <img
+                src={getAvatarUrl(selectedAvatar)}
+                alt="Prévia do Avatar"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h3 className="font-headline font-bold text-[#221D35] text-headline-sm truncate">
+                  {playerName || 'Seu Avatar'}
+                </h3>
+                <span className="px-2.5 py-0.5 rounded-full bg-[#E9E4FF] text-[#6B24E0] font-label text-[11px] font-bold">
+                  {currentCategoryObj.name}
+                </span>
+              </div>
+              <p className="text-body-sm text-[#5F5B6E] font-medium mt-0.5">
+                Escolha entre {AVATAR_CATEGORIES.reduce((acc, c) => acc + c.seeds.length, 0)} avatares disponíveis em {AVATAR_CATEGORIES.length} estilos
+              </p>
+            </div>
           </div>
 
-          <div className="my-auto py-4 flex justify-center">
-            <img
-              src="/assets/illustrations/hero-kids-table.png"
-              alt="Häxan Party Avatares"
-              className="w-80 object-contain drop-shadow-md select-none pointer-events-none"
-            />
-          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleRandomize}
+              className="bg-[#E9E4FF] hover:bg-[#6B24E0] hover:text-white text-[#6B24E0] font-label font-bold text-body-sm px-4 py-2.5 rounded-full flex items-center gap-2 transition-all active:scale-95 shadow-xs cursor-pointer"
+              title="Sortear avatar aleatório"
+            >
+              <RefreshCw size={15} />
+              <span>Aleatório</span>
+            </button>
 
-          <div className="text-xs font-semibold text-slate-400">
-            Häxan Party • Personalização
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Fechar"
+              className="w-10 h-10 rounded-full bg-[#FEFEFF] shadow-sm border border-[#DDDAEB] flex items-center justify-center text-[#5F5B6E] hover:text-[#221D35] hover:bg-[#EEEBFF] transition-colors cursor-pointer"
+            >
+              <X size={20} />
+            </button>
           </div>
         </div>
 
-        {/* Lado Direito: Card Branco de Seleção */}
-        <div className="w-full lg:w-1/2 p-6 sm:p-8 bg-white overflow-y-auto flex flex-col justify-between gap-6">
-          <div>
-            {/* Topo: Prévia do Avatar Selecionado e Botão Aleatório (Página 4) */}
-            <div className="flex items-center justify-between pb-5 border-b border-slate-100">
-              <div className="flex items-center gap-4">
-                <div className="w-20 h-20 rounded-full overflow-hidden bg-slate-50 border-4 border-white shadow-md ring-2 ring-[#1D4ED8]/20 shrink-0">
-                  <img
-                    src={getAvatarUrl(selectedAvatar)}
-                    alt="Prévia"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div>
-                  <h3 className="font-black text-slate-800 text-lg leading-tight">
-                    {playerName || 'Seu Avatar'}
-                  </h3>
-                  <span className="text-xs text-slate-400 font-semibold">Avatar Ativo</span>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleRandomize}
-                className="bg-[#EBF2FA] hover:bg-[#DEE8F5] text-[#1D4ED8] font-bold text-xs px-4 py-2.5 rounded-full flex items-center gap-2 transition-all active:scale-95 shadow-xs cursor-pointer"
-              >
-                <RefreshCw size={15} />
-                Aleatório
-              </button>
-            </div>
-
-            {/* Pílulas de Categoria (Página 4) */}
-            <div className="flex flex-wrap gap-2 my-5">
-              {AVATAR_CATEGORIES.slice(0, 4).map((cat) => {
-                const isActive = activeCategory === cat.style;
-                const label = categoryLabels[cat.style] || cat.name;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setActiveCategory(cat.style)}
-                    className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
+        {/* Todas as 8 Categorias de Avatares */}
+        <div className="px-5 sm:px-6 pt-4 pb-3 border-b border-[#DDDAEB] bg-[#FEFEFF] shrink-0">
+          <div className="flex flex-wrap gap-2">
+            {AVATAR_CATEGORIES.map((cat) => {
+              const isActive = activeCategory === cat.style;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveCategory(cat.style);
+                    audioService.playFlip();
+                  }}
+                  style={
+                    isActive
+                      ? { backgroundColor: '#6B24E0', color: '#FFFFFF' }
+                      : { backgroundColor: '#EEEBFF', color: '#221D35' }
+                  }
+                  className={`px-3.5 py-2 rounded-full text-body-sm font-label font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                    isActive
+                      ? 'bg-[#6B24E0] text-white shadow-[0_2px_0_#431393]'
+                      : 'bg-[#EEEBFF] text-[#221D35] hover:bg-[#DDDAEB]'
+                  }`}
+                >
+                  <span>{cat.name}</span>
+                  <span
+                    className={`text-[11px] px-1.5 py-0.2 rounded-full font-bold ${
                       isActive
-                        ? 'bg-[#1D4ED8] text-white shadow-sm'
-                        : 'bg-[#F0F4FA] text-slate-600 hover:bg-slate-200/70'
+                        ? 'bg-white/20 text-white'
+                        : 'bg-white/80 text-[#5F5B6E]'
                     }`}
                   >
-                    {label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Grade 2x5 dos Avatares da Categoria */}
-            <div className="grid grid-cols-5 gap-3 max-h-56 overflow-y-auto p-1">
-              {currentCategoryObj.seeds.slice(0, 10).map((seed) => {
-                const avatarKey = `${currentCategoryObj.style}:${seed}`;
-                const isSelected = selectedAvatar === avatarKey;
-                return (
-                  <button
-                    key={seed}
-                    type="button"
-                    onClick={() => handleSelect(currentCategoryObj.style, seed)}
-                    className={`aspect-square rounded-2xl overflow-hidden bg-slate-50 border-2 transition-all p-1 active:scale-90 cursor-pointer ${
-                      isSelected
-                        ? 'border-[#1D4ED8] ring-4 ring-blue-100 scale-105 shadow-sm'
-                        : 'border-slate-200/80 hover:border-slate-300'
-                    }`}
-                  >
-                    <img
-                      src={getAvatarUrl(avatarKey)}
-                      alt=""
-                      className="w-full h-full object-cover rounded-xl"
-                    />
-                  </button>
-                );
-              })}
-            </div>
+                    {cat.seeds.length}
+                  </span>
+                </button>
+              );
+            })}
           </div>
+        </div>
 
-          {/* Botão Inferior Salvar Avatar (Página 4) */}
+        {/* Grade Expandida com TODOS os Avatares da Categoria Selecionada */}
+        <div className="p-5 sm:p-6 overflow-y-auto flex-1 bg-[#FEFEFF]">
+          <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-7 gap-3">
+            {currentCategoryObj.seeds.map((seed) => {
+              const avatarKey = `${currentCategoryObj.style}:${seed}`;
+              const isSelected = selectedAvatar === avatarKey;
+              return (
+                <button
+                  key={seed}
+                  type="button"
+                  onClick={() => handleSelect(currentCategoryObj.style, seed)}
+                  title={seed}
+                  className={`relative aspect-square rounded-2xl overflow-hidden bg-[#EEEBFF]/50 border-2 transition-all p-1.5 active:scale-90 cursor-pointer flex items-center justify-center ${
+                    isSelected
+                      ? 'border-[#6B24E0] ring-4 ring-[#E9E4FF] bg-[#E9E4FF]/60 scale-105 shadow-sm'
+                      : 'border-[#DDDAEB] hover:border-[#6B24E0]/50 hover:bg-[#EEEBFF]'
+                  }`}
+                >
+                  <img
+                    src={getAvatarUrl(avatarKey)}
+                    alt={seed}
+                    loading="lazy"
+                    className="w-full h-full object-cover rounded-xl"
+                  />
+                  {isSelected && (
+                    <span
+                      style={{ backgroundColor: '#6B24E0', color: '#FFFFFF' }}
+                      className="absolute top-1 right-1 w-5 h-5 bg-[#6B24E0] text-white rounded-full flex items-center justify-center shadow-xs"
+                    >
+                      <Check size={12} strokeWidth={3} />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Rodapé com Ações */}
+        <div className="p-4 sm:px-6 bg-[#F6F5FF] border-t border-[#DDDAEB] flex items-center justify-end gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-6 py-3 rounded-full bg-[#FEFEFF] border border-[#DDDAEB] text-[#221D35] hover:bg-[#EEEBFF] font-label text-label-md font-bold transition-colors cursor-pointer"
+          >
+            Cancelar
+          </button>
           <button
             type="button"
             onClick={handleSave}
-            className="w-full bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-black text-sm uppercase tracking-wider py-4 rounded-2xl shadow-[0_4px_14px_rgba(29,78,216,0.35)] transition-all active:scale-[0.98] cursor-pointer mt-2"
+            style={{ backgroundColor: '#6B24E0', color: '#FFFFFF' }}
+            className="px-8 py-3 rounded-full bg-[#6B24E0] hover:brightness-110 text-white font-label text-label-md font-bold uppercase tracking-wider shadow-[0_3px_0_#431393] transition-all active:translate-y-0.5 flex items-center gap-2 cursor-pointer"
           >
-            Salvar Avatar
+            <Check size={18} />
+            <span>Salvar Avatar</span>
           </button>
         </div>
       </div>

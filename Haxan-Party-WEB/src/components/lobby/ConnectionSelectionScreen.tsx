@@ -13,38 +13,39 @@ export const ConnectionSelectionScreen = ({
   gameMode?: GameMode;
 }) => {
   return (
-    <div className="flex-1 flex flex-col w-full h-full min-h-screen bg-[#F0F4FA] overflow-y-auto relative text-slate-800 font-sans">
+    <div className="flex-1 flex flex-col w-full h-full min-h-screen bg-light-background overflow-y-auto relative text-ink font-body">
       {/* Botão de Voltar */}
       <button
         onClick={onBack}
         aria-label="Voltar"
-        className="absolute top-4 left-4 z-40 w-11 h-11 flex items-center justify-center rounded-full bg-white shadow-sm border border-slate-200 text-slate-700 hover:text-[#1D4ED8] transition-colors"
+        className="absolute top-4 left-4 z-40 w-11 h-11 flex items-center justify-center rounded-full bg-light-surface shadow-sm border border-line text-ink hover:text-light-primary transition-colors cursor-pointer"
       >
         <ChevronLeft size={24} />
       </button>
 
       {/* Conteúdo Principal */}
       <div className="flex-1 max-w-5xl mx-auto w-full p-6 sm:p-10 flex flex-col justify-center items-center">
-        {/* Título Principal Estilizado conforme o PDF (Página 6) */}
         <div className="text-center mb-10 pt-8 sm:pt-4">
-          <div className="mb-3">
+          <div className="mb-3 flex justify-center">
             <HaxanLogo size="md" />
           </div>
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight">
-            <span className="text-[#1D4ED8]">Como querem</span>{' '}
-            <span className="text-[#F97316]">jogar?</span>
+          <h1 className="font-headline text-3xl sm:text-display-lg font-extrabold tracking-tight">
+            <span className="text-ink">Como querem</span>{' '}
+            <span className="text-light-primary">jogar?</span>
           </h1>
+          <p className="text-body-md text-ink-2 mt-2">
+            Escolha entre passar um único aparelho na roda ou conectar cada amigo no seu próprio celular/navegador.
+          </p>
         </div>
 
-        {/* Grade com os Dois Cards Principais Lado a Lado (Página 6) */}
+        {/* Grade com os Dois Cards Principais Lado a Lado */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 w-full max-w-4xl">
           {/* Card 1: 1 Celular (Pass & Play) */}
           <div
             onClick={onSelectLocal}
-            className="group bg-white rounded-[2.5rem] p-6 sm:p-8 shadow-[0_10px_35px_rgba(29,78,216,0.06)] border border-slate-100 flex flex-col items-center text-center cursor-pointer transition-all hover:scale-[1.02] hover:shadow-[0_15px_45px_rgba(29,78,216,0.12)] active:scale-[0.98]"
+            className="group bg-light-surface rounded-3xl p-6 sm:p-8 shadow-sm border-2 border-line hover:border-light-primary/40 flex flex-col items-center text-center cursor-pointer transition-all hover:shadow-md active:scale-[0.98]"
           >
-            {/* Ilustração 3D Extraída do PDF */}
-            <div className="w-full h-48 sm:h-56 flex items-center justify-center mb-6 overflow-hidden">
+            <div className="w-full h-48 sm:h-56 flex items-center justify-center mb-6 overflow-hidden bg-light-surface-2/60 rounded-2xl">
               <img
                 src="/assets/illustrations/phone-single.png"
                 alt="1 Celular Passa e Joga"
@@ -52,18 +53,18 @@ export const ConnectionSelectionScreen = ({
               />
             </div>
 
-            <h2 className="text-2xl sm:text-3xl font-black text-[#1D4ED8] mb-1">
-              1 Celular
+            <h2 className="font-headline text-headline-md font-bold text-ink mb-1">
+              1 Aparelho
             </h2>
-            <p className="text-sm font-bold text-slate-600 mb-4">
-              Passa e Joga (Pass & Play)
+            <p className="text-body-md font-semibold text-ink-2 mb-4">
+              Passa e Joga (Pass &amp; Play)
             </p>
 
-            <div className="bg-[#EBF2FA] text-[#1D4ED8] px-4 py-2 rounded-full text-xs font-bold mb-6">
-              Offline / Local
+            <div className="bg-primary-soft text-light-primary px-4 py-1.5 rounded-full font-label text-body-sm font-bold mb-6">
+              Presencial / Local
             </div>
 
-            <div className="w-14 h-14 rounded-full bg-[#1D4ED8] text-white flex items-center justify-center shadow-md group-hover:bg-[#1E40AF] group-hover:scale-110 transition-all">
+            <div className="w-14 h-14 rounded-full bg-light-primary text-white flex items-center justify-center shadow-[0_3px_0_#431393] group-hover:brightness-110 group-hover:scale-105 transition-all">
               <ArrowRight size={24} />
             </div>
           </div>
@@ -71,10 +72,9 @@ export const ConnectionSelectionScreen = ({
           {/* Card 2: Vários Celulares (Multiplayer Online) */}
           <div
             onClick={onSelectMultiplayer}
-            className="group bg-white rounded-[2.5rem] p-6 sm:p-8 shadow-[0_10px_35px_rgba(29,78,216,0.06)] border border-slate-100 flex flex-col items-center text-center cursor-pointer transition-all hover:scale-[1.02] hover:shadow-[0_15px_45px_rgba(29,78,216,0.12)] active:scale-[0.98]"
+            className="group bg-light-surface rounded-3xl p-6 sm:p-8 shadow-sm border-2 border-line hover:border-light-primary/40 flex flex-col items-center text-center cursor-pointer transition-all hover:shadow-md active:scale-[0.98]"
           >
-            {/* Ilustração 3D Extraída do PDF */}
-            <div className="w-full h-48 sm:h-56 flex items-center justify-center mb-6 overflow-hidden">
+            <div className="w-full h-48 sm:h-56 flex items-center justify-center mb-6 overflow-hidden bg-light-surface-2/60 rounded-2xl">
               <img
                 src="/assets/illustrations/phones-wifi.png"
                 alt="Vários Celulares Wi-Fi"
@@ -82,18 +82,18 @@ export const ConnectionSelectionScreen = ({
               />
             </div>
 
-            <h2 className="text-2xl sm:text-3xl font-black text-[#1D4ED8] mb-1">
-              Vários Celulares
+            <h2 className="font-headline text-headline-md font-bold text-ink mb-1">
+              Vários Aparelhos
             </h2>
-            <p className="text-sm font-bold text-slate-600 mb-4">
-              Sem Fio / Wi-Fi
+            <p className="text-body-md font-semibold text-ink-2 mb-4">
+              Sala Online · Brasil SA-1
             </p>
 
-            <div className="bg-[#EBF2FA] text-[#1D4ED8] px-4 py-2 rounded-full text-xs font-bold mb-6">
+            <div className="bg-amber-100 text-amber-900 px-4 py-1.5 rounded-full font-label text-body-sm font-bold mb-6">
               Multiplayer Online
             </div>
 
-            <div className="w-14 h-14 rounded-full bg-[#1D4ED8] text-white flex items-center justify-center shadow-md group-hover:bg-[#1E40AF] group-hover:scale-110 transition-all">
+            <div className="w-14 h-14 rounded-full bg-light-primary text-white flex items-center justify-center shadow-[0_3px_0_#431393] group-hover:brightness-110 group-hover:scale-105 transition-all">
               <ArrowRight size={24} />
             </div>
           </div>

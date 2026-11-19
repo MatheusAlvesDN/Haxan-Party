@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgWdyk" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#217B44" />
+      <stop offset="50%" stop-color="#00A3DD" />
+      <stop offset="100%" stop-color="#2F2054" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bgWdyk)" />
+  <circle cx="680" cy="350" r="180" fill="#F49900" opacity="0.22" />
+  <circle cx="130" cy="110" r="150" fill="#FEFEFF" opacity="0.12" />
+  <!-- Quiz Speech Bubbles -->
+  <g transform="translate(210, 90)">
+    <rect x="0" y="0" width="260" height="150" rx="28" fill="#FEFEFF" />
+    <polygon points="60,150 95,150 65,185" fill="#FEFEFF" />
+    <circle cx="70" cy="75" r="26" fill="#E9E4FF" />
+    <text x="70" y="85" font-family="sans-serif" font-weight="900" font-size="28" fill="#6B24E0" text-anchor="middle">Q</text>
+    <rect x="115" y="52" width="115" height="16" rx="8" fill="#6B24E0" />
+    <rect x="115" y="82" width="85" height="14" rx="7" fill="#DDDAEB" />
+  </g>
+  <g transform="translate(360, 175)">
+    <rect x="0" y="0" width="230" height="130" rx="26" fill="#F49900" />
+    <polygon points="150,130 185,130 195,162" fill="#F49900" />
+    <text x="115" y="78" font-family="sans-serif" font-weight="900" font-size="38" fill="#221D35" text-anchor="middle">100%</text>
+  </g>
+</svg>

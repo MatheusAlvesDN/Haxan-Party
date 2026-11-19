@@ -317,6 +317,15 @@ export default function App() {
             onSelectWhoAmI={pick('whoami')}
             onSelectWhatDoYouKnow={pick('whatdoyouknow')}
             onSelectTranslator={() => setScreen('translator')}
+            onJoinRoomCode={(code, mode) => {
+              if (mode && ['classic', 'impostor', 'whoami', 'whatdoyouknow'].includes(mode)) {
+                setGameMode(mode as RoomGameMode);
+              }
+              void handleConnect('join', code);
+            }}
+            onStartRoomWithFriend={(friendId, friendName) => {
+              void handleStartRoomWithFriend(friendId, friendName);
+            }}
           />
         );
       }

@@ -57,6 +57,7 @@ export function FriendsModal({
     if (isOpen && user) {
       loadFriends();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, user?.id]);
 
   if (!isOpen) return null;
@@ -109,7 +110,7 @@ export function FriendsModal({
 
   const handleInviteToRoom = async (friendId: string) => {
     if (!currentRoomCode) {
-      const friend = data?.friends.find(f => f.id === friendId);
+      const friend = data?.friends.find((f) => f.id === friendId);
       if (onStartRoomWithFriend && friend) {
         onStartRoomWithFriend(friendId, friend.displayName);
         onClose();
@@ -131,110 +132,113 @@ export function FriendsModal({
   const pendingIncoming = data?.incoming || [];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="bg-[#F0F4FA] rounded-[2.5rem] shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col lg:flex-row relative border border-slate-200/80 animate-fade-in max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 backdrop-blur-sm p-4 overflow-y-auto font-body">
+      <div className="bg-light-background rounded-3xl shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col lg:flex-row relative border-2 border-line animate-fade-in max-h-[90vh]">
         {/* Botão Fechar */}
         <button
           onClick={onClose}
           aria-label="Fechar"
-          className="absolute top-4 right-4 z-40 w-10 h-10 rounded-full bg-white shadow-sm border border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-800 transition-colors"
+          className="absolute top-4 right-4 z-40 w-10 h-10 rounded-full bg-light-surface shadow-sm border border-line flex items-center justify-center text-ink-2 hover:text-ink transition-colors cursor-pointer"
         >
           <X size={20} />
         </button>
 
-        {/* Lado Esquerdo (Página 3 do PDF) */}
-        <div className="hidden lg:flex flex-col justify-between w-1/2 p-10 shrink-0">
+        {/* Lado Esquerdo */}
+        <div className="hidden lg:flex flex-col justify-between w-1/2 p-10 shrink-0 bg-gradient-to-br from-primary-soft/60 to-light-background border-r border-line">
           <div className="space-y-4">
-            <HaxanLogo size="lg" stacked={true} />
-            <h2 className="text-3xl font-black text-[#1D4ED8] leading-tight">
+            <HaxanLogo size="lg" />
+            <h2 className="font-headline text-headline-lg font-extrabold text-ink leading-tight">
               Amigos tornam o jogo ainda melhor!
             </h2>
+            <p className="text-body-sm text-ink-2">
+              Convide sua party em tempo real para a sala ou adicione novos amigos pelo código.
+            </p>
           </div>
 
           <div className="my-auto py-4 flex justify-center">
             <img
               src="/assets/illustrations/hero-kids-table.png"
-              alt="Amigos no Häxan Party"
-              className="w-80 object-contain drop-shadow-md select-none pointer-events-none"
+              alt="Amigos no Haxan Party"
+              className="w-72 object-contain drop-shadow-md select-none pointer-events-none"
             />
           </div>
 
-          <div className="text-xs font-semibold text-slate-400">
-            Häxan Party • Meus Amigos
+          <div className="text-body-sm font-semibold text-ink-2">
+            Haxan Party · Amigos &amp; Parties · Brasil SA-1
           </div>
         </div>
 
         {/* Lado Direito: Card Branco com Abas e Lista */}
-        <div className="w-full lg:w-1/2 p-6 sm:p-8 bg-white overflow-y-auto flex flex-col justify-between">
+        <div className="w-full lg:w-1/2 p-6 sm:p-8 bg-light-surface overflow-y-auto flex flex-col justify-between">
           <div>
             {/* Abas */}
-            <div className="flex border-b border-slate-100 mb-6 gap-2">
+            <div className="flex border-b border-line mb-6 gap-2">
               <button
                 type="button"
                 onClick={() => setTab('friends')}
-                className={`flex-1 pb-3 text-sm sm:text-base font-bold transition-all relative ${
-                  tab === 'friends' ? 'text-[#1D4ED8]' : 'text-slate-400 hover:text-slate-600'
+                className={`flex-1 pb-3 font-headline text-title-md font-bold transition-all relative cursor-pointer ${
+                  tab === 'friends' ? 'text-light-primary' : 'text-ink-2 hover:text-ink'
                 }`}
               >
                 Amigos
                 {tab === 'friends' && (
-                  <span className="absolute bottom-0 left-0 w-full h-[3px] bg-[#1D4ED8] rounded-t-full" />
+                  <span className="absolute bottom-0 left-0 w-full h-[3px] bg-light-primary rounded-t-full" />
                 )}
               </button>
 
               <button
                 type="button"
                 onClick={() => setTab('requests')}
-                className={`flex-1 pb-3 text-sm sm:text-base font-bold transition-all relative ${
-                  tab === 'requests' ? 'text-[#1D4ED8]' : 'text-slate-400 hover:text-slate-600'
+                className={`flex-1 pb-3 font-headline text-title-md font-bold transition-all relative cursor-pointer ${
+                  tab === 'requests' ? 'text-light-primary' : 'text-ink-2 hover:text-ink'
                 }`}
               >
                 Pedidos
                 {pendingIncoming.length > 0 && (
-                  <span className="ml-1 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold">
+                  <span className="ml-1.5 px-2 py-0.5 rounded-full bg-danger text-white text-[11px] font-bold">
                     {pendingIncoming.length}
                   </span>
                 )}
                 {tab === 'requests' && (
-                  <span className="absolute bottom-0 left-0 w-full h-[3px] bg-[#1D4ED8] rounded-t-full" />
+                  <span className="absolute bottom-0 left-0 w-full h-[3px] bg-light-primary rounded-t-full" />
                 )}
               </button>
 
               <button
                 type="button"
                 onClick={() => setTab('add')}
-                className={`flex-1 pb-3 text-sm sm:text-base font-bold transition-all relative ${
-                  tab === 'add' ? 'text-[#1D4ED8]' : 'text-slate-400 hover:text-slate-600'
+                className={`flex-1 pb-3 font-headline text-title-md font-bold transition-all relative cursor-pointer ${
+                  tab === 'add' ? 'text-light-primary' : 'text-ink-2 hover:text-ink'
                 }`}
               >
                 Adicionar
                 {tab === 'add' && (
-                  <span className="absolute bottom-0 left-0 w-full h-[3px] bg-[#1D4ED8] rounded-t-full" />
+                  <span className="absolute bottom-0 left-0 w-full h-[3px] bg-light-primary rounded-t-full" />
                 )}
               </button>
             </div>
 
-            {/* Destaque do Código de Amigo (Página 3 do PDF) */}
+            {/* Destaque do Código de Amigo */}
             {user?.friendCode && (
-              <div className="bg-[#F0F4FA] rounded-2xl p-4 mb-6 flex items-center justify-between gap-3">
+              <div className="bg-light-surface-2/60 border border-line rounded-2xl p-4 mb-6 flex items-center justify-between gap-3">
                 <div className="flex-1">
-                  <span className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                  <span className="block text-[11px] font-bold text-ink-2 uppercase tracking-wider mb-1">
                     Seu código de amigo
                   </span>
                   <div className="flex items-center gap-2">
-                    <span className="text-xl font-black text-[#1D4ED8] font-mono tracking-wider">
-                      {user.friendCode}
+                    <span className="text-xl font-black text-light-primary font-mono tracking-wider">
+                      #{user.friendCode}
                     </span>
                     <button
                       onClick={copyMyCode}
-                      className="p-1.5 rounded-lg bg-white shadow-xs text-slate-500 hover:text-[#1D4ED8]"
+                      className="p-1.5 rounded-lg bg-light-surface border border-line shadow-xs text-ink-2 hover:text-light-primary cursor-pointer"
                       title="Copiar código"
                     >
                       <Copy size={16} />
                     </button>
                   </div>
                 </div>
-                <p className="text-[11px] text-slate-500 font-medium max-w-[140px] leading-tight text-right">
+                <p className="text-[11px] text-ink-2 font-medium max-w-[140px] leading-tight text-right">
                   Compartilhe seu código e jogue com mais amigos!
                 </p>
               </div>
@@ -242,24 +246,26 @@ export function FriendsModal({
 
             {/* Conteúdo da Aba Ativa */}
             {loading && !data ? (
-              <div className="flex justify-center py-10 text-slate-400">
+              <div className="flex justify-center py-10 text-ink-2">
                 <Loader2 className="animate-spin" size={24} />
               </div>
             ) : tab === 'friends' ? (
               <div>
                 <div className="flex justify-between items-center mb-4">
-                  <h3 className="text-base font-bold text-slate-800">Seus amigos</h3>
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#1D4ED8] bg-blue-50 px-2.5 py-1 rounded-full">
+                  <h3 className="font-headline text-title-md font-bold text-ink">Seus amigos</h3>
+                  <div className="flex items-center gap-1.5 text-body-sm font-bold text-light-primary bg-primary-soft px-3 py-1 rounded-full">
                     <span>{friendsList.length} amigos</span>
                   </div>
                 </div>
 
                 {friendsList.length === 0 ? (
-                  <div className="text-center py-8 text-slate-400">
-                    <p className="text-sm font-medium">Você ainda não adicionou nenhum amigo.</p>
+                  <div className="text-center py-8 text-ink-2">
+                    <p className="text-body-sm font-medium">
+                      Você ainda não adicionou nenhum amigo.
+                    </p>
                     <button
                       onClick={() => setTab('add')}
-                      className="mt-3 text-xs font-bold text-[#1D4ED8] hover:underline"
+                      className="mt-3 text-body-sm font-bold text-light-primary hover:underline cursor-pointer"
                     >
                       Adicionar primeiro amigo
                     </button>
@@ -269,10 +275,10 @@ export function FriendsModal({
                     {friendsList.map((friend) => (
                       <div
                         key={friend.id}
-                        className="bg-white rounded-2xl p-3 border border-slate-100 shadow-xs flex items-center justify-between gap-3 relative"
+                        className="bg-light-surface-2/40 rounded-2xl p-3 border border-line flex items-center justify-between gap-3 relative"
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="relative w-11 h-11 rounded-full overflow-hidden bg-slate-100 shrink-0">
+                          <div className="relative w-11 h-11 rounded-full overflow-hidden bg-white border border-line shrink-0">
                             <img
                               src={getAvatarUrl(friend.avatar || friend.displayName)}
                               alt=""
@@ -280,11 +286,11 @@ export function FriendsModal({
                             />
                           </div>
                           <div className="min-w-0">
-                            <h4 className="font-bold text-sm text-slate-800 truncate">
+                            <h4 className="font-title font-bold text-body-md text-ink truncate">
                               {friend.displayName}
                             </h4>
                             {friend.friendCode && (
-                              <span className="text-[11px] font-mono font-semibold text-slate-400">
+                              <span className="text-[11px] font-mono font-semibold text-ink-2">
                                 #{friend.friendCode}
                               </span>
                             )}
@@ -294,24 +300,28 @@ export function FriendsModal({
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => handleInviteToRoom(friend.id)}
-                            className="bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-bold text-xs px-3.5 py-2 rounded-xl transition-all active:scale-95 shadow-xs whitespace-nowrap"
+                            className="bg-light-primary hover:brightness-110 text-white font-label font-bold text-body-sm px-4 py-2 rounded-full transition-all shadow-[0_2px_0_#431393] whitespace-nowrap cursor-pointer"
                           >
-                            Convidar para Sala
+                            Convidar
                           </button>
 
                           <div className="relative">
                             <button
-                              onClick={() => setActionMenuFriendId(actionMenuFriendId === friend.id ? null : friend.id)}
-                              className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg"
+                              onClick={() =>
+                                setActionMenuFriendId(
+                                  actionMenuFriendId === friend.id ? null : friend.id
+                                )
+                              }
+                              className="p-1.5 text-ink-2 hover:text-ink rounded-lg cursor-pointer"
                             >
                               <MoreVertical size={16} />
                             </button>
 
                             {actionMenuFriendId === friend.id && (
-                              <div className="absolute right-0 top-8 bg-white border border-slate-100 shadow-lg rounded-xl p-1 z-30 min-w-[120px]">
+                              <div className="absolute right-0 top-8 bg-light-surface border border-line shadow-lg rounded-xl p-1 z-30 min-w-[130px]">
                                 <button
                                   onClick={() => handleRemoveFriend(friend.id)}
-                                  className="w-full text-left px-3 py-1.5 text-xs text-rose-600 font-bold hover:bg-rose-50 rounded-lg"
+                                  className="w-full text-left px-3 py-1.5 text-body-sm text-danger font-bold hover:bg-rose-50 rounded-lg cursor-pointer"
                                 >
                                   Remover amigo
                                 </button>
@@ -326,18 +336,22 @@ export function FriendsModal({
               </div>
             ) : tab === 'requests' ? (
               <div>
-                <h3 className="text-base font-bold text-slate-800 mb-4">Pedidos de amizade</h3>
+                <h3 className="font-headline text-title-md font-bold text-ink mb-4">
+                  Pedidos de amizade
+                </h3>
                 {pendingIncoming.length === 0 ? (
-                  <p className="text-center py-8 text-xs text-slate-400">Nenhum pedido pendente.</p>
+                  <p className="text-center py-8 text-body-sm text-ink-2">
+                    Nenhum pedido pendente.
+                  </p>
                 ) : (
                   <div className="space-y-3">
                     {pendingIncoming.map((req) => (
                       <div
                         key={req.requestId}
-                        className="bg-[#F8FAFD] rounded-2xl p-3 border border-slate-100 flex items-center justify-between"
+                        className="bg-light-surface-2/40 rounded-2xl p-3 border border-line flex items-center justify-between"
                       >
                         <div className="flex items-center gap-2.5">
-                          <div className="w-10 h-10 rounded-full overflow-hidden bg-slate-100">
+                          <div className="w-10 h-10 rounded-full overflow-hidden bg-white border border-line">
                             <img
                               src={getAvatarUrl(req.user.avatar || req.user.displayName)}
                               alt=""
@@ -345,22 +359,24 @@ export function FriendsModal({
                             />
                           </div>
                           <div>
-                            <p className="text-xs font-bold text-slate-800">{req.user.displayName}</p>
-                            <span className="text-[10px] text-slate-400">Quer ser seu amigo</span>
+                            <p className="text-body-sm font-bold text-ink">
+                              {req.user.displayName}
+                            </p>
+                            <span className="text-[11px] text-ink-2">Quer ser seu amigo</span>
                           </div>
                         </div>
 
                         <div className="flex gap-2">
                           <button
                             onClick={() => handleRespond(req.requestId, 'accept')}
-                            className="p-1.5 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600"
+                            className="p-1.5 bg-success text-white rounded-full hover:brightness-110 cursor-pointer"
                             title="Aceitar"
                           >
                             <CheckCircle2 size={18} />
                           </button>
                           <button
                             onClick={() => handleRespond(req.requestId, 'decline')}
-                            className="p-1.5 bg-slate-200 text-slate-600 rounded-lg hover:bg-slate-300"
+                            className="p-1.5 bg-light-surface-2 text-ink-2 rounded-full hover:text-danger cursor-pointer"
                             title="Recusar"
                           >
                             <XCircle size={18} />
@@ -373,8 +389,12 @@ export function FriendsModal({
               </div>
             ) : (
               <div>
-                <h3 className="text-base font-bold text-slate-800 mb-2">Adicionar novo amigo</h3>
-                <p className="text-xs text-slate-500 mb-4">Digite o código de amigo ou e-mail cadastrado:</p>
+                <h3 className="font-headline text-title-md font-bold text-ink mb-2">
+                  Adicionar novo amigo
+                </h3>
+                <p className="text-body-sm text-ink-2 mb-4">
+                  Digite o código de amigo ou e-mail cadastrado:
+                </p>
 
                 <form onSubmit={handleSendRequest} className="space-y-3">
                   <div className="relative">
@@ -383,17 +403,21 @@ export function FriendsModal({
                       placeholder="Ex: HX3K7P ou amigo@email.com"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-full bg-[#F0F4FA] border border-slate-200 rounded-2xl pl-10 pr-4 py-3 text-sm font-semibold outline-none focus:border-[#1D4ED8] focus:bg-white"
+                      className="w-full bg-light-surface-2/60 border-2 border-line rounded-full pl-10 pr-4 py-3 text-body-md font-semibold text-ink outline-none focus:border-light-primary focus:bg-white"
                     />
-                    <Search className="absolute left-3.5 top-3.5 text-slate-400" size={18} />
+                    <Search className="absolute left-3.5 top-3.5 text-ink-2" size={18} />
                   </div>
 
                   <button
                     type="submit"
                     disabled={sendingRequest || !searchQuery.trim()}
-                    className="w-full bg-[#1D4ED8] hover:bg-[#1E40AF] disabled:bg-slate-200 text-white font-bold text-xs py-3.5 rounded-2xl transition-all flex items-center justify-center gap-2"
+                    className="w-full bg-light-primary hover:brightness-110 disabled:opacity-50 text-white font-label font-bold text-label-md py-3.5 rounded-full shadow-[0_3px_0_#431393] transition-all flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    {sendingRequest ? <Loader2 className="animate-spin" size={16} /> : <UserPlus size={16} />}
+                    {sendingRequest ? (
+                      <Loader2 className="animate-spin" size={16} />
+                    ) : (
+                      <UserPlus size={16} />
+                    )}
                     Enviar Pedido de Amizade
                   </button>
                 </form>

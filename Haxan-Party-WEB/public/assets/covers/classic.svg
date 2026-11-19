@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgClassic" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6B24E0" />
+      <stop offset="50%" stop-color="#4F18B2" />
+      <stop offset="100%" stop-color="#221D35" />
+    </linearGradient>
+    <linearGradient id="cardGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFD166" />
+      <stop offset="100%" stop-color="#F49900" />
+    </linearGradient>
+    <linearGradient id="cardPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FEFEFF" />
+      <stop offset="100%" stop-color="#E9E4FF" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bgClassic)" />
+  <circle cx="680" cy="80" r="180" fill="#8B5CF6" opacity="0.22" />
+  <circle cx="120" cy="390" r="190" fill="#F49900" opacity="0.18" />
+  <!-- Left Card -->
+  <g transform="translate(215, 110) rotate(-14)">
+    <rect x="0" y="0" width="140" height="200" rx="22" fill="url(#cardPurple)" stroke="#DDDAEB" stroke-width="4" />
+    <text x="70" y="118" font-family="sans-serif" font-weight="900" font-size="56" fill="#6B24E0" text-anchor="middle">12</text>
+  </g>
+  <!-- Right Card -->
+  <g transform="translate(445, 95) rotate(14)">
+    <rect x="0" y="0" width="140" height="200" rx="22" fill="url(#cardPurple)" stroke="#DDDAEB" stroke-width="4" />
+    <text x="70" y="118" font-family="sans-serif" font-weight="900" font-size="56" fill="#00A3DD" text-anchor="middle">89</text>
+  </g>
+  <!-- Center Featured Gold Card -->
+  <g transform="translate(325, 85)">
+    <rect x="0" y="0" width="150" height="220" rx="24" fill="url(#cardGold)" stroke="#FFFFFF" stroke-width="6" />
+    <rect x="16" y="16" width="118" height="188" rx="16" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="6 6" />
+    <text x="75" y="132" font-family="sans-serif" font-weight="900" font-size="68" fill="#221D35" text-anchor="middle">42</text>
+    <text x="75" y="176" font-family="sans-serif" font-weight="800" font-size="16" fill="#221D35" letter-spacing="3" text-anchor="middle">ITO</text>
+  </g>
+</svg>

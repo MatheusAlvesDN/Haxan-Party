@@ -3,11 +3,15 @@ import { Eye, EyeOff, Loader2, ChevronLeft } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../contexts/AuthContext';
 import { isNetworkError } from '../services/api';
-import { isGoogleAuthAvailable, renderGoogleButton, signInWithGoogle, usesRenderedGoogleButton } from '../services/googleAuth';
+import {
+  isGoogleAuthAvailable,
+  renderGoogleButton,
+  signInWithGoogle,
+  usesRenderedGoogleButton,
+} from '../services/googleAuth';
 import { HaxanLogo } from '../components/common/HaxanLogo';
 
 interface Props {
-  /** Quando presente, a tela foi aberta a partir do perfil (convidado criando conta). */
   onClose?: () => void;
 }
 
@@ -22,7 +26,11 @@ export function AuthScreen({ onClose }: Props) {
   const [error, setError] = useState('');
   const googleRef = useRef<HTMLDivElement>(null);
 
-  const run = async (kind: 'form' | 'guest' | 'google', fn: () => Promise<void>, successMsg?: string) => {
+  const run = async (
+    kind: 'form' | 'guest' | 'google',
+    fn: () => Promise<void>,
+    successMsg?: string
+  ) => {
     setError('');
     setBusy(kind);
     try {
@@ -42,9 +50,9 @@ export function AuthScreen({ onClose }: Props) {
 
   useEffect(() => {
     if (!usesRenderedGoogleButton || !isGoogleAuthAvailable() || !googleRef.current) return;
-    renderGoogleButton(googleRef.current, (idToken) => run('google', () => loginWithGoogle(idToken), 'Conectado com Google!')).catch(
-      () => {},
-    );
+    renderGoogleButton(googleRef.current, (idToken) =>
+      run('google', () => loginWithGoogle(idToken), 'Conectado com Google!')
+    ).catch(() => { });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -53,90 +61,105 @@ export function AuthScreen({ onClose }: Props) {
     if (tab === 'login') {
       run('form', () => login(email.trim(), password), 'Bem-vindo de volta!');
     } else {
-      run('form', () => register(email.trim(), password, displayName.trim() || undefined), 'Conta criada com sucesso!');
+      run(
+        'form',
+        () => register(email.trim(), password, displayName.trim() || undefined),
+        'Conta criada com sucesso!'
+      );
     }
   };
 
   const handleNativeGoogle = () =>
-    run('google', async () => {
-      const idToken = await signInWithGoogle();
-      if (!idToken) throw new Error('Login com Google cancelado.');
-      await loginWithGoogle(idToken);
-    }, 'Conectado com Google!');
+    run(
+      'google',
+      async () => {
+        const idToken = await signInWithGoogle();
+        if (!idToken) throw new Error('Login com Google cancelado.');
+        await loginWithGoogle(idToken);
+      },
+      'Conectado com Google!'
+    );
 
   return (
-    <div className="flex-1 flex flex-col lg:flex-row w-full h-full min-h-screen bg-[#F0F4FA] overflow-y-auto lg:overflow-hidden relative text-slate-800 font-sans">
+    <div className="flex-1 flex flex-col lg:flex-row w-full h-full min-h-screen bg-light-background overflow-y-auto lg:overflow-hidden relative text-ink font-body">
       {onClose && (
         <button
           onClick={onClose}
           aria-label="Voltar"
-          className="absolute top-4 left-4 z-40 w-11 h-11 flex items-center justify-center rounded-full bg-white shadow-sm border border-slate-200 text-slate-700 hover:text-[#1D4ED8] transition-colors"
+          className="absolute top-4 left-4 z-40 w-11 h-11 flex items-center justify-center rounded-full bg-light-surface shadow-sm border border-line text-ink hover:text-light-primary transition-colors cursor-pointer"
         >
           <ChevronLeft size={24} />
         </button>
       )}
 
-      {/* Coluna da Esquerda: Logo, Slogan e Ilustração Original */}
+      {/* Coluna da Esquerda: Logo, Slogan e Ilustração */}
       <div className="w-full lg:w-1/2 flex flex-col justify-between p-6 sm:p-10 lg:p-12 relative z-10 shrink-0">
         <div className="space-y-4">
           <div className="pt-2">
-            <HaxanLogo size="xl" stacked={true} />
+            <HaxanLogo size="xl" />
           </div>
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#1D4ED8] max-w-sm leading-tight">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-soft text-light-primary font-label text-body-sm font-bold">
+            <span className="w-2 h-2 rounded-full bg-success"></span>
+            Servidor Brasil SA-1 · Online
+          </div>
+          <h2 className="font-headline text-headline-lg sm:text-display-lg font-extrabold text-ink max-w-md leading-tight">
             Boas risadas aproximam pessoas.
           </h2>
+          <p className="text-body-md text-ink-2 max-w-md">
+            Jogos rápidos e casuais de 5 a 15 minutos para jogar com sua party no celular ou no navegador.
+          </p>
         </div>
 
         <div className="my-auto py-6 flex items-center justify-center lg:justify-start">
           <img
             src="/assets/illustrations/hero-kids-table.png"
-            alt="Amigos jogando Häxan Party"
+            alt="Amigos jogando Haxan Party"
             className="w-full max-w-md lg:max-w-lg object-contain drop-shadow-md rounded-2xl select-none pointer-events-none"
           />
         </div>
 
-        <div className="hidden lg:block text-xs font-semibold text-slate-400">
-          Häxan Party • Jogar • Conectar • Rir • Sempre
+        <div className="hidden lg:block text-body-sm font-semibold text-ink-2">
+          Haxan Party © 2026 — Jogos rápidos e casuais com os amigos
         </div>
       </div>
 
       {/* Coluna da Direita: Card de Autenticação */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-4 sm:p-6 lg:p-10 lg:overflow-y-auto">
-        <div className="w-full max-w-[440px] bg-white rounded-[2rem] shadow-[0_12px_45px_rgba(29,78,216,0.07)] border border-slate-100 p-6 sm:p-8 animate-fade-in">
+        <div className="w-full max-w-[440px] bg-light-surface rounded-3xl shadow-sm border-2 border-line p-6 sm:p-8 animate-fade-in">
           {/* Abas: Entrar | Criar conta */}
-          <div className="flex border-b border-slate-200/80 mb-6">
+          <div className="flex border-b border-line mb-6">
             <button
               type="button"
-              onClick={() => { setTab('login'); setError(''); }}
-              className={`flex-1 pb-3 text-base sm:text-lg font-black transition-all relative ${
-                tab === 'login'
-                  ? 'text-[#1D4ED8]'
-                  : 'text-slate-400 hover:text-slate-600'
-              }`}
+              onClick={() => {
+                setTab('login');
+                setError('');
+              }}
+              className={`flex-1 pb-3 font-headline text-title-lg font-bold transition-all relative cursor-pointer ${tab === 'login' ? 'text-light-primary' : 'text-ink-2 hover:text-ink'
+                }`}
             >
               Entrar
               {tab === 'login' && (
-                <span className="absolute bottom-0 left-0 w-full h-[3px] bg-[#1D4ED8] rounded-t-full" />
+                <span className="absolute bottom-0 left-0 w-full h-[3px] bg-light-primary rounded-t-full" />
               )}
             </button>
             <button
               type="button"
-              onClick={() => { setTab('register'); setError(''); }}
-              className={`flex-1 pb-3 text-base sm:text-lg font-black transition-all relative ${
-                tab === 'register'
-                  ? 'text-[#1D4ED8]'
-                  : 'text-slate-400 hover:text-slate-600'
-              }`}
+              onClick={() => {
+                setTab('register');
+                setError('');
+              }}
+              className={`flex-1 pb-3 font-headline text-title-lg font-bold transition-all relative cursor-pointer ${tab === 'register' ? 'text-light-primary' : 'text-ink-2 hover:text-ink'
+                }`}
             >
               Criar conta
               {tab === 'register' && (
-                <span className="absolute bottom-0 left-0 w-full h-[3px] bg-[#1D4ED8] rounded-t-full" />
+                <span className="absolute bottom-0 left-0 w-full h-[3px] bg-light-primary rounded-t-full" />
               )}
             </button>
           </div>
 
           {error && (
-            <div className="mb-4 bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-semibold rounded-xl p-3 animate-shake">
+            <div className="mb-4 bg-rose-50 border border-rose-200 text-danger text-body-sm font-semibold rounded-2xl p-3">
               {error}
             </div>
           )}
@@ -144,7 +167,7 @@ export function AuthScreen({ onClose }: Props) {
           <form onSubmit={handleSubmit} className="space-y-4">
             {tab === 'register' && (
               <div>
-                <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5 ml-1">
+                <label className="block text-body-sm font-bold text-ink-2 uppercase tracking-wider mb-1.5 ml-1">
                   Seu Nome ou Apelido
                 </label>
                 <input
@@ -153,13 +176,13 @@ export function AuthScreen({ onClose }: Props) {
                   placeholder="Como quer ser chamado?"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="w-full bg-[#EEF2F8] border border-slate-200/80 rounded-2xl px-4 py-3 text-sm font-semibold text-slate-800 placeholder:text-slate-400 outline-none focus:border-[#1D4ED8] focus:bg-white transition-all"
+                  className="w-full bg-light-surface-2/60 border-2 border-line rounded-2xl px-4 py-3 text-body-md font-semibold text-ink placeholder:text-ink-2/60 outline-none focus:border-light-primary focus:bg-white transition-all"
                 />
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5 ml-1">
+              <label className="block text-body-sm font-bold text-ink-2 uppercase tracking-wider mb-1.5 ml-1">
                 E-mail
               </label>
               <input
@@ -169,12 +192,12 @@ export function AuthScreen({ onClose }: Props) {
                 placeholder="seu@email.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-[#EEF2F8] border border-slate-200/80 rounded-2xl px-4 py-3 text-sm font-semibold text-slate-800 placeholder:text-slate-400 outline-none focus:border-[#1D4ED8] focus:bg-white transition-all"
+                className="w-full bg-light-surface-2/60 border-2 border-line rounded-2xl px-4 py-3 text-body-md font-semibold text-ink placeholder:text-ink-2/60 outline-none focus:border-light-primary focus:bg-white transition-all"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5 ml-1">
+              <label className="block text-body-sm font-bold text-ink-2 uppercase tracking-wider mb-1.5 ml-1">
                 Senha
               </label>
               <div className="relative flex items-center">
@@ -185,13 +208,13 @@ export function AuthScreen({ onClose }: Props) {
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-[#EEF2F8] border border-slate-200/80 rounded-2xl pl-4 pr-11 py-3 text-sm font-semibold text-slate-800 placeholder:text-slate-400 outline-none focus:border-[#1D4ED8] focus:bg-white transition-all"
+                  className="w-full bg-light-surface-2/60 border-2 border-line rounded-2xl pl-4 pr-11 py-3 text-body-md font-semibold text-ink placeholder:text-ink-2/60 outline-none focus:border-light-primary focus:bg-white transition-all"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? 'Ocultar senha' : 'Ver senha'}
-                  className="absolute right-3.5 text-slate-400 hover:text-slate-600 p-1"
+                  className="absolute right-3.5 text-ink-2 hover:text-ink p-1 cursor-pointer"
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
@@ -201,23 +224,23 @@ export function AuthScreen({ onClose }: Props) {
             <button
               type="submit"
               disabled={busy !== null}
-              className="w-full bg-[#1D4ED8] hover:bg-[#1E40AF] disabled:bg-slate-300 text-white font-black text-sm uppercase tracking-wide py-3.5 rounded-2xl shadow-[0_4px_14px_0_rgba(29,78,216,0.39)] transition-all active:scale-[0.98] flex items-center justify-center gap-2 mt-2 cursor-pointer"
+              className="w-full bg-light-primary hover:brightness-110 disabled:opacity-50 text-white font-label text-label-md font-bold uppercase tracking-wide py-3.5 rounded-full shadow-[0_3px_0_#431393] active:translate-y-0.5 transition-all flex items-center justify-center gap-2 mt-2 cursor-pointer"
             >
               {busy === 'form' ? (
                 <Loader2 className="animate-spin" size={20} />
               ) : tab === 'login' ? (
-                'Entrar'
+                'Entrar na Party'
               ) : (
-                'Criar conta'
+                'Criar Conta'
               )}
             </button>
           </form>
 
           {/* Divisor "ou" */}
           <div className="my-5 flex items-center gap-3">
-            <div className="flex-1 h-[1px] bg-slate-200"></div>
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">ou</span>
-            <div className="flex-1 h-[1px] bg-slate-200"></div>
+            <div className="flex-1 h-[1px] bg-line"></div>
+            <span className="text-body-sm font-bold text-ink-2 uppercase tracking-wider">ou</span>
+            <div className="flex-1 h-[1px] bg-line"></div>
           </div>
 
           <div className="space-y-3">
@@ -231,10 +254,10 @@ export function AuthScreen({ onClose }: Props) {
                 type="button"
                 onClick={handleNativeGoogle}
                 disabled={busy !== null}
-                className="w-full bg-white hover:bg-slate-50 border border-slate-200/90 text-slate-700 font-bold text-sm py-3 rounded-2xl shadow-xs transition-all active:scale-[0.98] flex items-center justify-center gap-2.5 cursor-pointer"
+                className="w-full bg-light-surface hover:bg-light-surface-2 border-2 border-line text-ink font-label font-bold text-label-md py-3 rounded-full shadow-xs transition-all flex items-center justify-center gap-2.5 cursor-pointer"
               >
                 {busy === 'google' ? (
-                  <Loader2 className="animate-spin text-slate-500" size={18} />
+                  <Loader2 className="animate-spin text-ink-2" size={18} />
                 ) : (
                   <>
                     <svg className="w-4 h-4" viewBox="0 0 24 24">
@@ -265,14 +288,14 @@ export function AuthScreen({ onClose }: Props) {
             {!onClose && (
               <button
                 type="button"
-                onClick={() => run('guest', continueAsGuest, 'Bem-vindo ao Häxan Party!')}
+                onClick={() => run('guest', continueAsGuest, 'Bem-vindo ao Haxan Party!')}
                 disabled={busy !== null}
-                className="w-full bg-[#EBF2FA] hover:bg-[#DEE8F5] text-[#1D4ED8] font-bold text-sm py-3 rounded-2xl transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full bg-primary-soft hover:bg-light-primary hover:text-white text-light-primary font-label font-bold text-label-md py-3 rounded-full transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 {busy === 'guest' ? (
-                  <Loader2 className="animate-spin text-[#1D4ED8]" size={18} />
+                  <Loader2 className="animate-spin" size={18} />
                 ) : (
-                  'Jogar como convidado'
+                  'Jogar como Convidado'
                 )}
               </button>
             )}

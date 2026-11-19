@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgImpostor" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2F2054" />
+      <stop offset="55%" stop-color="#6B24E0" />
+      <stop offset="100%" stop-color="#BE423F" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bgImpostor)" />
+  <circle cx="650" cy="360" r="190" fill="#F49900" opacity="0.2" />
+  <circle cx="150" cy="90" r="150" fill="#00A3DD" opacity="0.18" />
+  <!-- Detective / Mystery Silhouette & Magnifying Glass -->
+  <g transform="translate(270, 75)">
+    <rect x="10" y="30" width="240" height="230" rx="44" fill="#FEFEFF" opacity="0.12" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="3" />
+    <!-- Mask Icon -->
+    <path d="M60 120 C60 85, 200 85, 200 120 C200 165, 165 185, 130 160 C95 185, 60 165, 60 120 Z" fill="#FEFEFF" />
+    <ellipse cx="98" cy="126" rx="18" ry="11" fill="#221D35" />
+    <ellipse cx="162" cy="126" rx="18" ry="11" fill="#BE423F" />
+    <!-- Secret Word Badge -->
+    <rect x="45" y="195" width="170" height="40" rx="20" fill="#F49900" />
+    <text x="130" y="221" font-family="sans-serif" font-weight="900" font-size="18" fill="#221D35" letter-spacing="2" text-anchor="middle">??? SECRETO</text>
+  </g>
+</svg>

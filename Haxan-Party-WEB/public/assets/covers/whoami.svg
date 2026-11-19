@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgWhoAmI" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00A3DD" />
+      <stop offset="55%" stop-color="#431393" />
+      <stop offset="100%" stop-color="#221D35" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bgWhoAmI)" />
+  <circle cx="140" cy="340" r="170" fill="#F49900" opacity="0.22" />
+  <circle cx="670" cy="100" r="160" fill="#E9E4FF" opacity="0.16" />
+  <!-- Forehead Card & Question Bubbles -->
+  <g transform="translate(240, 95)">
+    <rect x="0" y="20" width="320" height="190" rx="32" fill="#FEFEFF" stroke="#F49900" stroke-width="8" />
+    <rect x="24" y="42" width="272" height="146" rx="20" fill="#EEEBFF" />
+    <text x="160" y="128" font-family="sans-serif" font-weight="900" font-size="68" fill="#6B24E0" text-anchor="middle">? ? ?</text>
+    <text x="160" y="168" font-family="sans-serif" font-weight="800" font-size="16" fill="#5F5B6E" letter-spacing="2" text-anchor="middle">QUEM SOU EU?</text>
+  </g>
+  <circle cx="180" cy="140" r="34" fill="#F49900" />
+  <text x="180" y="152" font-family="sans-serif" font-weight="900" font-size="34" fill="#221D35" text-anchor="middle">!</text>
+  <circle cx="620" cy="270" r="38" fill="#217B44" />
+  <text x="620" y="282" font-family="sans-serif" font-weight="900" font-size="26" fill="#FFFFFF" text-anchor="middle">SIM</text>
+</svg>

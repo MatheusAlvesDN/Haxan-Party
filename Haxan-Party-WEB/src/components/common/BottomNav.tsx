@@ -1,45 +1,55 @@
-import { Gamepad2, Users, Trophy, User } from 'lucide-react';
+import type { NavSection } from './AppHeader';
 
 interface BottomNavProps {
-  activeTab: 'play' | 'rooms' | 'challenges' | 'profile';
-  onChange: (tab: 'play' | 'rooms' | 'challenges' | 'profile') => void;
+  activeTab: NavSection;
+  onChange: (tab: NavSection) => void;
+  hasNotification?: boolean;
 }
 
-export function BottomNav({ activeTab, onChange }: BottomNavProps) {
-  const tabs = [
-    { id: 'play', icon: Gamepad2, label: 'Jogar' },
-    { id: 'rooms', icon: Users, label: 'Salas' },
-    { id: 'challenges', icon: Trophy, label: 'Desafios' },
-    { id: 'profile', icon: User, label: 'Perfil' }
-  ] as const;
+export function BottomNav({ activeTab, onChange, hasNotification = false }: BottomNavProps) {
+  const tabs: { id: NavSection; icon: string; label: string; dot?: boolean }[] = [
+    { id: 'inicio', icon: 'home', label: 'Início' },
+    { id: 'jogos', icon: 'sports_esports', label: 'Jogos' },
+    { id: 'amigos', icon: 'group', label: 'Amigos' },
+    { id: 'chat', icon: 'forum', label: 'Chat', dot: hasNotification },
+    { id: 'perfil', icon: 'person', label: 'Perfil' },
+  ];
 
   return (
-    <div 
-      className="fixed bottom-0 left-0 right-0 px-4 pt-2 pointer-events-none z-50 pb-safe"
-      style={{ paddingBottom: 'max(1.25rem, calc(0.75rem + env(safe-area-inset-bottom, 0px)))' }}
+    <div
+      className="md:hidden fixed bottom-0 left-0 right-0 px-3 pt-2 pointer-events-none z-40 pb-safe"
+      style={{ paddingBottom: 'max(1rem, calc(0.5rem + env(safe-area-inset-bottom, 0px)))' }}
     >
-      <div className="max-w-md mx-auto bg-white/95 backdrop-blur-xl border border-white/40 shadow-soft rounded-3xl p-2 flex items-center justify-between pointer-events-auto">
+      <div className="max-w-md mx-auto bg-[#FEFEFF]/95 backdrop-blur-xl border-2 border-[#DDDAEB] shadow-soft rounded-full p-1.5 flex items-center justify-between pointer-events-auto">
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id;
-          const Icon = tab.icon;
-          
           return (
             <button
               key={tab.id}
+              type="button"
               onClick={() => onChange(tab.id)}
-              className={`flex flex-col items-center justify-center w-16 h-14 rounded-2xl transition-all duration-300 ${
-                isActive 
-                  ? 'bg-party-blue/10 text-party-blue' 
-                  : 'text-slate-400 hover:text-slate-600 hover:bg-slate-50'
+              style={
+                isActive
+                  ? { backgroundColor: '#6B24E0', color: '#FFFFFF' }
+                  : { color: '#221D35' }
+              }
+              className={`relative flex flex-col items-center justify-center flex-1 py-2 rounded-full transition-all duration-150 cursor-pointer ${
+                isActive
+                  ? 'bg-[#6B24E0] text-white shadow-[0_2px_0_#431393]'
+                  : 'text-[#221D35] hover:bg-[#EEEBFF]'
               }`}
             >
-              <Icon 
-                className={`w-6 h-6 mb-1 transition-transform duration-300 ${isActive ? 'scale-110' : 'scale-100'}`} 
-                strokeWidth={isActive ? 2.5 : 2}
-              />
-              <span className={`text-[10px] font-medium ${isActive ? 'opacity-100' : 'opacity-80'}`}>
+              <span className="material-symbols-outlined text-[20px]">{tab.icon}</span>
+              <span className="text-[11px] font-label font-bold mt-0.5 leading-none">
                 {tab.label}
               </span>
+              {tab.dot && (
+                <span
+                  className={`absolute top-1.5 right-3 w-2 h-2 rounded-full ${
+                    isActive ? 'bg-white' : 'bg-[#BE423F]'
+                  }`}
+                />
+              )}
             </button>
           );
         })}

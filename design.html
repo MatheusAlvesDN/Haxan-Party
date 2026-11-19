@@ -1,0 +1,2952 @@
+<!-- Início -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Haxan Party — Início</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'secondary': '#F49900',
+                        'on-secondary': '#414141',
+                        'tertiary': '#00A3DD',
+                        'on-tertiary': '#313131',
+                        'success': '#217B44',
+                        'on-success': '#FFFFFF',
+                        'warning': '#AB6C00',
+                        'on-warning': '#0D0D0D',
+                        'danger': '#BE423F',
+                        'on-danger': '#FFFFFF',
+                        'ink': '#221D35',
+                        'ink-2': '#5F5B6E',
+                        'line': '#DDDAEB',
+                        'inverse': '#2F2054',
+                        'on-inverse': '#FFFFFF',
+                        'primary-soft': '#E9E4FF',
+                        'light-primary': '#6B24E0',
+                        'light-on-primary': '#FFFFFF',
+                        'light-surface': '#FEFEFF',
+                        'light-on-surface': '#221D35',
+                        'light-surface-2': '#EEEBFF',
+                        'light-on-surface-2': '#221D35',
+                        'light-background': '#F6F5FF',
+                        'light-on-background': '#221D35',
+                    },
+                    borderRadius: {
+                        'sm': '6px',
+                        'DEFAULT': '12px',
+                        'md': '16px',
+                        'lg': '20px',
+                        'xl': '24px',
+                        '2xl': '32px',
+                        'full': '9999px',
+                    },
+                    spacing: {
+                        'gutter-xs': '4px',
+                        'gutter-sm': '8px',
+                        'gutter-md': '16px',
+                        'gutter-lg': '24px',
+                        'gutter-xl': '32px',
+                        'section': '40px',
+                        'page-margin': '24px',
+                    },
+                    fontFamily: {
+                        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+                        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+                        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    fontSize: {
+                        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.8px', fontWeight: '800' }],
+                        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '800' }],
+                        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+                        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+                        'headline-sm': ['20px', { lineHeight: '26px', fontWeight: '600' }],
+                        'title-lg': ['18px', { lineHeight: '24px', fontWeight: '700' }],
+                        'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+                        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+                        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+                        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+                        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '700' }],
+                    },
+                    transitionDuration: {
+                        'press': '80ms',
+                        'hover': '150ms',
+                        'toast': '250ms',
+                    },
+                    transitionDelay: {
+                        'press': '0ms',
+                        'hover': '0ms',
+                        'toast': '0ms',
+                    },
+                    transitionTimingFunction: {
+                        'press': 'cubic-bezier(0.2, 0.8, 0.4, 1)',
+                        'hover': 'ease-out',
+                        'toast': 'cubic-bezier(0.16, 1, 0.3, 1)',
+                    },
+                },
+            },
+        };
+        if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+        rel="stylesheet">
+    <style>
+        .material-symbols-outlined {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            box-sizing: content-box;
+            overflow: hidden;
+            white-space: nowrap;
+            direction: ltr;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+
+<body class="bg-light-background text-ink font-body min-h-[1024px] flex flex-col antialiased"
+    data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Nav Bar -->
+    <header class="sticky top-0 z-30 bg-light-surface/90 backdrop-blur-md border-b border-line shadow-sm">
+        <div class="max-w-[1280px] mx-auto px-6 h-18 flex items-center justify-between">
+            <!-- Brand & Main Nav -->
+            <div class="flex items-center gap-10">
+                <a href="../../screens/inicio/Inicio.html" class="flex items-center gap-2.5 group">
+                    <div
+                        class="w-10 h-10 rounded-2xl bg-light-primary flex items-center justify-center text-white shadow-[0_3px_0_#431393] group-hover:scale-105 transition-transform">
+                        <span class="material-symbols-outlined text-[24px]">sports_esports</span>
+                    </div>
+                    <span class="font-headline text-headline-sm text-ink tracking-tight font-extrabold">Haxan
+                        Party</span>
+                </a>
+
+                <nav class="flex items-center gap-1">
+                    <a href="../../screens/inicio/Inicio.html"
+                        class="px-4 py-2 rounded-full bg-light-primary text-white font-label text-label-md shadow-sm">Início</a>
+                    <a href="../../screens/jogos/Jogos.html"
+                        class="px-4 py-2 rounded-full text-ink-2 hover:text-ink hover:bg-light-surface-2 font-label text-label-md transition-colors">Jogos</a>
+                    <a href="../../screens/amigos/Amigos.html"
+                        class="px-4 py-2 rounded-full text-ink-2 hover:text-ink hover:bg-light-surface-2 font-label text-label-md transition-colors">Amigos</a>
+                    <a href="../../screens/chat/Chat.html"
+                        class="px-4 py-2 rounded-full text-ink-2 hover:text-ink hover:bg-light-surface-2 font-label text-label-md transition-colors flex items-center gap-1.5">
+                        Chat
+                        <span class="w-2 h-2 rounded-full bg-danger"></span>
+                    </a>
+                    <a href="../../screens/perfil/Perfil.html"
+                        class="px-4 py-2 rounded-full text-ink-2 hover:text-ink hover:bg-light-surface-2 font-label text-label-md transition-colors">Perfil</a>
+                </nav>
+            </div>
+
+            <!-- Header Right: User Status & CTA Button -->
+            <div class="flex items-center gap-4">
+                <div
+                    class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 font-label text-body-sm font-bold">
+                    <span class="material-symbols-outlined text-[18px]">monetization_on</span>
+                    <span>2.450 HC</span>
+                </div>
+
+                <a href="../../screens/configuracoes/Configuracoes.html"
+                    class="w-10 h-10 rounded-full bg-light-surface border border-line flex items-center justify-center text-ink hover:bg-light-surface-2 transition-colors shadow-sm"
+                    title="Configurações">
+                    <span class="material-symbols-outlined text-[20px]">settings</span>
+                </a>
+
+                <!-- One CTA Button -->
+                <a href="../../screens/jogos/Jogos.html"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-light-primary text-white font-label text-label-md shadow-[0_3px_0_#431393] hover:brightness-110 active:translate-y-0.5 active:shadow-[0_1px_0_#431393] transition-all">
+                    <span class="material-symbols-outlined text-[20px]">play_circle</span>
+                    <span>Criar Partida</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <main class="max-w-[1280px] mx-auto w-full px-6 py-8 flex-1 flex flex-col gap-10">
+
+        <!-- Hero / Active Party Banner -->
+        <div
+            class="bg-gradient-to-r from-light-primary via-[#7B33F0] to-[#5914D1] rounded-3xl p-6 text-white shadow-md flex items-center justify-between relative overflow-hidden">
+            <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none">
+            </div>
+            <div class="relative z-10 flex items-center gap-5">
+                <div
+                    class="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30 text-white shadow-inner">
+                    <span class="material-symbols-outlined text-[36px]">group</span>
+                </div>
+                <div>
+                    <div
+                        class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-black/20 text-white font-label text-body-sm font-semibold mb-1 backdrop-blur-sm">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Party de 4 jogadores conectada
+                    </div>
+                    <h1 class="font-headline text-headline-md font-bold tracking-tight">Prontos para a jogatina rápida?
+                    </h1>
+                    <p class="text-white text-body-sm mt-0.5">Acompanhe partidas ativas, amigos online e atalhos para
+                        iniciar a diversão com sua party.</p>
+                </div>
+            </div>
+            <div class="relative z-10 flex items-center gap-3">
+                <div class="flex -space-x-2">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrDBcHvMkKdWNWLWUebvQkOUSfptDkw5Dagr76pqOJBEe_V_f37ZnBAj48ui3n2cD_XsV0oaVQ-EZtqhq8qzn1cj6XvLNg82-wxyrPT_5AC8X1x84wtRd4LKqhJuwvUfJ69ImMqUV_khy6TxIhG2pJBaUKojt_RP0C4SwZvSYKl_HCp9toZcsx7BBXJ3pnF3Eg64L4uX6c5n70rpc-EYiXmLTgXt1H1ruxFCXpXasux69k9V28Ed"
+                        alt="Bruno" class="w-10 h-10 rounded-full border-2 border-white object-cover shadow-sm">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrAIbAHdwOavMDUnnLYuigjdkOgsGAps4kzOwz5JdeRxhw6EElLDXMW5dkdaivOHVxXWRZC-RMCvmitewn5XAhBhDxYZhmgO114WI3u4UBySNjLQbNcehZZYe7d9eABDlU6qVcel14HjyXRre5JlUiWtx5K8B5DyrkJ48xzfZbd2JD1oRAUM-K8quDc__WD80ycLaMds3M992C59Bcy3xUa3rPFmpptx6xjTEl7imcmEhSXpAop2ShGu1Q"
+                        alt="Mariana" class="w-10 h-10 rounded-full border-2 border-white object-cover shadow-sm">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrACwso17jM_ByJrBFn_wuXAuNH2ipKgjJTqaqj6nYUw--vyylS41xjH8EzPunO7kIRDqFGDG18O2wYvqrEIN-mLikG5-o5rGnQLJJcrJU6ROcluVje5duq5otrhIGiu1VXqLL1oH1fIA2Avv8Ppt-HsV1w1cXJTxDz__9iUPCH2AnBK3K6nAjbmNrdd8YQlbyicjcNr1rwuRirP4YLn06u6xXZUEIE-S2tkSs-ITchdu27IpQTUPVubFA"
+                        alt="Matheus" class="w-10 h-10 rounded-full border-2 border-white object-cover shadow-sm">
+                    <div
+                        class="w-10 h-10 rounded-full border-2 border-white bg-secondary text-ink font-bold font-label flex items-center justify-center text-body-sm shadow-sm">
+                        AI
+                    </div>
+                </div>
+                <a href="../../screens/chat/Chat.html"
+                    class="px-4 py-2 rounded-full bg-white text-light-primary font-label text-label-md font-bold hover:bg-light-surface-2 transition-all shadow-sm">
+                    Abrir Lobby
+                </a>
+            </div>
+        </div>
+
+        <!-- 1. Carousel: Modos Rápidos (one wide featured slide at a time, next peeking in, page dots; three items) -->
+        <section>
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h2 class="font-headline text-headline-md text-ink">Modos Rápidos</h2>
+                    <p class="text-body-sm text-ink-2">Partidas instantâneas de 3 a 8 minutos para jogar agora com a
+                        turma</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <a href="../../screens/jogos/Jogos.html"
+                        class="inline-flex items-center gap-1 text-light-primary font-label text-label-md font-bold hover:underline">
+                        Explorar
+                        <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                    </a>
+                    <div class="flex items-center gap-1.5 ml-2">
+                        <button
+                            class="w-8 h-8 rounded-full border border-line bg-light-surface flex items-center justify-center text-ink hover:bg-light-surface-2"
+                            aria-label="Slide anterior">
+                            <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+                        </button>
+                        <button
+                            class="w-8 h-8 rounded-full border border-line bg-light-surface flex items-center justify-center text-ink hover:bg-light-surface-2"
+                            aria-label="Próximo slide">
+                            <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carousel Container: Active Slide + Next Peeking Slide -->
+            <div class="grid grid-cols-12 gap-5 items-stretch">
+                <!-- Item 1 (Wide Featured Slide): Penalty Shootout 3D · 3 min por partida · Quente -->
+                <article
+                    class="col-span-8 bg-light-surface rounded-3xl border-2 border-line overflow-hidden shadow-sm hover:shadow-md transition-shadow relative flex flex-col justify-end group min-h-[340px]">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrCjpKpOT17vFJZCzKAruw8GngZZuHSXZFAlCnZbKAjXDXxHHIG4N_YcGCyz5jgVl46HBFC6di5YWjxJWjWn8w5Js-d5t9V_L0VVR7ZGNjWPTLzOvaIj42eQc5S37FsV-9bWOI-v25PeB5mN1NlJE1eDov6y3upRyt3SKDHwd0c-iviIdZljlLrD8JLnIXZwuxz_omWPseRDBjWbK6HHRB6xNyk3EgwaKjfSpycwP6PcFbSLo5MS"
+                        alt="Penalty Shootout 3D"
+                        class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent"></div>
+
+                    <div class="relative z-10 p-7 flex items-end justify-between">
+                        <div class="max-w-md">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span
+                                    class="px-3 py-1 rounded-full bg-secondary text-ink font-label text-body-sm font-bold uppercase tracking-wider shadow-sm flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-[16px]">local_fire_department</span>
+                                    Quente
+                                </span>
+                                <span
+                                    class="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white font-label text-body-sm font-semibold">
+                                    3 min por partida
+                                </span>
+                            </div>
+                            <h3 class="font-headline text-headline-lg text-white font-bold mb-2">Penalty Shootout 3D
+                            </h3>
+                            <p class="text-white/80 text-body-sm">Disputa de pênaltis tensa e veloz em tempo real. Quem
+                                errar paga a rodada de HaxCoins!</p>
+                        </div>
+
+                        <a href="../../screens/jogos/Jogos.html"
+                            class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-secondary text-ink font-label text-label-md font-bold shadow-[0_3px_0_#B87200] hover:brightness-105 active:translate-y-0.5 transition-all">
+                            <span class="material-symbols-outlined text-[20px]">sports_soccer</span>
+                            Jogar Agora
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Item 2 (Peeking Slide 1): Tower Defense Co-op · 8 min por onda · Novo -->
+                <article
+                    class="col-span-4 bg-light-surface rounded-3xl border-2 border-line overflow-hidden shadow-sm hover:shadow-md transition-shadow relative flex flex-col justify-end group min-h-[340px]">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrC9mfdwKpiW3wXyW5_qb29rkSVmGyDewfSwCiLk3r0TDKeiY6xfLqp92E0KO8cLPNOElp36djQLrTmY4xp1w-mG9ybdoRiDnM1TGHKttAIjtfP5zefN4XDcKCuB2Pb0GBlM9r-TksWSKBI2cat2e-oGgWPoP_vlWPZ_kBIINHLZBB1dcDRNsXA2sV85ByBN8xxwRne3V5r68Wfeic3_aDwAVhZn9ImWiazKXtprh67k2wMdI1rEXG112F74-UY"
+                        alt="Tower Defense Co-op"
+                        class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent"></div>
+
+                    <div class="relative z-10 p-6">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span
+                                class="px-3 py-1 rounded-full bg-cyan-700 text-white font-label text-body-sm font-bold uppercase tracking-wider shadow-sm">
+                                Novo
+                            </span>
+                            <span
+                                class="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-white font-label text-body-sm font-medium">
+                                8 min por onda
+                            </span>
+                        </div>
+                        <h3 class="font-headline text-headline-sm text-white font-bold mb-1">Tower Defense Co-op</h3>
+                        <p class="text-white/80 text-body-sm line-clamp-2 mb-3">Defenda a base com seus 4 amigos
+                            sincronizando torres elementares.</p>
+                        <a href="../../screens/jogos/Jogos.html"
+                            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-light-primary text-white font-label text-label-md font-bold shadow-[0_2px_0_#431393]">
+                            <span class="material-symbols-outlined text-[18px]">play_arrow</span> Entrar
+                        </a>
+                    </div>
+                </article>
+            </div>
+
+            <!-- Third Item preview indicator / Page Dots -->
+            <div class="flex items-center justify-between mt-4">
+                <div class="text-body-sm text-ink-2 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-light-primary"></span>
+                    <span>A seguir: <strong>Speed Quiz Trivia</strong> · 5 min por rodada</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-6 h-2 rounded-full bg-light-primary"></span>
+                    <span class="w-2 h-2 rounded-full bg-line"></span>
+                    <span class="w-2 h-2 rounded-full bg-line"></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. List: Partidas Ativas (glyph identifying row type, title only, each row its own card, three rows) -->
+        <section>
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-primary-soft text-light-primary flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[22px]">play_circle</span>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="font-headline text-headline-md text-ink">Partidas Ativas</h2>
+                            <span
+                                class="inline-flex items-center justify-center min-w-[24px] h-[24px] px-2 rounded-full bg-light-primary text-white font-label text-body-sm font-bold">4</span>
+                        </div>
+                        <p class="text-body-sm text-ink-2">Salas públicas e privadas em andamento no servidor Brasil
+                            SA-1</p>
+                    </div>
+                </div>
+                <a href="../../screens/jogos/Jogos.html"
+                    class="inline-flex items-center gap-1 text-light-primary font-label text-label-md font-bold hover:underline">
+                    Ver todas
+                    <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                </a>
+            </div>
+
+            <div class="flex flex-col gap-3">
+                <!-- Row 1: Bomberman Party Brasil SA-1 -->
+                <article
+                    class="bg-light-surface rounded-2xl border border-line p-4 flex items-center justify-between hover:border-light-primary/40 hover:shadow-sm transition-all group">
+                    <div class="flex items-center gap-4">
+                        <div
+                            class="w-12 h-12 rounded-xl bg-orange-100 text-secondary flex items-center justify-center group-hover:scale-105 transition-transform">
+                            <span class="material-symbols-outlined text-[26px]">play_arrow</span>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2.5">
+                                <h3 class="font-headline text-headline-sm text-ink font-bold">Bomberman Party Brasil
+                                    SA-1</h3>
+                                <span
+                                    class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-success text-body-sm font-bold flex items-center gap-1">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-success"></span> Em jogo
+                                </span>
+                                <span
+                                    class="px-2.5 py-0.5 rounded-full bg-light-surface-2 text-ink-2 text-body-sm font-semibold">3/4
+                                    Players</span>
+                            </div>
+                            <p class="text-body-sm text-ink-2 mt-0.5">Arena do Labirinto · Rodada 2/3 · Ping: 18ms</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span
+                            class="text-body-sm font-bold text-amber-700 bg-amber-100/70 px-3 py-1 rounded-full border border-amber-200">
+                            100 HC
+                        </span>
+                        <a href="../../screens/jogos/Jogos.html"
+                            class="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-light-primary text-white font-label text-label-md font-bold shadow-[0_2px_0_#431393] hover:brightness-110 active:translate-y-0.5 transition-all">
+                            <span class="material-symbols-outlined text-[18px]">login</span>
+                            Assistir / Jogar
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Row 2: HaxBall Pro Cup Match #402 -->
+                <article
+                    class="bg-light-surface rounded-2xl border border-line p-4 flex items-center justify-between hover:border-light-primary/40 hover:shadow-sm transition-all group">
+                    <div class="flex items-center gap-4">
+                        <div
+                            class="w-12 h-12 rounded-xl bg-cyan-100 text-tertiary flex items-center justify-center group-hover:scale-105 transition-transform">
+                            <span class="material-symbols-outlined text-[26px]">play_arrow</span>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2.5">
+                                <h3 class="font-headline text-headline-sm text-ink font-bold">HaxBall Pro Cup Match #402
+                                </h3>
+                                <span
+                                    class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-success text-body-sm font-bold flex items-center gap-1">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-success"></span> Em jogo
+                                </span>
+                                <span
+                                    class="px-2.5 py-0.5 rounded-full bg-light-surface-2 text-ink-2 text-body-sm font-semibold">4/4
+                                    Players</span>
+                            </div>
+                            <p class="text-body-sm text-ink-2 mt-0.5">Estádio Real Clássico · 3x2 (2º tempo) · Ping:
+                                14ms</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span
+                            class="text-body-sm font-bold text-amber-700 bg-amber-100/70 px-3 py-1 rounded-full border border-amber-200">
+                            120 HC
+                        </span>
+                        <a href="../../screens/jogos/Jogos.html"
+                            class="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-primary-soft text-light-primary hover:bg-light-primary hover:text-white font-label text-label-md font-bold transition-all">
+                            <span class="material-symbols-outlined text-[18px]">visibility</span>
+                            Assistir
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Row 3: Gartic Phone Blitz — 4 players -->
+                <article
+                    class="bg-light-surface rounded-2xl border border-line p-4 flex items-center justify-between hover:border-light-primary/40 hover:shadow-sm transition-all group">
+                    <div class="flex items-center gap-4">
+                        <div
+                            class="w-12 h-12 rounded-xl bg-purple-100 text-light-primary flex items-center justify-center group-hover:scale-105 transition-transform">
+                            <span class="material-symbols-outlined text-[26px]">play_arrow</span>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2.5">
+                                <h3 class="font-headline text-headline-sm text-ink font-bold">Gartic Phone Blitz — 4
+                                    players</h3>
+                                <span
+                                    class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-body-sm font-bold flex items-center gap-1">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-warning"></span> Aguardando
+                                </span>
+                                <span
+                                    class="px-2.5 py-0.5 rounded-full bg-primary-soft text-light-primary text-body-sm font-semibold">Party
+                                    Conectada</span>
+                            </div>
+                            <p class="text-body-sm text-ink-2 mt-0.5">Modo Telefone Sem Fio Animado · Tempo por desenho:
+                                45s</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span
+                            class="text-body-sm font-bold text-amber-700 bg-amber-100/70 px-3 py-1 rounded-full border border-amber-200">
+                            80 HC
+                        </span>
+                        <a href="../../screens/chat/Chat.html"
+                            class="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-light-primary text-white font-label text-label-md font-bold shadow-[0_2px_0_#431393] hover:brightness-110 active:translate-y-0.5 transition-all">
+                            <span class="material-symbols-outlined text-[18px]">login</span>
+                            Entrar na Sala
+                        </a>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-light-surface border-t border-line py-6 mt-12">
+        <div class="max-w-[1280px] mx-auto px-6 flex items-center justify-between text-body-sm text-ink-2">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-success"></span>
+                <span>Servidor Brasil SA-1: Online (18.420 jogadores ativos)</span>
+            </div>
+            <div>
+                <span>Haxan Party © 2026 — Jogos rápidos e casuais com os amigos</span>
+            </div>
+        </div>
+    </footer>
+
+
+
+</body>
+
+</html>
+
+<!-- Jogos -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Haxan Party — Jogos</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'secondary': '#F49900',
+                        'on-secondary': '#414141',
+                        'tertiary': '#00A3DD',
+                        'on-tertiary': '#313131',
+                        'success': '#217B44',
+                        'on-success': '#FFFFFF',
+                        'warning': '#AB6C00',
+                        'on-warning': '#0D0D0D',
+                        'danger': '#BE423F',
+                        'on-danger': '#FFFFFF',
+                        'ink': '#221D35',
+                        'ink-2': '#5F5B6E',
+                        'line': '#DDDAEB',
+                        'inverse': '#2F2054',
+                        'on-inverse': '#FFFFFF',
+                        'primary-soft': '#E9E4FF',
+                        'light-primary': '#6B24E0',
+                        'light-on-primary': '#FFFFFF',
+                        'light-surface': '#FEFEFF',
+                        'light-on-surface': '#221D35',
+                        'light-surface-2': '#EEEBFF',
+                        'light-on-surface-2': '#221D35',
+                        'light-background': '#F6F5FF',
+                        'light-on-background': '#221D35',
+                    },
+                    borderRadius: {
+                        'sm': '6px',
+                        'DEFAULT': '12px',
+                        'md': '16px',
+                        'lg': '20px',
+                        'xl': '24px',
+                        '2xl': '32px',
+                        'full': '9999px',
+                    },
+                    spacing: {
+                        'gutter-xs': '4px',
+                        'gutter-sm': '8px',
+                        'gutter-md': '16px',
+                        'gutter-lg': '24px',
+                        'gutter-xl': '32px',
+                        'section': '40px',
+                        'page-margin': '24px',
+                    },
+                    fontFamily: {
+                        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+                        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+                        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    fontSize: {
+                        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.8px', fontWeight: '800' }],
+                        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '800' }],
+                        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+                        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+                        'headline-sm': ['20px', { lineHeight: '26px', fontWeight: '600' }],
+                        'title-lg': ['18px', { lineHeight: '24px', fontWeight: '700' }],
+                        'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+                        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+                        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+                        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+                        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '700' }],
+                    },
+                    transitionDuration: {
+                        'press': '80ms',
+                        'hover': '150ms',
+                        'toast': '250ms',
+                    },
+                    transitionDelay: {
+                        'press': '0ms',
+                        'hover': '0ms',
+                        'toast': '0ms',
+                    },
+                    transitionTimingFunction: {
+                        'press': 'cubic-bezier(0.2, 0.8, 0.4, 1)',
+                        'hover': 'ease-out',
+                        'toast': 'cubic-bezier(0.16, 1, 0.3, 1)',
+                    },
+                },
+            },
+        };
+        if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+        rel="stylesheet">
+    <style>
+        .material-symbols-outlined {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            box-sizing: content-box;
+            overflow: hidden;
+            white-space: nowrap;
+            direction: ltr;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+
+<body class="bg-light-background text-ink font-body min-h-[1024px] flex flex-col antialiased"
+    data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Nav Bar -->
+    <header class="sticky top-0 z-30 bg-light-surface/90 backdrop-blur-md border-b border-line shadow-sm">
+        <div class="max-w-[1280px] mx-auto px-6 h-18 flex items-center justify-between">
+            <!-- Brand & Main Nav -->
+            <div class="flex items-center gap-10">
+                <a href="../../screens/inicio/Inicio.html" class="flex items-center gap-2.5 group">
+                    <div
+                        class="w-10 h-10 rounded-2xl bg-light-primary flex items-center justify-center text-white shadow-[0_3px_0_#431393] group-hover:scale-105 transition-transform">
+                        <span class="material-symbols-outlined text-[24px]">sports_esports</span>
+                    </div>
+                    <span class="font-headline text-headline-sm text-ink tracking-tight font-extrabold">Haxan
+                        Party</span>
+                </a>
+
+                <nav class="flex items-center gap-1">
+                    <a href="../../screens/inicio/Inicio.html"
+                        class="px-4 py-2 rounded-full text-ink-2 hover:text-ink hover:bg-light-surface-2 font-label text-label-md transition-colors">Início</a>
+                    <a href="../../screens/jogos/Jogos.html"
+                        class="px-4 py-2 rounded-full bg-light-primary text-white font-label text-label-md shadow-sm">Jogos</a>
+                    <a href="../../screens/amigos/Amigos.html"
+                        class="px-4 py-2 rounded-full text-ink-2 hover:text-ink hover:bg-light-surface-2 font-label text-label-md transition-colors">Amigos</a>
+                    <a href="../../screens/chat/Chat.html"
+                        class="px-4 py-2 rounded-full text-ink-2 hover:text-ink hover:bg-light-surface-2 font-label text-label-md transition-colors flex items-center gap-1.5">
+                        Chat
+                        <span class="w-2 h-2 rounded-full bg-danger"></span>
+                    </a>
+                    <a href="../../screens/perfil/Perfil.html"
+                        class="px-4 py-2 rounded-full text-ink-2 hover:text-ink hover:bg-light-surface-2 font-label text-label-md transition-colors">Perfil</a>
+                </nav>
+            </div>
+
+            <!-- Header Right: User Status & CTA Button -->
+            <div class="flex items-center gap-4">
+                <div
+                    class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 font-label text-body-sm font-bold">
+                    <span class="material-symbols-outlined text-[18px]">monetization_on</span>
+                    <span>2.450 HC</span>
+                </div>
+
+                <a href="../../screens/configuracoes/Configuracoes.html"
+                    class="w-10 h-10 rounded-full bg-light-surface border border-line flex items-center justify-center text-ink hover:bg-light-surface-2 transition-colors shadow-sm"
+                    title="Configurações">
+                    <span class="material-symbols-outlined text-[20px]">settings</span>
+                </a>
+
+                <a href="../../screens/jogos/Jogos.html"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-light-primary text-white font-label text-label-md shadow-[0_3px_0_#431393] hover:brightness-110 active:translate-y-0.5 active:shadow-[0_1px_0_#431393] transition-all">
+                    <span class="material-symbols-outlined text-[20px]">add_circle</span>
+                    <span>Criar Sala Custom</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <main class="max-w-[1280px] mx-auto w-full px-6 py-8 flex-1 flex flex-col gap-8">
+
+        <!-- Page Title & Header Info -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <h1 class="font-headline text-headline-lg text-ink font-bold tracking-tight">Galeria de Jogos</h1>
+                <p class="text-body-md text-ink-2 mt-1">Navegue e inicie partidas rápidas e casuais para jogar online
+                    com seus amigos.</p>
+            </div>
+
+            <div
+                class="flex items-center gap-2 px-4 py-2 bg-primary-soft rounded-2xl border border-light-primary/20 text-light-primary text-body-sm font-semibold">
+                <span class="material-symbols-outlined text-[20px]">bolt</span>
+                <span>Modo Party Ativo: 4 vagas sincronizadas</span>
+            </div>
+        </div>
+
+        <!-- 1. Filter Chips (four chips: Todos os Jogos; Arcade Rápido; Esportes; Ação e Tiro) -->
+        <section class="flex flex-wrap items-center gap-3">
+            <button type="button"
+                class="px-5 py-2.5 rounded-full bg-light-primary text-white font-label text-label-md shadow-[0_2px_0_#431393] flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px]">grid_view</span>
+                <span>Todos os Jogos</span>
+            </button>
+
+            <button type="button"
+                class="px-5 py-2.5 rounded-full bg-light-surface border border-line text-ink font-label text-label-md hover:bg-light-surface-2 transition-colors flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px]">flash_on</span>
+                <span>Arcade Rápido</span>
+            </button>
+
+            <button type="button"
+                class="px-5 py-2.5 rounded-full bg-light-surface border border-line text-ink font-label text-label-md hover:bg-light-surface-2 transition-colors flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px]">sports_soccer</span>
+                <span>Esportes</span>
+            </button>
+
+            <button type="button"
+                class="px-5 py-2.5 rounded-full bg-light-surface border border-line text-ink font-label text-label-md hover:bg-light-surface-2 transition-colors flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px]" data-original-icon="crosshair">circle</span>
+                <span>Ação e Tiro</span>
+            </button>
+        </section>
+
+        <!-- 2. Card Grid (three across; six cards; title only; a status or category pill over the image) -->
+        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+            <!-- Card 1: HaxBall Arena -->
+            <article
+                class="bg-light-surface rounded-3xl border-2 border-line overflow-hidden shadow-sm hover:shadow-md hover:border-light-primary/40 transition-all flex flex-col group">
+                <div class="relative w-full h-48 bg-light-surface-2 overflow-hidden">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrD6TEZRZcJqi3YVOfDVmLSj-HV83aX4QfA2ZHsV_nSx8ESpn51VsFQ30rTzhO48ZEb6IH-JTkDI2NDpFyjhmTAgTZbi5JPSnRfu-JE6C0dIEUa8HYgE9Y0ePxi8mj5AtSnsr72v9XCdJ5GUZRWmBILrr8_Vy6QQzLcMKI5Q_X1K4K3j0s1Cf-YxY_aQVYJBMyBgXQcKJ7QbxAg7tWLA2mNhJZWJFcuuc-BndPDreOI87AA47F_kmw"
+                        alt="HaxBall Arena"
+                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    <div class="absolute top-3 left-3">
+                        <span
+                            class="px-3 py-1 rounded-full bg-secondary text-ink font-label text-body-sm font-bold shadow-sm flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[16px]">local_fire_department</span> Mais
+                            Popular
+                        </span>
+                    </div>
+                    <div
+                        class="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-2.5 py-1 rounded-full flex items-center gap-1 text-ink font-bold text-body-sm shadow-sm">
+                        <span class="material-symbols-outlined text-[16px] text-amber-500">star</span> 4.9
+                    </div>
+                </div>
+
+                <div class="p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-headline text-headline-sm text-ink font-bold">HaxBall Arena</h3>
+                        <p class="text-body-sm text-ink-2 mt-1">Dispute o gol de ouro no clássico do disckick</p>
+                    </div>
+
+                    <div class="mt-4 pt-4 border-t border-line">
+                        <div class="flex items-center justify-between text-body-sm mb-3">
+                            <span class="text-ink-2 flex items-center gap-1 font-medium">
+                                <span class="material-symbols-outlined text-[16px]">group</span> 4 jogadores
+                            </span>
+                            <span
+                                class="font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
+                                120 HC por partida
+                            </span>
+                        </div>
+                        <a href="../../screens/chat/Chat.html"
+                            class="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-full bg-light-primary text-white font-label text-label-md font-bold shadow-[0_3px_0_#431393] hover:brightness-110 active:translate-y-0.5 transition-all">
+                            <span class="material-symbols-outlined text-[18px]">play_arrow</span> Jogar Agora
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Card 2: Slime Volleyball -->
+            <article
+                class="bg-light-surface rounded-3xl border-2 border-line overflow-hidden shadow-sm hover:shadow-md hover:border-light-primary/40 transition-all flex flex-col group">
+                <div class="relative w-full h-48 bg-light-surface-2 overflow-hidden">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrArW2RuIw3wjcJ0aAqEvAP1A9xbAXRMb5oTK8rjvV_twqfT616IxMOiUBiVFmo7TUy2i8aWmhoIAzYy3AhiCmBGkVW-BVrVsIuy6Bgt1sV_Iqck5mWvmwO32skPSJckv9u_xpC2yA7snX15zidJisB9XQwCqR-QJ_kBPpCJFTQO3Fu8JYBL1uQC2BlnQfco43AjITlC7IVyfp2js8vXHoQJiUF56zCufqwzqOr30D2yZEGL5enyeMJ7na6EuD8Tyw"
+                        alt="Slime Volleyball"
+                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    <div class="absolute top-3 left-3">
+                        <span
+                            class="px-3 py-1 rounded-full bg-cyan-700 text-white font-label text-body-sm font-bold shadow-sm">
+                            Novo
+                        </span>
+                    </div>
+                    <div
+                        class="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-2.5 py-1 rounded-full flex items-center gap-1 text-ink font-bold text-body-sm shadow-sm">
+                        <span class="material-symbols-outlined text-[16px] text-amber-500">star</span> 4.7
+                    </div>
+                </div>
+
+                <div class="p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-headline text-headline-sm text-ink font-bold">Slime Volleyball</h3>
+                        <p class="text-body-sm text-ink-2 mt-1">Fuja da gosma verde e vença no sufoco</p>
+                    </div>
+
+                    <div class="mt-4 pt-4 border-t border-line">
+                        <div class="flex items-center justify-between text-body-sm mb-3">
+                            <span class="text-ink-2 flex items-center gap-1 font-medium">
+                                <span class="material-symbols-outlined text-[16px]">group</span> 2 a 8 jogadores
+                            </span>
+                            <span
+                                class="font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
+                                80 HC por partida
+                            </span>
+                        </div>
+                        <a href="../../screens/chat/Chat.html"
+                            class="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-full bg-light-primary text-white font-label text-label-md font-bold shadow-[0_3px_0_#431393] hover:brightness-110 active:translate-y-0.5 transition-all">
+                            <span class="material-symbols-outlined text-[18px]">play_arrow</span> Jogar Agora
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Card 3: Bomber Party -->
+            <article
+                class="bg-light-surface rounded-3xl border-2 border-line overflow-hidden shadow-sm hover:shadow-md hover:border-light-primary/40 transition-all flex flex-col group">
+                <div class="relative w-full h-48 bg-light-surface-2 overflow-hidden">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrAzpWiTDY_Fl6xz2HslVP9E4JP9wyeo3zuiok5f1pLix93f8IYmgCfXMkKXqKYFqNGyBTyDHObBl89hWIIiIEWsHOU8739sHKhbLCc8UUBMqXYJmP-7e810TzA8uXBMP-flmyLzwcw45TELJsDm_7xeKCPQO51a1yBGCPO0vGFEr-GPH2TMEltS72HLQuILISCzNWm4jp_EWuO7xw7MzF7CzBm6Y4ZX8YGxx8AqhRnybxoPhXg"
+                        alt="Bomber Party"
+                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    <div class="absolute top-3 left-3">
+                        <span
+                            class="px-3 py-1 rounded-full bg-primary-soft text-light-primary font-label text-body-sm font-bold shadow-sm">
+                            Destaque
+                        </span>
+                    </div>
+                    <div
+                        class="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-2.5 py-1 rounded-full flex items-center gap-1 text-ink font-bold text-body-sm shadow-sm">
+                        <span class="material-symbols-outlined text-[16px] text-amber-500">star</span> 4.8
+                    </div>
+                </div>
+
+                <div class="p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-headline text-headline-sm text-ink font-bold">Bomber Party</h3>
+                        <p class="text-body-sm text-ink-2 mt-1">Sobreviva ao labirinto e elimine rivais</p>
+                    </div>
+
+                    <div class="mt-4 pt-4 border-t border-line">
+                        <div class="flex items-center justify-between text-body-sm mb-3">
+                            <span class="text-ink-2 flex items-center gap-1 font-medium">
+                                <span class="material-symbols-outlined text-[16px]">group</span> 3 a 6 jogadores
+                            </span>
+                            <span
+                                class="font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
+                                100 HC por partida
+                            </span>
+                        </div>
+                        <a href="../../screens/chat/Chat.html"
+                            class="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-full bg-light-primary text-white font-label text-label-md font-bold shadow-[0_3px_0_#431393] hover:brightness-110 active:translate-y-0.5 transition-all">
+                            <span class="material-symbols-outlined text-[18px]">play_arrow</span> Jogar Agora
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Card 4: Dodgeball Blitz -->
+            <article
+                class="bg-light-surface rounded-3xl border-2 border-line overflow-hidden shadow-sm hover:shadow-md hover:border-light-primary/40 transition-all flex flex-col group">
+                <div class="relative w-full h-48 bg-light-surface-2 overflow-hidden">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrABPXlSmGWGA54in1sYt_Gh0JUMxEhC9s8wSaICkKrDpICmWsRwtRnKhpbL8Bk-EJ1PSL2ZMtCXcVphTKiFo1dxX6kEJLjT7MbTb3prOUFbBwhzPFgCWjmLRuLU4-pY9-AEfl7SlA0pAWO80CaZ4C2xtrDaO_FAF6Z2cH3kUwgq6T_OovnmZPvHh97_qWvuKJWROGqm1Tb8vON8jIomSZJH0h5k1INtBhctIT3O2N9h4EvHYJYKU3C5EA"
+                        alt="Dodgeball Blitz"
+                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    <div class="absolute top-3 left-3">
+                        <span
+                            class="px-3 py-1 rounded-full bg-secondary text-ink font-label text-body-sm font-bold shadow-sm">
+                            Rápido
+                        </span>
+                    </div>
+                    <div
+                        class="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-2.5 py-1 rounded-full flex items-center gap-1 text-ink font-bold text-body-sm shadow-sm">
+                        <span class="material-symbols-outlined text-[16px] text-amber-500">star</span> 4.6
+                    </div>
+                </div>
+
+                <div class="p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-headline text-headline-sm text-ink font-bold">Dodgeball Blitz</h3>
+                        <p class="text-body-sm text-ink-2 mt-1">Desvie dos projéteis na arena neon</p>
+                    </div>
+
+                    <div class="mt-4 pt-4 border-t border-line">
+                        <div class="flex items-center justify-between text-body-sm mb-3">
+                            <span class="text-ink-2 flex items-center gap-1 font-medium">
+                                <span class="material-symbols-outlined text-[16px]">group</span> 4 a 10 jogadores
+                            </span>
+                            <span
+                                class="font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
+                                90 HC por partida
+                            </span>
+                        </div>
+                        <a href="../../screens/chat/Chat.html"
+                            class="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-full bg-light-primary text-white font-label text-label-md font-bold shadow-[0_3px_0_#431393] hover:brightness-110 active:translate-y-0.5 transition-all">
+                            <span class="material-symbols-outlined text-[18px]">play_arrow</span> Jogar Agora
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Card 5: Capture the Flag -->
+            <article
+                class="bg-light-surface rounded-3xl border-2 border-line overflow-hidden shadow-sm hover:shadow-md hover:border-light-primary/40 transition-all flex flex-col group">
+                <div class="relative w-full h-48 bg-light-surface-2 overflow-hidden">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrBZJ-yb4NJcg7KfK9diuyQKD3_ayvFRON2RVJ8xD3w7wY7b7iEYDck9CsG13jqnyZ6mY2XvMcuL2JCgRAxgyPvahT_cVsvNrRC3vgchMElGIHGrBAJKgr5twSdjaZ_tU2frB5bYo1A7g3SY1-C7YCyD9ZxmjS6-Z70nV_W6t_PO55-_AFjkju_HdjEoFv_KBmOLKxKpe5-yMIjM5FHnnpNdQ7B0sHIn2UipAR4irlCms3sNR5S687rkROT2OQ"
+                        alt="Capture the Flag"
+                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    <div class="absolute top-3 left-3">
+                        <span
+                            class="px-3 py-1 rounded-full bg-light-primary text-white font-label text-body-sm font-bold shadow-sm">
+                            Épico
+                        </span>
+                    </div>
+                    <div
+                        class="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-2.5 py-1 rounded-full flex items-center gap-1 text-ink font-bold text-body-sm shadow-sm">
+                        <span class="material-symbols-outlined text-[16px] text-amber-500">star</span> 4.9
+                    </div>
+                </div>
+
+                <div class="p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-headline text-headline-sm text-ink font-bold">Capture the Flag</h3>
+                        <p class="text-body-sm text-ink-2 mt-1">Roube a bandeira da base inimiga</p>
+                    </div>
+
+                    <div class="mt-4 pt-4 border-t border-line">
+                        <div class="flex items-center justify-between text-body-sm mb-3">
+                            <span class="text-ink-2 flex items-center gap-1 font-medium">
+                                <span class="material-symbols-outlined text-[16px]">group</span> 4 a 8 jogadores
+                            </span>
+                            <span
+                                class="font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
+                                150 HC por partida
+                            </span>
+                        </div>
+                        <a href="../../screens/chat/Chat.html"
+                            class="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-full bg-light-primary text-white font-label text-label-md font-bold shadow-[0_3px_0_#431393] hover:brightness-110 active:translate-y-0.5 transition-all">
+                            <span class="material-symbols-outlined text-[18px]">play_arrow</span> Jogar Agora
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Card 6: Precision Shoot -->
+            <article
+                class="bg-light-surface rounded-3xl border-2 border-line overflow-hidden shadow-sm hover:shadow-md hover:border-light-primary/40 transition-all flex flex-col group">
+                <div class="relative w-full h-48 bg-light-surface-2 overflow-hidden">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrB_txXA2dg8X4bAXHHFrBafeUueztLod2Yc_C0hHwfpHX4VCXeHRosAQapX6TybPv8mCckB52P6Ggxn7Is2fQuIxiV_cqJv5qPjz731uG_w7kbhONVE9mR5RKuJuwuReVe-H-gDmKFrISaxC_smzKktwTyViL0oz4_-dXeEhjBxfBKY72n2V26eVBWyPN6b-cw9Qx_1KkK1CRe3OEaScVUynDYJ53nMCJC-KpszXCtk9P5V_1N3FMkCRKKqGdZARA"
+                        alt="Precision Shoot"
+                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    <div class="absolute top-3 left-3">
+                        <span
+                            class="px-3 py-1 rounded-full bg-light-surface-2 text-ink font-label text-body-sm font-bold shadow-sm">
+                            Casual
+                        </span>
+                    </div>
+                    <div
+                        class="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-2.5 py-1 rounded-full flex items-center gap-1 text-ink font-bold text-body-sm shadow-sm">
+                        <span class="material-symbols-outlined text-[16px] text-amber-500">star</span> 4.5
+                    </div>
+                </div>
+
+                <div class="p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-headline text-headline-sm text-ink font-bold">Precision Shoot</h3>
+                        <p class="text-body-sm text-ink-2 mt-1">Acerte o alvo em movimento no tempo limite</p>
+                    </div>
+
+                    <div class="mt-4 pt-4 border-t border-line">
+                        <div class="flex items-center justify-between text-body-sm mb-3">
+                            <span class="text-ink-2 flex items-center gap-1 font-medium">
+                                <span class="material-symbols-outlined text-[16px]">group</span> 2 a 4 jogadores
+                            </span>
+                            <span
+                                class="font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
+                                70 HC por partida
+                            </span>
+                        </div>
+                        <a href="../../screens/chat/Chat.html"
+                            class="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-full bg-light-primary text-white font-label text-label-md font-bold shadow-[0_3px_0_#431393] hover:brightness-110 active:translate-y-0.5 transition-all">
+                            <span class="material-symbols-outlined text-[18px]">play_arrow</span> Jogar Agora
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-light-surface border-t border-line py-6 mt-12">
+        <div class="max-w-[1280px] mx-auto px-6 flex items-center justify-between text-body-sm text-ink-2">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-success"></span>
+                <span>Servidor Brasil SA-1: Online (18.420 jogadores ativos)</span>
+            </div>
+            <div>
+                <span>Haxan Party © 2026 — Jogos rápidos e casuais com os amigos</span>
+            </div>
+        </div>
+    </footer>
+
+
+
+</body>
+
+</html>
+
+<!-- Chat -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Haxan Party — Chat</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'secondary': '#F49900',
+                        'on-secondary': '#414141',
+                        'tertiary': '#00A3DD',
+                        'on-tertiary': '#313131',
+                        'success': '#217B44',
+                        'on-success': '#FFFFFF',
+                        'warning': '#AB6C00',
+                        'on-warning': '#0D0D0D',
+                        'danger': '#BE423F',
+                        'on-danger': '#FFFFFF',
+                        'ink': '#221D35',
+                        'ink-2': '#5F5B6E',
+                        'line': '#DDDAEB',
+                        'inverse': '#2F2054',
+                        'on-inverse': '#FFFFFF',
+                        'primary-soft': '#E9E4FF',
+                        'light-primary': '#6B24E0',
+                        'light-on-primary': '#FFFFFF',
+                        'light-surface': '#FEFEFF',
+                        'light-on-surface': '#221D35',
+                        'light-surface-2': '#EEEBFF',
+                        'light-on-surface-2': '#221D35',
+                        'light-background': '#F6F5FF',
+                        'light-on-background': '#221D35',
+                    },
+                    borderRadius: {
+                        'sm': '6px',
+                        'DEFAULT': '12px',
+                        'md': '16px',
+                        'lg': '20px',
+                        'xl': '24px',
+                        '2xl': '32px',
+                        'full': '9999px',
+                    },
+                    spacing: {
+                        'gutter-xs': '4px',
+                        'gutter-sm': '8px',
+                        'gutter-md': '16px',
+                        'gutter-lg': '24px',
+                        'gutter-xl': '32px',
+                        'section': '40px',
+                        'page-margin': '24px',
+                    },
+                    fontFamily: {
+                        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+                        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+                        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    fontSize: {
+                        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.8px', fontWeight: '800' }],
+                        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '800' }],
+                        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+                        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+                        'headline-sm': ['20px', { lineHeight: '26px', fontWeight: '600' }],
+                        'title-lg': ['18px', { lineHeight: '24px', fontWeight: '700' }],
+                        'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+                        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+                        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+                        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+                        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '700' }],
+                    },
+                    transitionDuration: {
+                        'press': '80ms',
+                        'hover': '150ms',
+                        'toast': '250ms',
+                    },
+                    transitionDelay: {
+                        'press': '0ms',
+                        'hover': '0ms',
+                        'toast': '0ms',
+                    },
+                    transitionTimingFunction: {
+                        'press': 'cubic-bezier(0.2, 0.8, 0.4, 1)',
+                        'hover': 'ease-out',
+                        'toast': 'cubic-bezier(0.16, 1, 0.3, 1)',
+                    },
+                },
+            },
+        };
+        if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+        rel="stylesheet">
+    <style>
+        .material-symbols-outlined {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            box-sizing: content-box;
+            overflow: hidden;
+            white-space: nowrap;
+            direction: ltr;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+
+<body class="bg-light-background text-ink font-body min-h-[1024px] flex flex-col antialiased"
+    data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Nav Bar -->
+    <header class="sticky top-0 z-30 bg-light-surface/90 backdrop-blur-md border-b border-line shadow-sm">
+        <div class="max-w-[1280px] mx-auto px-6 h-18 flex items-center justify-between">
+            <!-- Brand & Main Nav -->
+            <div class="flex items-center gap-10">
+                <a href="../../screens/inicio/Inicio.html" class="flex items-center gap-2.5 group">
+                    <div
+                        class="w-10 h-10 rounded-2xl bg-light-primary flex items-center justify-center text-white shadow-[0_3px_0_#431393] group-hover:scale-105 transition-transform">
+                        <span class="material-symbols-outlined text-[24px]">sports_esports</span>
+                    </div>
+                    <span class="font-headline text-headline-sm text-ink tracking-tight font-extrabold">Haxan
+                        Party</span>
+                </a>
+
+                <nav class="flex items-center gap-1">
+                    <a href="../../screens/inicio/Inicio.html"
+                        class="px-4 py-2 rounded-full text-ink-2 hover:text-ink hover:bg-light-surface-2 font-label text-label-md transition-colors">Início</a>
+                    <a href="../../screens/jogos/Jogos.html"
+                        class="px-4 py-2 rounded-full text-ink-2 hover:text-ink hover:bg-light-surface-2 font-label text-label-md transition-colors">Jogos</a>
+                    <a href="../../screens/amigos/Amigos.html"
+                        class="px-4 py-2 rounded-full text-ink-2 hover:text-ink hover:bg-light-surface-2 font-label text-label-md transition-colors">Amigos</a>
+                    <a href="../../screens/chat/Chat.html"
+                        class="px-4 py-2 rounded-full bg-light-primary text-white font-label text-label-md shadow-sm flex items-center gap-1.5">
+                        Chat
+                        <span class="w-2 h-2 rounded-full bg-white"></span>
+                    </a>
+                    <a href="../../screens/perfil/Perfil.html"
+                        class="px-4 py-2 rounded-full text-ink-2 hover:text-ink hover:bg-light-surface-2 font-label text-label-md transition-colors">Perfil</a>
+                </nav>
+            </div>
+
+            <!-- Header Right: User Status & CTA Button -->
+            <div class="flex items-center gap-4">
+                <div
+                    class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 font-label text-body-sm font-bold">
+                    <span class="material-symbols-outlined text-[18px]">monetization_on</span>
+                    <span>2.450 HC</span>
+                </div>
+
+                <a href="../../screens/configuracoes/Configuracoes.html"
+                    class="w-10 h-10 rounded-full bg-light-surface border border-line flex items-center justify-center text-ink hover:bg-light-surface-2 transition-colors shadow-sm"
+                    title="Configurações">
+                    <span class="material-symbols-outlined text-[20px]">settings</span>
+                </a>
+
+                <a href="../../screens/amigos/Amigos.html"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-light-primary text-white font-label text-label-md shadow-[0_3px_0_#431393] hover:brightness-110 active:translate-y-0.5 active:shadow-[0_1px_0_#431393] transition-all">
+                    <span class="material-symbols-outlined text-[20px]">person_add</span>
+                    <span>Convidar Amigo</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <main class="max-w-[1280px] mx-auto w-full px-6 py-8 flex-1 flex flex-col gap-6">
+
+        <!-- Top Chat Context Bar -->
+        <div
+            class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-light-surface rounded-2xl border border-line p-4 shadow-sm">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-primary-soft text-light-primary flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[24px]">forum</span>
+                </div>
+                <div>
+                    <h1 class="font-headline text-headline-sm text-ink font-bold">Chat da Party &amp; Voz</h1>
+                    <p class="text-body-sm text-ink-2">Converse em tempo real por chat de texto ou voz com seus amigos e
+                        com a assistente da party.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button
+                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-2 text-ink text-body-sm font-semibold hover:bg-line transition-colors">
+                    <span class="material-symbols-outlined text-[18px] text-success">mic</span> Voz Conectada
+                </button>
+                <button
+                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-2 text-ink text-body-sm font-semibold hover:bg-line transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">volume_up</span> Áudio 85%
+                </button>
+            </div>
+        </div>
+
+        <!-- 1. Carousel: Party Conectada (round images with a label under each, categories or shortcuts, 3 items, no heading, "Convidar") -->
+        <section class="bg-light-surface rounded-3xl border-2 border-line p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-5">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="font-label text-body-md font-bold text-ink uppercase tracking-wider">Party Conectada
+                        (3/4)</span>
+                </div>
+                <a href="../../screens/amigos/Amigos.html"
+                    class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-primary-soft text-light-primary hover:bg-light-primary hover:text-white transition-colors font-label text-body-sm font-bold">
+                    <span class="material-symbols-outlined text-[18px]">group_add</span>
+                    Convidar
+                </a>
+            </div>
+
+            <!-- Round images with a label under each; three items -->
+            <div class="flex items-center justify-start gap-8 overflow-x-auto pb-2">
+
+                <!-- Item 1: Bruno · Líder da Party · Online -->
+                <div class="flex flex-col items-center text-center group cursor-pointer">
+                    <div
+                        class="relative w-20 h-20 rounded-full p-1 bg-gradient-to-tr from-light-primary to-secondary shadow-md group-hover:scale-105 transition-transform">
+                        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDBcHvMkKdWNWLWUebvQkOUSfptDkw5Dagr76pqOJBEe_V_f37ZnBAj48ui3n2cD_XsV0oaVQ-EZtqhq8qzn1cj6XvLNg82-wxyrPT_5AC8X1x84wtRd4LKqhJuwvUfJ69ImMqUV_khy6TxIhG2pJBaUKojt_RP0C4SwZvSYKl_HCp9toZcsx7BBXJ3pnF3Eg64L4uX6c5n70rpc-EYiXmLTgXt1H1ruxFCXpXasux69k9V28Ed"
+                            alt="Bruno" class="w-full h-full rounded-full object-cover bg-white">
+                        <span class="absolute bottom-1 right-1 w-4 h-4 rounded-full bg-success border-2 border-white"
+                            title="Online"></span>
+                        <span
+                            class="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-secondary text-ink font-extrabold text-[11px] flex items-center justify-center border-2 border-white shadow-sm"
+                            title="Líder">
+                            👑
+                        </span>
+                    </div>
+                    <div class="mt-2">
+                        <h3 class="font-title text-body-md text-ink font-bold">Bruno</h3>
+                        <p class="text-body-sm text-light-primary font-semibold">Líder da Party</p>
+                        <span
+                            class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-emerald-100 text-success text-[11px] font-bold">Online</span>
+                    </div>
+                </div>
+
+                <!-- Item 2: Matheus · Em partida de Disk Dash · Jogando -->
+                <div class="flex flex-col items-center text-center group cursor-pointer">
+                    <div
+                        class="relative w-20 h-20 rounded-full p-1 bg-gradient-to-tr from-tertiary to-light-primary shadow-md group-hover:scale-105 transition-transform">
+                        <img src="https://lh3.googleusercontent.com/aida/ALJJyrACwso17jM_ByJrBFn_wuXAuNH2ipKgjJTqaqj6nYUw--vyylS41xjH8EzPunO7kIRDqFGDG18O2wYvqrEIN-mLikG5-o5rGnQLJJcrJU6ROcluVje5duq5otrhIGiu1VXqLL1oH1fIA2Avv8Ppt-HsV1w1cXJTxDz__9iUPCH2AnBK3K6nAjbmNrdd8YQlbyicjcNr1rwuRirP4YLn06u6xXZUEIE-S2tkSs-ITchdu27IpQTUPVubFA"
+                            alt="Matheus" class="w-full h-full rounded-full object-cover bg-white">
+                        <span class="absolute bottom-1 right-1 w-4 h-4 rounded-full bg-amber-500 border-2 border-white"
+                            title="Em partida"></span>
+                    </div>
+                    <div class="mt-2">
+                        <h3 class="font-title text-body-md text-ink font-bold">Matheus</h3>
+                        <p class="text-body-sm text-ink-2 font-medium">Em partida de Disk Dash</p>
+                        <span
+                            class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold">Jogando</span>
+                    </div>
+                </div>
+
+                <!-- Item 3: Haxan AI · Assistente da Party · Bot -->
+                <div class="flex flex-col items-center text-center group cursor-pointer">
+                    <div
+                        class="relative w-20 h-20 rounded-full p-1 bg-gradient-to-tr from-purple-400 to-indigo-600 shadow-md group-hover:scale-105 transition-transform">
+                        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBvcgdvMQFJJZYXPv_bLkHIF_-Gj9j2LEDZHnDJshnRSz5lv26k_s5Fj_uPATBEu5aIdtdq_UW5O87y9ZKrOy1uGDqEk2QvZVHBIAIIzScTowFb0Pm7fXvQ3wiobJQJYC6cneTD8z82kXYOSl2rotuRucKLYZLzlwjwpDB28vryHoXvWP_flmNjc1Zr7CRMoVbh8Ikg2kLekfekxHDX0YTSunN8r14M9_rPYnRkr81KSqfy384VPQEPcH8"
+                            alt="Haxan AI" class="w-full h-full rounded-full object-cover bg-white">
+                        <span
+                            class="absolute bottom-1 right-1 w-4 h-4 rounded-full bg-light-primary border-2 border-white"
+                            title="Assistente IA"></span>
+                    </div>
+                    <div class="mt-2">
+                        <h3 class="font-title text-body-md text-ink font-bold">Haxan AI</h3>
+                        <p class="text-body-sm text-ink-2 font-medium">Assistente da Party</p>
+                        <span
+                            class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-primary-soft text-light-primary text-[11px] font-bold">Bot</span>
+                    </div>
+                </div>
+
+                <!-- Slot Vago para convite direto -->
+                <a href="../../screens/amigos/Amigos.html"
+                    class="flex flex-col items-center text-center group cursor-pointer  transition-opacity">
+                    <div
+                        class="w-20 h-20 rounded-full border-2 border-dashed border-line flex items-center justify-center bg-light-surface-2 group-hover:border-light-primary text-ink-2 group-hover:text-light-primary transition-colors">
+                        <span class="material-symbols-outlined text-[32px]">add</span>
+                    </div>
+                    <div class="mt-2">
+                        <h3 class="font-title text-body-md text-ink font-semibold">Vaga Livre</h3>
+                        <p class="text-body-sm text-ink-2">Convidar amigo</p>
+                        <span
+                            class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-light-surface-2 text-ink-2 text-[11px] font-medium">+1
+                            slot</span>
+                    </div>
+                </a>
+
+            </div>
+        </section>
+
+        <!-- 2. Chat Thread: three messages + input with placeholder -->
+        <section
+            class="bg-light-surface rounded-3xl border-2 border-line shadow-sm flex flex-col flex-1 min-h-[460px] overflow-hidden">
+            <!-- Chat Header -->
+            <div class="px-6 py-4 border-b border-line bg-light-surface-2/40 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-light-primary text-[20px]">chat_bubble</span>
+                    <span class="font-title text-title-md text-ink font-bold">Canal de Texto: #lobby-party</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button
+                        class="w-8 h-8 rounded-full hover:bg-light-surface-2 flex items-center justify-center text-ink-2 hover:text-ink transition-colors"
+                        title="Fixar mensagem">
+                        <span class="material-symbols-outlined text-[18px]">push_pin</span>
+                    </button>
+                    <button
+                        class="w-8 h-8 rounded-full hover:bg-light-surface-2 flex items-center justify-center text-ink-2 hover:text-ink transition-colors"
+                        title="Mais opções">
+                        <span class="material-symbols-outlined text-[18px]">more_vert</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Messages Body -->
+            <div
+                class="flex-1 p-6 flex flex-col gap-5 overflow-y-auto bg-gradient-to-b from-light-surface via-light-surface to-light-surface-2/20">
+
+                <!-- Message 1 (them): Bruno / Matheus: "Bora de Disk Dash hoje rapaziada?" -->
+                <div class="flex items-start gap-3 max-w-xl">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrACwso17jM_ByJrBFn_wuXAuNH2ipKgjJTqaqj6nYUw--vyylS41xjH8EzPunO7kIRDqFGDG18O2wYvqrEIN-mLikG5-o5rGnQLJJcrJU6ROcluVje5duq5otrhIGiu1VXqLL1oH1fIA2Avv8Ppt-HsV1w1cXJTxDz__9iUPCH2AnBK3K6nAjbmNrdd8YQlbyicjcNr1rwuRirP4YLn06u6xXZUEIE-S2tkSs-ITchdu27IpQTUPVubFA"
+                        alt="Matheus" class="w-10 h-10 rounded-full object-cover border border-line shadow-sm">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="font-title text-body-sm font-bold text-ink">Matheus</span>
+                            <span class="text-[11px] text-ink-2">Hoje às 18:42</span>
+                        </div>
+                        <div
+                            class="bg-light-surface-2 rounded-2xl rounded-tl-sm px-4 py-3 text-body-md text-ink border border-line/60 shadow-sm inline-block">
+                            Bora de Disk Dash hoje rapaziada?
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Message 2 (me): Bruno: "Fechado! Vou chamar o resto da party no lobby." -->
+                <div class="flex items-start justify-end gap-3 self-end max-w-xl">
+                    <div class="flex flex-col items-end">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-[11px] text-ink-2">Hoje às 18:43</span>
+                            <span class="font-title text-body-sm font-bold text-light-primary">Você (Bruno)</span>
+                        </div>
+                        <div
+                            class="bg-light-primary text-white rounded-2xl rounded-tr-sm px-4 py-3 text-body-md shadow-sm inline-block shadow-[0_2px_0_#431393]">
+                            Fechado! Vou chamar o resto da party no lobby.
+                        </div>
+                    </div>
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrDBcHvMkKdWNWLWUebvQkOUSfptDkw5Dagr76pqOJBEe_V_f37ZnBAj48ui3n2cD_XsV0oaVQ-EZtqhq8qzn1cj6XvLNg82-wxyrPT_5AC8X1x84wtRd4LKqhJuwvUfJ69ImMqUV_khy6TxIhG2pJBaUKojt_RP0C4SwZvSYKl_HCp9toZcsx7BBXJ3pnF3Eg64L4uX6c5n70rpc-EYiXmLTgXt1H1ruxFCXpXasux69k9V28Ed"
+                        alt="Bruno" class="w-10 h-10 rounded-full object-cover border border-light-primary shadow-sm">
+                </div>
+
+                <!-- Message 3 (them): Matheus / Mariana: "Bora! Faltam 2 HaxCoins para eu fechar a skin nova." -->
+                <div class="flex items-start gap-3 max-w-xl">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrAIbAHdwOavMDUnnLYuigjdkOgsGAps4kzOwz5JdeRxhw6EElLDXMW5dkdaivOHVxXWRZC-RMCvmitewn5XAhBhDxYZhmgO114WI3u4UBySNjLQbNcehZZYe7d9eABDlU6qVcel14HjyXRre5JlUiWtx5K8B5DyrkJ48xzfZbd2JD1oRAUM-K8quDc__WD80ycLaMds3M992C59Bcy3xUa3rPFmpptx6xjTEl7imcmEhSXpAop2ShGu1Q"
+                        alt="Mariana" class="w-10 h-10 rounded-full object-cover border border-line shadow-sm">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="font-title text-body-sm font-bold text-ink">Mariana</span>
+                            <span
+                                class="px-2 py-0.2 rounded-full bg-purple-100 text-light-primary text-[10px] font-bold">VIP</span>
+                            <span class="text-[11px] text-ink-2">Hoje às 18:44</span>
+                        </div>
+                        <div
+                            class="bg-light-surface-2 rounded-2xl rounded-tl-sm px-4 py-3 text-body-md text-ink border border-line/60 shadow-sm inline-block">
+                            Bora! Faltam 2 HaxCoins para eu fechar a skin nova.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Assistant Bot interaction snippet -->
+                <div class="flex items-start gap-3 max-w-xl">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrBvcgdvMQFJJZYXPv_bLkHIF_-Gj9j2LEDZHnDJshnRSz5lv26k_s5Fj_uPATBEu5aIdtdq_UW5O87y9ZKrOy1uGDqEk2QvZVHBIAIIzScTowFb0Pm7fXvQ3wiobJQJYC6cneTD8z82kXYOSl2rotuRucKLYZLzlwjwpDB28vryHoXvWP_flmNjc1Zr7CRMoVbh8Ikg2kLekfekxHDX0YTSunN8r14M9_rPYnRkr81KSqfy384VPQEPcH8"
+                        alt="Haxan AI" class="w-10 h-10 rounded-full object-cover border border-purple-300 shadow-sm">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="font-title text-body-sm font-bold text-light-primary">Haxan AI</span>
+                            <span
+                                class="px-2 py-0.2 rounded-full bg-primary-soft text-light-primary text-[10px] font-bold">Assistente</span>
+                            <span class="text-[11px] text-ink-2">Agora</span>
+                        </div>
+                        <div
+                            class="bg-primary-soft/50 rounded-2xl rounded-tl-sm px-4 py-3 text-body-md text-ink border border-light-primary/20 shadow-sm inline-block">
+                            🎮 <strong>Sala de Disk Dash pronta!</strong> Servidor Brasil SA-1 com ping 12ms. Desejam
+                            que eu puxe a party inteira?
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Chat Input Area with exact prompt copy -->
+            <div class="p-4 border-t border-line bg-light-surface">
+                <form class="relative flex items-center" onsubmit="return false;">
+                    <button type="button" class="absolute left-3 text-ink-2 hover:text-ink transition-colors p-1"
+                        title="Adicionar emoji ou gif">
+                        <span class="material-symbols-outlined text-[22px]">mood</span>
+                    </button>
+
+                    <input type="text" placeholder="Digite sua mensagem no chat da party..."
+                        class="w-full pl-12 pr-28 py-3.5 rounded-full bg-light-surface-2/60 border-2 border-line text-body-md text-ink placeholder:text-ink-2/60 focus:border-light-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-soft transition-all">
+
+                    <div class="absolute right-2 flex items-center gap-1">
+                        <button type="button"
+                            class="w-9 h-9 rounded-full hover:bg-line/40 text-ink-2 hover:text-ink flex items-center justify-center transition-colors"
+                            title="Anexar arquivo">
+                            <span class="material-symbols-outlined text-[20px]">attach_file</span>
+                        </button>
+                        <button type="submit"
+                            class="px-4 py-2 rounded-full bg-light-primary text-white font-label text-body-sm font-bold flex items-center gap-1 shadow-[0_2px_0_#431393] hover:brightness-110 active:translate-y-0.5 transition-all">
+                            <span>Enviar</span>
+                            <span class="material-symbols-outlined text-[18px]">send</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-light-surface border-t border-line py-6 mt-12">
+        <div class="max-w-[1280px] mx-auto px-6 flex items-center justify-between text-body-sm text-ink-2">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-success"></span>
+                <span>Servidor Brasil SA-1: Online (18.420 jogadores ativos)</span>
+            </div>
+            <div>
+                <span>Haxan Party © 2026 — Jogos rápidos e casuais com os amigos</span>
+            </div>
+        </div>
+    </footer>
+
+
+
+</body>
+
+</html>
+
+<!-- Amigos -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Haxan Party — Amigos</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'secondary': '#F49900',
+                        'on-secondary': '#414141',
+                        'tertiary': '#00A3DD',
+                        'on-tertiary': '#313131',
+                        'success': '#217B44',
+                        'on-success': '#FFFFFF',
+                        'warning': '#AB6C00',
+                        'on-warning': '#0D0D0D',
+                        'danger': '#BE423F',
+                        'on-danger': '#FFFFFF',
+                        'ink': '#221D35',
+                        'ink-2': '#5F5B6E',
+                        'line': '#DDDAEB',
+                        'inverse': '#2F2054',
+                        'on-inverse': '#FFFFFF',
+                        'primary-soft': '#E9E4FF',
+                        'light-primary': '#6B24E0',
+                        'light-on-primary': '#FFFFFF',
+                        'light-surface': '#FEFEFF',
+                        'light-on-surface': '#221D35',
+                        'light-surface-2': '#EEEBFF',
+                        'light-on-surface-2': '#221D35',
+                        'light-background': '#F6F5FF',
+                        'light-on-background': '#221D35',
+                    },
+                    borderRadius: {
+                        'sm': '6px',
+                        'DEFAULT': '12px',
+                        'md': '16px',
+                        'lg': '20px',
+                        'xl': '24px',
+                        '2xl': '32px',
+                        'full': '9999px',
+                    },
+                    spacing: {
+                        'gutter-xs': '4px',
+                        'gutter-sm': '8px',
+                        'gutter-md': '16px',
+                        'gutter-lg': '24px',
+                        'gutter-xl': '32px',
+                        'section': '40px',
+                        'page-margin': '24px',
+                    },
+                    fontFamily: {
+                        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+                        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+                        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    fontSize: {
+                        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.8px', fontWeight: '800' }],
+                        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '800' }],
+                        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+                        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+                        'headline-sm': ['20px', { lineHeight: '26px', fontWeight: '600' }],
+                        'title-lg': ['18px', { lineHeight: '24px', fontWeight: '700' }],
+                        'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+                        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+                        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+                        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+                        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '700' }],
+                    },
+                    transitionDuration: {
+                        'press': '80ms',
+                        'hover': '150ms',
+                        'toast': '250ms',
+                    },
+                    transitionDelay: {
+                        'press': '0ms',
+                        'hover': '0ms',
+                        'toast': '0ms',
+                    },
+                    transitionTimingFunction: {
+                        'press': 'cubic-bezier(0.2, 0.8, 0.4, 1)',
+                        'hover': 'ease-out',
+                        'toast': 'cubic-bezier(0.16, 1, 0.3, 1)',
+                    },
+                },
+            },
+        };
+        if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+        rel="stylesheet">
+    <style>
+        .material-symbols-outlined {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            box-sizing: content-box;
+            overflow: hidden;
+            white-space: nowrap;
+            direction: ltr;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+
+<body class="bg-light-background text-ink font-body min-h-[1024px] flex flex-col antialiased"
+    data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Nav Bar -->
+    <header class="sticky top-0 z-30 bg-light-surface/90 backdrop-blur-md border-b border-line shadow-sm">
+        <div class="max-w-[1280px] mx-auto px-6 h-18 flex items-center justify-between">
+            <!-- Brand & Main Nav -->
+            <div class="flex items-center gap-10">
+                <a href="../../screens/inicio/Inicio.html" class="flex items-center gap-2.5 group">
+                    <div
+                        class="w-10 h-10 rounded-2xl bg-light-primary flex items-center justify-center text-white shadow-[0_3px_0_#431393] group-hover:scale-105 transition-transform">
+                        <span class="material-symbols-outlined text-[24px]">sports_esports</span>
+                    </div>
+                    <span class="font-headline text-headline-sm text-ink tracking-tight font-extrabold">Haxan
+                        Party</span>
+                </a>
+
+                <nav class="flex items-center gap-1">
+                    <a href="../../screens/inicio/Inicio.html"
+                        class="px-4 py-2 rounded-full text-ink-2 hover:text-ink hover:bg-light-surface-2 font-label text-label-md transition-colors">Início</a>
+                    <a href="../../screens/jogos/Jogos.html"
+                        class="px-4 py-2 rounded-full text-ink-2 hover:text-ink hover:bg-light-surface-2 font-label text-label-md transition-colors">Jogos</a>
+                    <a href="../../screens/amigos/Amigos.html"
+                        class="px-4 py-2 rounded-full bg-light-primary text-white font-label text-label-md shadow-sm">Amigos</a>
+                    <a href="../../screens/chat/Chat.html"
+                        class="px-4 py-2 rounded-full text-ink-2 hover:text-ink hover:bg-light-surface-2 font-label text-label-md transition-colors flex items-center gap-1.5">
+                        Chat
+                        <span class="w-2 h-2 rounded-full bg-danger"></span>
+                    </a>
+                    <a href="../../screens/perfil/Perfil.html"
+                        class="px-4 py-2 rounded-full text-ink-2 hover:text-ink hover:bg-light-surface-2 font-label text-label-md transition-colors">Perfil</a>
+                </nav>
+            </div>
+
+            <!-- Header Right: User Status & CTA Button -->
+            <div class="flex items-center gap-4">
+                <div
+                    class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 font-label text-body-sm font-bold">
+                    <span class="material-symbols-outlined text-[18px]">monetization_on</span>
+                    <span>2.450 HC</span>
+                </div>
+
+                <a href="../../screens/configuracoes/Configuracoes.html"
+                    class="w-10 h-10 rounded-full bg-light-surface border border-line flex items-center justify-center text-ink hover:bg-light-surface-2 transition-colors shadow-sm"
+                    title="Configurações">
+                    <span class="material-symbols-outlined text-[20px]">settings</span>
+                </a>
+
+                <button type="button"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-light-primary text-white font-label text-label-md shadow-[0_3px_0_#431393] hover:brightness-110 active:translate-y-0.5 active:shadow-[0_1px_0_#431393] transition-all">
+                    <span class="material-symbols-outlined text-[20px]">person_add</span>
+                    <span>Adicionar Amigo</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <main class="max-w-[1280px] mx-auto w-full px-6 py-8 flex-1 flex flex-col gap-8">
+
+        <!-- Page Header -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <h1 class="font-headline text-headline-lg text-ink font-bold tracking-tight">Amigos &amp; Parties</h1>
+                <p class="text-body-md text-ink-2 mt-1">Veja o status online dos seus 18 amigos e envie convites diretos
+                    para entrar na sua party.</p>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <div class="relative">
+                    <span
+                        class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-2 text-[20px]">search</span>
+                    <input type="search" placeholder="Procurar amigo por ID ou tag..."
+                        class="pl-10 pr-4 py-2 rounded-full bg-light-surface border border-line text-body-sm text-ink placeholder:text-ink-2/60 focus:border-light-primary focus:outline-none focus:ring-2 focus:ring-primary-soft w-64 transition-all">
+                </div>
+            </div>
+        </div>
+
+        <!-- 1. Carousel: Party Recentes (round images with a label under each, categories/shortcuts, 3 items, no heading, "Histórico") -->
+        <section class="bg-light-surface rounded-3xl border-2 border-line p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-5">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-secondary text-[22px]"
+                        data-original-icon="history_toggle_drop_down">circle</span>
+                    <span class="font-label text-body-md font-bold text-ink uppercase tracking-wider">Party
+                        Recentes</span>
+                </div>
+                <button type="button"
+                    class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-light-surface-2 text-ink hover:bg-line transition-colors font-label text-body-sm font-bold">
+                    <span class="material-symbols-outlined text-[18px]">history</span>
+                    Histórico
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+                <!-- Item 1: Dupla de Ouro · 2 jogadores · Vitória · MVP -->
+                <div
+                    class="bg-light-surface-2/60 rounded-2xl border border-line p-4 flex items-center gap-4 hover:border-light-primary/40 transition-colors">
+                    <div
+                        class="relative w-16 h-16 rounded-full p-1 bg-gradient-to-tr from-amber-400 to-amber-600 shadow-sm shrink-0 flex items-center justify-center">
+                        <div
+                            class="w-full h-full rounded-full bg-amber-100 flex items-center justify-center text-amber-700 font-headline font-bold text-headline-sm">
+                            🏆
+                        </div>
+                        <span
+                            class="absolute -bottom-1 right-0 px-1.5 py-0.5 rounded-full bg-secondary text-ink font-bold text-[10px]">MVP</span>
+                    </div>
+                    <div>
+                        <h3 class="font-title text-title-md text-ink font-bold">Dupla de Ouro</h3>
+                        <p class="text-body-sm text-ink-2">2 jogadores · 2v2 Blitz</p>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span
+                                class="px-2 py-0.5 rounded-full bg-emerald-100 text-success text-[11px] font-bold">Vitória</span>
+                            <span class="text-[11px] text-ink-2 font-medium">Há 25 min</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Item 2: Squad da Madrugada · 4 jogadores · Empate · Intenso -->
+                <div
+                    class="bg-light-surface-2/60 rounded-2xl border border-line p-4 flex items-center gap-4 hover:border-light-primary/40 transition-colors">
+                    <div
+                        class="relative w-16 h-16 rounded-full p-1 bg-gradient-to-tr from-indigo-500 to-purple-600 shadow-sm shrink-0 flex items-center justify-center">
+                        <div
+                            class="w-full h-full rounded-full bg-purple-100 flex items-center justify-center text-light-primary font-headline font-bold text-headline-sm">
+                            ⚡
+                        </div>
+                        <span
+                            class="absolute -bottom-1 right-0 px-1.5 py-0.5 rounded-full bg-purple-200 text-light-primary font-bold text-[10px]">Intenso</span>
+                    </div>
+                    <div>
+                        <h3 class="font-title text-title-md text-ink font-bold">Squad da Madrugada</h3>
+                        <p class="text-body-sm text-ink-2">4 jogadores · Bomb Tag</p>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span
+                                class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[11px] font-bold">Empate</span>
+                            <span class="text-[11px] text-ink-2 font-medium">Ontem 23:40</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Item 3: X1 Rápido · 2 jogadores · Derrota · Revanche -->
+                <div
+                    class="bg-light-surface-2/60 rounded-2xl border border-line p-4 flex items-center gap-4 hover:border-light-primary/40 transition-colors">
+                    <div
+                        class="relative w-16 h-16 rounded-full p-1 bg-gradient-to-tr from-rose-400 to-rose-600 shadow-sm shrink-0 flex items-center justify-center">
+                        <div
+                            class="w-full h-full rounded-full bg-rose-100 flex items-center justify-center text-rose-700 font-headline font-bold text-headline-sm">
+                            ⚔️
+                        </div>
+                        <span
+                            class="absolute -bottom-1 right-0 px-1.5 py-0.5 rounded-full bg-rose-200 text-rose-900 font-bold text-[10px]">Revanche</span>
+                    </div>
+                    <div>
+                        <h3 class="font-title text-title-md text-ink font-bold">X1 Rápido</h3>
+                        <p class="text-body-sm text-ink-2">2 jogadores · HaxBall Pro</p>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span
+                                class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-bold">Derrota</span>
+                            <span class="text-[11px] text-ink-2 font-medium">Ontem 19:15</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 2. Filter Chips (3 chips: Todos; Em partida; Favoritos) -->
+        <section class="flex items-center gap-3">
+            <button type="button"
+                class="px-5 py-2 rounded-full bg-light-primary text-white font-label text-label-md shadow-[0_2px_0_#431393] flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px]">group</span>
+                <span>Todos</span>
+                <span class="px-2 py-0.2 rounded-full bg-white/20 text-white text-[12px] font-bold">18</span>
+            </button>
+
+            <button type="button"
+                class="px-5 py-2 rounded-full bg-light-surface border border-line text-ink font-label text-label-md hover:bg-light-surface-2 transition-colors flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px]">sports_esports</span>
+                <span>Em partida</span>
+                <span class="px-2 py-0.2 rounded-full bg-primary-soft text-light-primary text-[12px] font-bold">8</span>
+            </button>
+
+            <button type="button"
+                class="px-5 py-2 rounded-full bg-light-surface border border-line text-ink font-label text-label-md hover:bg-light-surface-2 transition-colors flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px] text-amber-500">star</span>
+                <span>Favoritos</span>
+                <span class="px-2 py-0.2 rounded-full bg-amber-100 text-amber-900 text-[12px] font-bold">5</span>
+            </button>
+        </section>
+
+        <!-- 3. List: Amigos Online (circular photo, short status pill beside title, metadata line of dot-separated facts, small text button "Convidar", 5 entries) -->
+        <section class="bg-light-surface rounded-3xl border-2 border-line p-6 shadow-sm flex flex-col gap-4">
+            <div class="flex items-center justify-between pb-3 border-b border-line">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-success flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[24px]">person_add</span>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="font-headline text-headline-md text-ink">Amigos Online</h2>
+                            <span
+                                class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-success font-label text-body-sm font-bold">18</span>
+                        </div>
+                        <p class="text-body-sm text-ink-2">Envie convites instantâneos de party para qualquer amigo
+                            ativo</p>
+                    </div>
+                </div>
+                <button type="button"
+                    class="inline-flex items-center gap-1 text-light-primary font-label text-label-md font-bold hover:underline">
+                    Ver todos (18)
+                    <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                </button>
+            </div>
+
+            <div class="flex flex-col gap-3">
+
+                <!-- Entry 1: Mariana Souza · Em partida · HaxBall Classic · Sala 4 · Nível 42 · 320 HaxCoins · Brasil SA-1 · Convidar -->
+                <article
+                    class="bg-light-surface-2/40 rounded-2xl border border-line p-4 flex items-center justify-between hover:bg-light-surface-2 transition-all">
+                    <div class="flex items-center gap-4">
+                        <div
+                            class="relative w-14 h-14 rounded-full overflow-hidden border-2 border-white shadow-sm shrink-0">
+                            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAIbAHdwOavMDUnnLYuigjdkOgsGAps4kzOwz5JdeRxhw6EElLDXMW5dkdaivOHVxXWRZC-RMCvmitewn5XAhBhDxYZhmgO114WI3u4UBySNjLQbNcehZZYe7d9eABDlU6qVcel14HjyXRre5JlUiWtx5K8B5DyrkJ48xzfZbd2JD1oRAUM-K8quDc__WD80ycLaMds3M992C59Bcy3xUa3rPFmpptx6xjTEl7imcmEhSXpAop2ShGu1Q"
+                                alt="Mariana Souza" class="w-full h-full object-cover">
+                            <span
+                                class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-success rounded-full border-2 border-white"
+                                title="Online"></span>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2.5">
+                                <h3 class="font-title text-title-md text-ink font-bold">Mariana Souza</h3>
+                                <span
+                                    class="px-2.5 py-0.5 rounded-full bg-primary-soft text-light-primary font-label text-body-sm font-bold">
+                                    Em partida
+                                </span>
+                                <span class="text-amber-500 material-symbols-outlined text-[18px]">star</span>
+                            </div>
+                            <p class="text-body-sm text-ink-2 mt-1">
+                                HaxBall Classic · Sala 4 · Nível 42 · 320 HaxCoins · Brasil SA-1
+                            </p>
+                        </div>
+                    </div>
+                    <div>
+                        <button type="button"
+                            class="px-5 py-2 rounded-full bg-primary-soft text-light-primary hover:bg-light-primary hover:text-white transition-all font-label text-label-md font-bold shadow-sm">
+                            Convidar
+                        </button>
+                    </div>
+                </article>
+
+                <!-- Entry 2: Lucas Mendes · No lobby · Aguardando convite · Nível 28 · 150 HaxCoins · Brasil SA-1 · Convidar -->
+                <article
+                    class="bg-light-surface-2/40 rounded-2xl border border-line p-4 flex items-center justify-between hover:bg-light-surface-2 transition-all">
+                    <div class="flex items-center gap-4">
+                        <div
+                            class="relative w-14 h-14 rounded-full overflow-hidden border-2 border-white shadow-sm shrink-0 bg-amber-100 flex items-center justify-center">
+                            <span class="font-headline font-bold text-amber-800 text-headline-sm">LM</span>
+                            <span
+                                class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-white"
+                                title="No lobby"></span>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2.5">
+                                <h3 class="font-title text-title-md text-ink font-bold">Lucas Mendes</h3>
+                                <span
+                                    class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-success font-label text-body-sm font-bold">
+                                    No lobby
+                                </span>
+                            </div>
+                            <p class="text-body-sm text-ink-2 mt-1">
+                                Aguardando convite · Nível 28 · 150 HaxCoins · Brasil SA-1
+                            </p>
+                        </div>
+                    </div>
+                    <div>
+                        <button type="button"
+                            class="px-5 py-2 rounded-full bg-light-primary text-white hover:brightness-110 transition-all font-label text-label-md font-bold shadow-[0_2px_0_#431393]">
+                            Convidar
+                        </button>
+                    </div>
+                </article>
+
+                <!-- Entry 3: Gabriel Rocha · Em partida · Penalty shootout · Final · Nível 55 · 1.120 HaxCoins · Brasil SA-1 · Convidar -->
+                <article
+                    class="bg-light-surface-2/40 rounded-2xl border border-line p-4 flex items-center justify-between hover:bg-light-surface-2 transition-all">
+                    <div class="flex items-center gap-4">
+                        <div
+                            class="relative w-14 h-14 rounded-full overflow-hidden border-2 border-white shadow-sm shrink-0 bg-purple-100 flex items-center justify-center">
+                            <span class="font-headline font-bold text-light-primary text-headline-sm">GR</span>
+                            <span
+                                class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-amber-500 rounded-full border-2 border-white"
+                                title="Em partida"></span>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2.5">
+                                <h3 class="font-title text-title-md text-ink font-bold">Gabriel Rocha</h3>
+                                <span
+                                    class="px-2.5 py-0.5 rounded-full bg-primary-soft text-light-primary font-label text-body-sm font-bold">
+                                    Em partida
+                                </span>
+                                <span
+                                    class="px-2 py-0.2 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold">Mestre</span>
+                            </div>
+                            <p class="text-body-sm text-ink-2 mt-1">
+                                Penalty shootout · Final · Nível 55 · 1.120 HaxCoins · Brasil SA-1
+                            </p>
+                        </div>
+                    </div>
+                    <div>
+                        <button type="button"
+                            class="px-5 py-2 rounded-full bg-primary-soft text-light-primary hover:bg-light-primary hover:text-white transition-all font-label text-label-md font-bold shadow-sm">
+                            Convidar
+                        </button>
+                    </div>
+                </article>
+
+                <!-- Entry 4: Beatriz Lima · Ausente · Saiu há 12 minutos · Nível 19 · 80 HaxCoins · Brasil SA-1 · Convidar -->
+                <article
+                    class="bg-light-surface-2/40 rounded-2xl border border-line p-4 flex items-center justify-between hover:bg-light-surface-2 transition-all ">
+                    <div class="flex items-center gap-4">
+                        <div
+                            class="relative w-14 h-14 rounded-full overflow-hidden border-2 border-white shadow-sm shrink-0 bg-blue-100 flex items-center justify-center">
+                            <span class="font-headline font-bold text-blue-800 text-headline-sm">BL</span>
+                            <span
+                                class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-gray-400 rounded-full border-2 border-white"
+                                title="Ausente"></span>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2.5">
+                                <h3 class="font-title text-title-md text-ink font-bold">Beatriz Lima</h3>
+                                <span
+                                    class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-800 font-label text-body-sm font-bold">
+                                    Ausente
+                                </span>
+                            </div>
+                            <p class="text-body-sm text-ink-2 mt-1">
+                                Saiu há 12 minutos · Nível 19 · 80 HaxCoins · Brasil SA-1
+                            </p>
+                        </div>
+                    </div>
+                    <div>
+                        <button type="button"
+                            class="px-5 py-2 rounded-full bg-light-surface border border-line text-ink hover:bg-light-surface-2 transition-all font-label text-label-md font-bold shadow-sm">
+                            Convidar
+                        </button>
+                    </div>
+                </article>
+
+                <!-- Entry 5: Rafael Duarte · No lobby · Criando sala personalizada · Nível 34 · 540 HaxCoins · Brasil SA-1 · Convidar -->
+                <article
+                    class="bg-light-surface-2/40 rounded-2xl border border-line p-4 flex items-center justify-between hover:bg-light-surface-2 transition-all">
+                    <div class="flex items-center gap-4">
+                        <div
+                            class="relative w-14 h-14 rounded-full overflow-hidden border-2 border-white shadow-sm shrink-0 bg-emerald-100 flex items-center justify-center">
+                            <span class="font-headline font-bold text-emerald-800 text-headline-sm">RD</span>
+                            <span
+                                class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-white"
+                                title="No lobby"></span>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2.5">
+                                <h3 class="font-title text-title-md text-ink font-bold">Rafael Duarte</h3>
+                                <span
+                                    class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-success font-label text-body-sm font-bold">
+                                    No lobby
+                                </span>
+                            </div>
+                            <p class="text-body-sm text-ink-2 mt-1">
+                                Criando sala personalizada · Nível 34 · 540 HaxCoins · Brasil SA-1
+                            </p>
+                        </div>
+                    </div>
+                    <div>
+                        <button type="button"
+                            class="px-5 py-2 rounded-full bg-light-primary text-white hover:brightness-110 transition-all font-label text-label-md font-bold shadow-[0_2px_0_#431393]">
+                            Convidar
+                        </button>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-light-surface border-t border-line py-6 mt-12">
+        <div class="max-w-[1280px] mx-auto px-6 flex items-center justify-between text-body-sm text-ink-2">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-success"></span>
+                <span>Servidor Brasil SA-1: Online (18.420 jogadores ativos)</span>
+            </div>
+            <div>
+                <span>Haxan Party © 2026 — Jogos rápidos e casuais com os amigos</span>
+            </div>
+        </div>
+    </footer>
+
+
+
+</body>
+
+</html>
+
+<!-- Perfil -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Haxan Party — Perfil</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'secondary': '#F49900',
+                        'on-secondary': '#414141',
+                        'tertiary': '#00A3DD',
+                        'on-tertiary': '#313131',
+                        'success': '#217B44',
+                        'on-success': '#FFFFFF',
+                        'warning': '#AB6C00',
+                        'on-warning': '#0D0D0D',
+                        'danger': '#BE423F',
+                        'on-danger': '#FFFFFF',
+                        'ink': '#221D35',
+                        'ink-2': '#5F5B6E',
+                        'line': '#DDDAEB',
+                        'inverse': '#2F2054',
+                        'on-inverse': '#FFFFFF',
+                        'primary-soft': '#E9E4FF',
+                        'light-primary': '#6B24E0',
+                        'light-on-primary': '#FFFFFF',
+                        'light-surface': '#FEFEFF',
+                        'light-on-surface': '#221D35',
+                        'light-surface-2': '#EEEBFF',
+                        'light-on-surface-2': '#221D35',
+                        'light-background': '#F6F5FF',
+                        'light-on-background': '#221D35',
+                    },
+                    borderRadius: {
+                        'sm': '6px',
+                        'DEFAULT': '12px',
+                        'md': '16px',
+                        'lg': '20px',
+                        'xl': '24px',
+                        '2xl': '32px',
+                        'full': '9999px',
+                    },
+                    spacing: {
+                        'gutter-xs': '4px',
+                        'gutter-sm': '8px',
+                        'gutter-md': '16px',
+                        'gutter-lg': '24px',
+                        'gutter-xl': '32px',
+                        'section': '40px',
+                        'page-margin': '24px',
+                    },
+                    fontFamily: {
+                        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+                        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+                        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    fontSize: {
+                        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.8px', fontWeight: '800' }],
+                        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '800' }],
+                        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+                        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+                        'headline-sm': ['20px', { lineHeight: '26px', fontWeight: '600' }],
+                        'title-lg': ['18px', { lineHeight: '24px', fontWeight: '700' }],
+                        'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+                        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+                        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+                        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+                        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '700' }],
+                    },
+                    transitionDuration: {
+                        'press': '80ms',
+                        'hover': '150ms',
+                        'toast': '250ms',
+                    },
+                    transitionDelay: {
+                        'press': '0ms',
+                        'hover': '0ms',
+                        'toast': '0ms',
+                    },
+                    transitionTimingFunction: {
+                        'press': 'cubic-bezier(0.2, 0.8, 0.4, 1)',
+                        'hover': 'ease-out',
+                        'toast': 'cubic-bezier(0.16, 1, 0.3, 1)',
+                    },
+                },
+            },
+        };
+        if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+        rel="stylesheet">
+    <style>
+        .material-symbols-outlined {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            box-sizing: content-box;
+            overflow: hidden;
+            white-space: nowrap;
+            direction: ltr;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+
+<body class="bg-light-background text-ink font-body min-h-[1024px] flex flex-col antialiased"
+    data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Nav Bar -->
+    <header class="sticky top-0 z-30 bg-light-surface/90 backdrop-blur-md border-b border-line shadow-sm">
+        <div class="max-w-[1280px] mx-auto px-6 h-18 flex items-center justify-between">
+            <!-- Brand & Main Nav -->
+            <div class="flex items-center gap-10">
+                <a href="../../screens/inicio/Inicio.html" class="flex items-center gap-2.5 group">
+                    <div
+                        class="w-10 h-10 rounded-2xl bg-light-primary flex items-center justify-center text-white shadow-[0_3px_0_#431393] group-hover:scale-105 transition-transform">
+                        <span class="material-symbols-outlined text-[24px]">sports_esports</span>
+                    </div>
+                    <span class="font-headline text-headline-sm text-ink tracking-tight font-extrabold">Haxan
+                        Party</span>
+                </a>
+
+                <nav class="flex items-center gap-1">
+                    <a href="../../screens/inicio/Inicio.html"
+                        class="px-4 py-2 rounded-full text-ink-2 hover:text-ink hover:bg-light-surface-2 font-label text-label-md transition-colors">Início</a>
+                    <a href="../../screens/jogos/Jogos.html"
+                        class="px-4 py-2 rounded-full text-ink-2 hover:text-ink hover:bg-light-surface-2 font-label text-label-md transition-colors">Jogos</a>
+                    <a href="../../screens/amigos/Amigos.html"
+                        class="px-4 py-2 rounded-full text-ink-2 hover:text-ink hover:bg-light-surface-2 font-label text-label-md transition-colors">Amigos</a>
+                    <a href="../../screens/chat/Chat.html"
+                        class="px-4 py-2 rounded-full text-ink-2 hover:text-ink hover:bg-light-surface-2 font-label text-label-md transition-colors flex items-center gap-1.5">
+                        Chat
+                        <span class="w-2 h-2 rounded-full bg-danger"></span>
+                    </a>
+                    <a href="../../screens/perfil/Perfil.html"
+                        class="px-4 py-2 rounded-full bg-light-primary text-white font-label text-label-md shadow-sm">Perfil</a>
+                </nav>
+            </div>
+
+            <!-- Header Right: User Status & CTA Button -->
+            <div class="flex items-center gap-4">
+                <div
+                    class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 font-label text-body-sm font-bold">
+                    <span class="material-symbols-outlined text-[18px]">monetization_on</span>
+                    <span>2.450 HC</span>
+                </div>
+
+                <a href="../../screens/configuracoes/Configuracoes.html"
+                    class="w-10 h-10 rounded-full bg-light-surface border border-line flex items-center justify-center text-ink hover:bg-light-surface-2 transition-colors shadow-sm"
+                    title="Configurações">
+                    <span class="material-symbols-outlined text-[20px]">settings</span>
+                </a>
+
+                <a href="../../screens/configuracoes/Configuracoes.html"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-light-surface border border-line text-ink font-label text-label-md hover:bg-light-surface-2 transition-all shadow-sm">
+                    <span class="material-symbols-outlined text-[20px]">edit</span>
+                    <span>Editar Perfil</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <main class="max-w-[1280px] mx-auto w-full px-6 py-8 flex-1 flex flex-col gap-8">
+
+        <!-- 1. Detail Header ("Bruno", "Nível 42 · Haxan Party VIP", "Editar Perfil", 3 counts: 1.420 Partidas; 68% Vitórias; 2.450 HC) -->
+        <section
+            class="bg-light-surface rounded-3xl border-2 border-line p-8 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
+            <div class="flex flex-col sm:flex-row items-center gap-6">
+                <div
+                    class="relative w-28 h-28 rounded-3xl p-1 bg-gradient-to-tr from-light-primary via-secondary to-tertiary shadow-md">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrDBcHvMkKdWNWLWUebvQkOUSfptDkw5Dagr76pqOJBEe_V_f37ZnBAj48ui3n2cD_XsV0oaVQ-EZtqhq8qzn1cj6XvLNg82-wxyrPT_5AC8X1x84wtRd4LKqhJuwvUfJ69ImMqUV_khy6TxIhG2pJBaUKojt_RP0C4SwZvSYKl_HCp9toZcsx7BBXJ3pnF3Eg64L4uX6c5n70rpc-EYiXmLTgXt1H1ruxFCXpXasux69k9V28Ed"
+                        alt="Bruno" class="w-full h-full rounded-2xl object-cover bg-white">
+                    <span
+                        class="absolute -bottom-2 -right-2 px-3 py-0.5 rounded-full bg-secondary text-ink font-label text-[12px] font-bold shadow-md border-2 border-white">
+                        VIP
+                    </span>
+                </div>
+                <div class="text-center sm:text-left">
+                    <div class="flex items-center justify-center sm:justify-start gap-3">
+                        <h1 class="font-headline text-display-lg text-ink font-extrabold tracking-tight">Bruno</h1>
+                        <span
+                            class="px-3 py-1 rounded-full bg-primary-soft text-light-primary font-label text-body-sm font-bold">
+                            Líder da Party
+                        </span>
+                    </div>
+                    <p class="text-body-md text-ink-2 mt-1 font-semibold">Nível 42 · Haxan Party VIP</p>
+                    <div class="flex items-center justify-center sm:justify-start gap-2 mt-2 text-body-sm text-ink-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-success"></span>
+                        <span>Online e buscando partida</span>
+                        <span>·</span>
+                        <span>Servidor Brasil SA-1</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right side: 3 counts (1.420 · Partidas; 68% · Vitórias; 2.450 · HC) + CTA Button -->
+            <div
+                class="flex flex-wrap items-center justify-center gap-6 bg-light-surface-2/60 p-5 rounded-2xl border border-line">
+                <div class="text-center px-3">
+                    <div class="font-headline text-headline-md font-bold text-ink">1.420</div>
+                    <div class="text-body-sm text-ink-2 font-medium">Partidas</div>
+                </div>
+                <div class="h-10 w-px bg-line"></div>
+                <div class="text-center px-3">
+                    <div class="font-headline text-headline-md font-bold text-success">68%</div>
+                    <div class="text-body-sm text-ink-2 font-medium">Vitórias</div>
+                </div>
+                <div class="h-10 w-px bg-line"></div>
+                <div class="text-center px-3">
+                    <div class="font-headline text-headline-md font-bold text-amber-800">2.450</div>
+                    <div class="text-body-sm text-ink-2 font-medium">HC</div>
+                </div>
+                <div class="ml-2">
+                    <a href="../../screens/configuracoes/Configuracoes.html"
+                        class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-light-primary text-white font-label text-label-md font-bold shadow-[0_2px_0_#431393] hover:brightness-110 active:translate-y-0.5 transition-all">
+                        <span class="material-symbols-outlined text-[18px]">edit</span>
+                        Editar Perfil
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Stat Tiles (four tiles, value only: Taxa de Vitória · 68,4% · +2,1% · vs semana passada · meta de 70%; Partidas Hoje · 14 · +4 · vs ontem · meta de 10; MVPs Conquistados · 342 · +15% · vs mês passado · meta de 400; Pontos de Habilidade · 2.890 · +45 pts · vs rank anterior · Mestre I) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <!-- Tile 1 -->
+            <div
+                class="bg-light-surface rounded-2xl border-2 border-line p-5 shadow-sm hover:border-light-primary/40 transition-colors">
+                <div class="flex items-center justify-between text-body-sm text-ink-2 mb-2">
+                    <span class="font-bold text-ink">Taxa de Vitória</span>
+                    <span class="material-symbols-outlined text-[20px] text-success">trending_up</span>
+                </div>
+                <div class="font-headline text-headline-lg font-bold text-ink mb-1">68,4%</div>
+                <div class="flex items-center gap-1.5 text-body-sm">
+                    <span
+                        class="px-2 py-0.2 rounded-full bg-emerald-100 text-success font-bold text-[11px]">+2,1%</span>
+                    <span class="text-ink-2 text-[12px]">vs semana passada</span>
+                </div>
+                <div class="mt-3 pt-3 border-t border-line text-body-sm text-ink-2 flex items-center justify-between">
+                    <span>Meta: 70%</span>
+                    <span class="font-semibold text-light-primary">Quase lá!</span>
+                </div>
+            </div>
+
+            <!-- Tile 2 -->
+            <div
+                class="bg-light-surface rounded-2xl border-2 border-line p-5 shadow-sm hover:border-light-primary/40 transition-colors">
+                <div class="flex items-center justify-between text-body-sm text-ink-2 mb-2">
+                    <span class="font-bold text-ink">Partidas Hoje</span>
+                    <span class="material-symbols-outlined text-[20px] text-tertiary">sports_esports</span>
+                </div>
+                <div class="font-headline text-headline-lg font-bold text-ink mb-1">14</div>
+                <div class="flex items-center gap-1.5 text-body-sm">
+                    <span class="px-2 py-0.2 rounded-full bg-cyan-100 text-cyan-800 font-bold text-[11px]">+4</span>
+                    <span class="text-ink-2 text-[12px]">vs ontem</span>
+                </div>
+                <div class="mt-3 pt-3 border-t border-line text-body-sm text-ink-2 flex items-center justify-between">
+                    <span>Meta: 10</span>
+                    <span class="font-semibold text-success">Batida! 🎉</span>
+                </div>
+            </div>
+
+            <!-- Tile 3 -->
+            <div
+                class="bg-light-surface rounded-2xl border-2 border-line p-5 shadow-sm hover:border-light-primary/40 transition-colors">
+                <div class="flex items-center justify-between text-body-sm text-ink-2 mb-2">
+                    <span class="font-bold text-ink">MVPs Conquistados</span>
+                    <span class="material-symbols-outlined text-[20px] text-secondary">military_tech</span>
+                </div>
+                <div class="font-headline text-headline-lg font-bold text-ink mb-1">342</div>
+                <div class="flex items-center gap-1.5 text-body-sm">
+                    <span class="px-2 py-0.2 rounded-full bg-amber-100 text-amber-900 font-bold text-[11px]">+15%</span>
+                    <span class="text-ink-2 text-[12px]">vs mês passado</span>
+                </div>
+                <div class="mt-3 pt-3 border-t border-line text-body-sm text-ink-2 flex items-center justify-between">
+                    <span>Meta: 400</span>
+                    <span class="font-semibold text-amber-800">Faltam 58</span>
+                </div>
+            </div>
+
+            <!-- Tile 4 -->
+            <div
+                class="bg-light-surface rounded-2xl border-2 border-line p-5 shadow-sm hover:border-light-primary/40 transition-colors">
+                <div class="flex items-center justify-between text-body-sm text-ink-2 mb-2">
+                    <span class="font-bold text-ink">Pontos de Habilidade</span>
+                    <span class="material-symbols-outlined text-[20px] text-light-primary">workspace_premium</span>
+                </div>
+                <div class="font-headline text-headline-lg font-bold text-light-primary mb-1">2.890</div>
+                <div class="flex items-center gap-1.5 text-body-sm">
+                    <span class="px-2 py-0.2 rounded-full bg-purple-100 text-light-primary font-bold text-[11px]">+45
+                        pts</span>
+                    <span class="text-ink-2 text-[12px]">vs rank anterior</span>
+                </div>
+                <div class="mt-3 pt-3 border-t border-line text-body-sm text-ink-2 flex items-center justify-between">
+                    <span>Divisão</span>
+                    <span class="font-bold text-light-primary">Mestre I</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Two-Column Section: Conquistas & Histórico de Partidas -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+            <!-- 3. List: Conquistas Desbloqueadas (numbered position, title only, metadata line of dot-separated facts, right-aligned number/price/score, 3 entries) -->
+            <section
+                class="bg-light-surface rounded-3xl border-2 border-line p-6 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between pb-3 border-b border-line mb-4">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-10 h-10 rounded-xl bg-amber-100 text-secondary flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[24px]">trophy</span>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h2 class="font-headline text-headline-sm text-ink font-bold">Conquistas
+                                        Desbloqueadas</h2>
+                                    <span
+                                        class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-label text-body-sm font-bold">48</span>
+                                </div>
+                                <p class="text-body-sm text-ink-2">Desafios e insígnias conquistadas na conta</p>
+                            </div>
+                        </div>
+                        <button type="button"
+                            class="inline-flex items-center gap-1 text-light-primary font-label text-label-md font-bold hover:underline">
+                            Ver todas
+                            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                        </button>
+                    </div>
+
+                    <div class="flex flex-col gap-3">
+                        <!-- Entry 1: Mestre do Disco Rápido · Arena neon · Rarity: Épico · 18 Nov 2026 · +500 HC -->
+                        <article
+                            class="p-3.5 rounded-2xl bg-light-surface-2/40 border border-line flex items-center justify-between hover:bg-light-surface-2 transition-colors">
+                            <div class="flex items-center gap-3.5">
+                                <div
+                                    class="w-8 h-8 rounded-full bg-light-primary text-white font-headline font-bold text-body-sm flex items-center justify-center shadow-sm">
+                                    1
+                                </div>
+                                <div>
+                                    <h3 class="font-title text-title-md text-ink font-bold">Mestre do Disco Rápido</h3>
+                                    <p class="text-body-sm text-ink-2 mt-0.5">Arena neon · Rarity: Épico · 18 Nov 2026
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span
+                                    class="font-bold text-amber-700 bg-amber-100 px-3 py-1 rounded-full text-body-sm border border-amber-200">
+                                    +500 HC
+                                </span>
+                            </div>
+                        </article>
+
+                        <!-- Entry 2: Invencível na Noite · Modo Blitz · Rarity: Lendário · 15 Nov 2026 · +1.200 HC -->
+                        <article
+                            class="p-3.5 rounded-2xl bg-light-surface-2/40 border border-line flex items-center justify-between hover:bg-light-surface-2 transition-colors">
+                            <div class="flex items-center gap-3.5">
+                                <div
+                                    class="w-8 h-8 rounded-full bg-secondary text-ink font-headline font-bold text-body-sm flex items-center justify-center shadow-sm">
+                                    2
+                                </div>
+                                <div>
+                                    <h3 class="font-title text-title-md text-ink font-bold">Invencível na Noite</h3>
+                                    <p class="text-body-sm text-ink-2 mt-0.5">Modo Blitz · Rarity: Lendário · 15 Nov
+                                        2026</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span
+                                    class="font-bold text-amber-700 bg-amber-100 px-3 py-1 rounded-full text-body-sm border border-amber-200">
+                                    +1.200 HC
+                                </span>
+                            </div>
+                        </article>
+
+                        <!-- Entry 3: Colecionador de HaxCoins · Economia · Rarity: Raro · 10 Nov 2026 · +300 HC -->
+                        <article
+                            class="p-3.5 rounded-2xl bg-light-surface-2/40 border border-line flex items-center justify-between hover:bg-light-surface-2 transition-colors">
+                            <div class="flex items-center gap-3.5">
+                                <div
+                                    class="w-8 h-8 rounded-full bg-cyan-700 text-white font-headline font-bold text-body-sm flex items-center justify-center shadow-sm">
+                                    3
+                                </div>
+                                <div>
+                                    <h3 class="font-title text-title-md text-ink font-bold">Colecionador de HaxCoins
+                                    </h3>
+                                    <p class="text-body-sm text-ink-2 mt-0.5">Economia · Rarity: Raro · 10 Nov 2026</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span
+                                    class="font-bold text-amber-700 bg-amber-100 px-3 py-1 rounded-full text-body-sm border border-amber-200">
+                                    +300 HC
+                                </span>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. List: Histórico de Partidas Recentes (numbered position, title only, metadata line of dot-separated facts, right-aligned number/score, "chevron-right", 3 entries) -->
+            <section
+                class="bg-light-surface rounded-3xl border-2 border-line p-6 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between pb-3 border-b border-line mb-4">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-10 h-10 rounded-xl bg-purple-100 text-light-primary flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[24px]">history</span>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <h2 class="font-headline text-headline-sm text-ink font-bold truncate">Histórico de
+                                        Partidas Recentes</h2>
+                                    <span
+                                        class="px-2 py-0.5 rounded-full bg-primary-soft text-light-primary font-label text-body-sm font-bold shrink-0">1.420</span>
+                                </div>
+                                <p class="text-body-sm text-ink-2">Resultados oficiais das suas últimas disputas</p>
+                            </div>
+                        </div>
+                        <button type="button"
+                            class="inline-flex items-center gap-1 text-light-primary font-label text-label-md font-bold hover:underline">
+                            Ver histórico
+                            <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+                        </button>
+                    </div>
+
+                    <div class="flex flex-col gap-3">
+                        <!-- Entry 1: HaxBall Blitz · Arena Neon · Modo Rápido · 4v4 · Brasil SA-1 · Vitória (5-2) -->
+                        <article
+                            class="p-3.5 rounded-2xl bg-light-surface-2/40 border border-line flex items-center justify-between hover:bg-light-surface-2 transition-colors">
+                            <div class="flex items-center gap-3.5">
+                                <div
+                                    class="w-8 h-8 rounded-full bg-light-surface-2 text-ink-2 font-headline font-bold text-body-sm flex items-center justify-center border border-line">
+                                    #1
+                                </div>
+                                <div>
+                                    <h3 class="font-title text-title-md text-ink font-bold">HaxBall Blitz</h3>
+                                    <p class="text-body-sm text-ink-2 mt-0.5">Arena Neon · Modo Rápido · 4v4 · Brasil
+                                        SA-1</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-3 py-1 rounded-full bg-emerald-100 text-success font-bold text-body-sm">
+                                    Vitória (5-2)
+                                </span>
+                                <span class="material-symbols-outlined text-ink-2 text-[20px]">chevron_right</span>
+                            </div>
+                        </article>
+
+                        <!-- Entry 2: Super Bomb Tag · Labirinto · Modo Festa · 3v3 · Brasil SA-1 · Vitória (3-1) -->
+                        <article
+                            class="p-3.5 rounded-2xl bg-light-surface-2/40 border border-line flex items-center justify-between hover:bg-light-surface-2 transition-colors">
+                            <div class="flex items-center gap-3.5">
+                                <div
+                                    class="w-8 h-8 rounded-full bg-light-surface-2 text-ink-2 font-headline font-bold text-body-sm flex items-center justify-center border border-line">
+                                    #2
+                                </div>
+                                <div>
+                                    <h3 class="font-title text-title-md text-ink font-bold">Super Bomb Tag</h3>
+                                    <p class="text-body-sm text-ink-2 mt-0.5">Labirinto · Modo Festa · 3v3 · Brasil SA-1
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-3 py-1 rounded-full bg-emerald-100 text-success font-bold text-body-sm">
+                                    Vitória (3-1)
+                                </span>
+                                <span class="material-symbols-outlined text-ink-2 text-[20px]">chevron_right</span>
+                            </div>
+                        </article>
+
+                        <!-- Entry 3: Disco de Gelo · Pista Glacial · Modo Ranqueado · 2v2 · Brasil SA-1 · Derrota (1-4) -->
+                        <article
+                            class="p-3.5 rounded-2xl bg-light-surface-2/40 border border-line flex items-center justify-between hover:bg-light-surface-2 transition-colors">
+                            <div class="flex items-center gap-3.5">
+                                <div
+                                    class="w-8 h-8 rounded-full bg-light-surface-2 text-ink-2 font-headline font-bold text-body-sm flex items-center justify-center border border-line">
+                                    #3
+                                </div>
+                                <div>
+                                    <h3 class="font-title text-title-md text-ink font-bold">Disco de Gelo</h3>
+                                    <p class="text-body-sm text-ink-2 mt-0.5">Pista Glacial · Modo Ranqueado · 2v2 ·
+                                        Brasil SA-1</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 font-bold text-body-sm">
+                                    Derrota (1-4)
+                                </span>
+                                <span class="material-symbols-outlined text-ink-2 text-[20px]">chevron_right</span>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Bottom Row: Activity Timeline + Property List -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+            <!-- 5. Activity Timeline (three events, dot marker only) -->
+            <section class="bg-light-surface rounded-3xl border-2 border-line p-6 shadow-sm">
+                <h2 class="font-headline text-headline-sm text-ink font-bold mb-4 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-light-primary text-[22px]">timeline</span>
+                    Linha do Tempo de Atividades
+                </h2>
+
+                <div
+                    class="relative pl-6 space-y-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-line">
+                    <!-- Event 1: Bruno · desbloqueou a conquista · Mestre do Disco Rápido · ontem -->
+                    <div class="relative">
+                        <span
+                            class="absolute -left-6 top-1.5 w-3.5 h-3.5 rounded-full bg-light-primary border-2 border-white shadow-sm"></span>
+                        <div>
+                            <p class="text-body-md text-ink">
+                                <strong>Bruno</strong> desbloqueou a conquista <span
+                                    class="font-bold text-light-primary">Mestre do Disco Rápido</span>
+                            </p>
+                            <span class="text-body-sm text-ink-2">ontem</span>
+                        </div>
+                    </div>
+
+                    <!-- Event 2: Bruno · venceu a partida final contra · Equipe Alpha · 2d atrás -->
+                    <div class="relative">
+                        <span
+                            class="absolute -left-6 top-1.5 w-3.5 h-3.5 rounded-full bg-secondary border-2 border-white shadow-sm"></span>
+                        <div>
+                            <p class="text-body-md text-ink">
+                                <strong>Bruno</strong> venceu a partida final contra <span
+                                    class="font-bold text-ink">Equipe Alpha</span>
+                            </p>
+                            <span class="text-body-sm text-ink-2">2d atrás</span>
+                        </div>
+                    </div>
+
+                    <!-- Event 3: Bruno · entrou na party com · 4 jogadores conectados · 3d atrás -->
+                    <div class="relative">
+                        <span
+                            class="absolute -left-6 top-1.5 w-3.5 h-3.5 rounded-full bg-tertiary border-2 border-white shadow-sm"></span>
+                        <div>
+                            <p class="text-body-md text-ink">
+                                <strong>Bruno</strong> entrou na party com <span class="font-bold text-ink">4 jogadores
+                                    conectados</span>
+                            </p>
+                            <span class="text-body-sm text-ink-2">3d atrás</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. Property List: Estatísticas de Conta (5 props) -->
+            <section class="bg-light-surface rounded-3xl border-2 border-line p-6 shadow-sm">
+                <h2 class="font-headline text-headline-sm text-ink font-bold mb-4 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-secondary text-[22px]">badge</span>
+                    Estatísticas de Conta
+                </h2>
+
+                <div class="divide-y divide-line">
+                    <div class="py-3 flex items-center justify-between text-body-sm">
+                        <span class="text-ink-2 font-medium">Servidor Principal</span>
+                        <span class="font-bold text-ink">Brasil SA-1</span>
+                    </div>
+
+                    <div class="py-3 flex items-center justify-between text-body-sm">
+                        <span class="text-ink-2 font-medium">Party Atual</span>
+                        <span class="font-bold text-light-primary">4 jogadores conectados</span>
+                    </div>
+
+                    <div class="py-3 flex items-center justify-between text-body-sm">
+                        <span class="text-ink-2 font-medium">Moeda Atual</span>
+                        <span class="font-bold text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full">2.450 HC</span>
+                    </div>
+
+                    <div class="py-3 flex items-center justify-between text-body-sm">
+                        <span class="text-ink-2 font-medium">Data de Cadastro</span>
+                        <span class="font-bold text-ink">14 de Março de 2024</span>
+                    </div>
+
+                    <div class="py-3 flex items-center justify-between text-body-sm">
+                        <span class="text-ink-2 font-medium">Status da Conta</span>
+                        <span class="inline-flex items-center gap-1.5 font-bold text-success">
+                            <span class="w-2 h-2 rounded-full bg-success"></span> Online e buscando partida
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-light-surface border-t border-line py-6 mt-12">
+        <div class="max-w-[1280px] mx-auto px-6 flex items-center justify-between text-body-sm text-ink-2">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-success"></span>
+                <span>Servidor Brasil SA-1: Online (18.420 jogadores ativos)</span>
+            </div>
+            <div>
+                <span>Haxan Party © 2026 — Jogos rápidos e casuais com os amigos</span>
+            </div>
+        </div>
+    </footer>
+
+
+
+</body>
+
+</html>
+
+<!-- Configurações -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Haxan Party — Configurações</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'secondary': '#F49900',
+                        'on-secondary': '#414141',
+                        'tertiary': '#00A3DD',
+                        'on-tertiary': '#313131',
+                        'success': '#217B44',
+                        'on-success': '#FFFFFF',
+                        'warning': '#AB6C00',
+                        'on-warning': '#0D0D0D',
+                        'danger': '#BE423F',
+                        'on-danger': '#FFFFFF',
+                        'ink': '#221D35',
+                        'ink-2': '#5F5B6E',
+                        'line': '#DDDAEB',
+                        'inverse': '#2F2054',
+                        'on-inverse': '#FFFFFF',
+                        'primary-soft': '#E9E4FF',
+                        'light-primary': '#6B24E0',
+                        'light-on-primary': '#FFFFFF',
+                        'light-surface': '#FEFEFF',
+                        'light-on-surface': '#221D35',
+                        'light-surface-2': '#EEEBFF',
+                        'light-on-surface-2': '#221D35',
+                        'light-background': '#F6F5FF',
+                        'light-on-background': '#221D35',
+                    },
+                    borderRadius: {
+                        'sm': '6px',
+                        'DEFAULT': '12px',
+                        'md': '16px',
+                        'lg': '20px',
+                        'xl': '24px',
+                        '2xl': '32px',
+                        'full': '9999px',
+                    },
+                    spacing: {
+                        'gutter-xs': '4px',
+                        'gutter-sm': '8px',
+                        'gutter-md': '16px',
+                        'gutter-lg': '24px',
+                        'gutter-xl': '32px',
+                        'section': '40px',
+                        'page-margin': '24px',
+                    },
+                    fontFamily: {
+                        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+                        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+                        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    fontSize: {
+                        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.8px', fontWeight: '800' }],
+                        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '800' }],
+                        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+                        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+                        'headline-sm': ['20px', { lineHeight: '26px', fontWeight: '600' }],
+                        'title-lg': ['18px', { lineHeight: '24px', fontWeight: '700' }],
+                        'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+                        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+                        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+                        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+                        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '700' }],
+                    },
+                    transitionDuration: {
+                        'press': '80ms',
+                        'hover': '150ms',
+                        'toast': '250ms',
+                    },
+                    transitionDelay: {
+                        'press': '0ms',
+                        'hover': '0ms',
+                        'toast': '0ms',
+                    },
+                    transitionTimingFunction: {
+                        'press': 'cubic-bezier(0.2, 0.8, 0.4, 1)',
+                        'hover': 'ease-out',
+                        'toast': 'cubic-bezier(0.16, 1, 0.3, 1)',
+                    },
+                },
+            },
+        };
+        if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+        rel="stylesheet">
+    <style>
+        .material-symbols-outlined {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            box-sizing: content-box;
+            overflow: hidden;
+            white-space: nowrap;
+            direction: ltr;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+
+<body class="bg-light-background text-ink font-body min-h-[1024px] flex flex-col antialiased"
+    data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Nav Bar -->
+    <header class="sticky top-0 z-30 bg-light-surface/90 backdrop-blur-md border-b border-line shadow-sm">
+        <div class="max-w-[1280px] mx-auto px-6 h-18 flex items-center justify-between">
+            <!-- Brand & Main Nav -->
+            <div class="flex items-center gap-10">
+                <a href="../../screens/inicio/Inicio.html" class="flex items-center gap-2.5 group">
+                    <div
+                        class="w-10 h-10 rounded-2xl bg-light-primary flex items-center justify-center text-white shadow-[0_3px_0_#431393] group-hover:scale-105 transition-transform">
+                        <span class="material-symbols-outlined text-[24px]">sports_esports</span>
+                    </div>
+                    <span class="font-headline text-headline-sm text-ink tracking-tight font-extrabold">Haxan
+                        Party</span>
+                </a>
+
+                <nav class="flex items-center gap-1">
+                    <a href="../../screens/inicio/Inicio.html"
+                        class="px-4 py-2 rounded-full text-ink-2 hover:text-ink hover:bg-light-surface-2 font-label text-label-md transition-colors">Início</a>
+                    <a href="../../screens/jogos/Jogos.html"
+                        class="px-4 py-2 rounded-full text-ink-2 hover:text-ink hover:bg-light-surface-2 font-label text-label-md transition-colors">Jogos</a>
+                    <a href="../../screens/amigos/Amigos.html"
+                        class="px-4 py-2 rounded-full text-ink-2 hover:text-ink hover:bg-light-surface-2 font-label text-label-md transition-colors">Amigos</a>
+                    <a href="../../screens/chat/Chat.html"
+                        class="px-4 py-2 rounded-full text-ink-2 hover:text-ink hover:bg-light-surface-2 font-label text-label-md transition-colors flex items-center gap-1.5">
+                        Chat
+                        <span class="w-2 h-2 rounded-full bg-danger"></span>
+                    </a>
+                    <a href="../../screens/perfil/Perfil.html"
+                        class="px-4 py-2 rounded-full text-ink-2 hover:text-ink hover:bg-light-surface-2 font-label text-label-md transition-colors">Perfil</a>
+                </nav>
+            </div>
+
+            <!-- Header Right: User Status & CTA Button -->
+            <div class="flex items-center gap-4">
+                <div
+                    class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 font-label text-body-sm font-bold">
+                    <span class="material-symbols-outlined text-[18px]">monetization_on</span>
+                    <span>2.450 HC</span>
+                </div>
+
+                <a href="../../screens/configuracoes/Configuracoes.html"
+                    class="w-10 h-10 rounded-full bg-light-primary text-white flex items-center justify-center shadow-sm"
+                    title="Configurações">
+                    <span class="material-symbols-outlined text-[20px]">settings</span>
+                </a>
+
+                <a href="../../screens/perfil/Perfil.html"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-light-primary text-white font-label text-label-md shadow-[0_3px_0_#431393] hover:brightness-110 active:translate-y-0.5 active:shadow-[0_1px_0_#431393] transition-all">
+                    <span class="material-symbols-outlined text-[20px]">account_circle</span>
+                    <span>Meu Perfil</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <main class="max-w-[860px] mx-auto w-full px-6 py-8 flex-1 flex flex-col gap-8">
+
+        <!-- Page Title Header -->
+        <div class="flex flex-col gap-1">
+            <h1 class="font-headline text-headline-lg text-ink font-bold tracking-tight">Preferências e Configurações
+            </h1>
+            <p class="text-body-md text-ink-2">Ajuste preferências de áudio, controles, notificações e gerencie as
+                opções da sua conta.</p>
+        </div>
+
+        <!-- 1. Detail Header (no image; no counts; "Bruno", "Brasil SA-1", "Editar Perfil") -->
+        <section
+            class="bg-light-surface rounded-3xl border-2 border-line p-6 shadow-sm flex items-center justify-between">
+            <div>
+                <h2 class="font-headline text-headline-md text-ink font-bold">Bruno</h2>
+                <div class="flex items-center gap-2 mt-1 text-body-sm text-ink-2">
+                    <span class="material-symbols-outlined text-[18px] text-light-primary">dns</span>
+                    <span class="font-semibold text-ink">Brasil SA-1</span>
+                    <span>·</span>
+                    <span>Conexão Estável (14ms)</span>
+                </div>
+            </div>
+            <div>
+                <a href="../../screens/perfil/Perfil.html"
+                    class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-light-surface-2 border border-line text-ink font-label text-label-md font-bold hover:bg-line transition-all">
+                    <span class="material-symbols-outlined text-[18px]">edit</span>
+                    Editar Perfil
+                </a>
+            </div>
+        </section>
+
+        <!-- 2. Settings Group (1 groupName: Audio; 3 entries: Modo de Entrada de Voz; Redução de Ruído; Crossplay) -->
+        <section class="bg-light-surface rounded-3xl border-2 border-line p-6 shadow-sm flex flex-col gap-6">
+            <div class="flex items-center gap-3 pb-3 border-b border-line">
+                <div class="w-10 h-10 rounded-xl bg-purple-100 text-light-primary flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[24px]">volume_up</span>
+                </div>
+                <div>
+                    <h2 class="font-headline text-headline-sm text-ink font-bold">Áudio</h2>
+                    <p class="text-body-sm text-ink-2">Comunicação por voz e equalização de efeitos sonoros</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col divide-y divide-line">
+
+                <!-- Entry 1: Modo de Entrada de Voz · Push to Talk · Ativa a transmissão ao pressionar a tecla V · chevron -->
+                <div
+                    class="py-4 flex items-center justify-between hover:bg-light-surface-2/40 px-2 rounded-2xl transition-colors cursor-pointer group">
+                    <div class="max-w-md">
+                        <h3 class="font-title text-title-md text-ink font-bold flex items-center gap-2">
+                            <span>Modo de Entrada de Voz</span>
+                            <span
+                                class="px-2 py-0.2 rounded-full bg-primary-soft text-light-primary text-[11px] font-bold">Push
+                                to Talk</span>
+                        </h3>
+                        <p class="text-body-sm text-ink-2 mt-0.5">Ativa a transmissão ao pressionar a tecla V</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-ink-2 group-hover:text-light-primary transition-colors">
+                        <span class="font-label text-body-sm font-bold text-ink">Push to Talk [V]</span>
+                        <span class="material-symbols-outlined text-[22px]">chevron_right</span>
+                    </div>
+                </div>
+
+                <!-- Entry 2: Redução de Ruído · Ultra · Filtra sons externos e cliques de teclado mecânico · chevron -->
+                <div
+                    class="py-4 flex items-center justify-between hover:bg-light-surface-2/40 px-2 rounded-2xl transition-colors cursor-pointer group">
+                    <div class="max-w-md">
+                        <h3 class="font-title text-title-md text-ink font-bold flex items-center gap-2">
+                            <span>Redução de Ruído</span>
+                            <span
+                                class="px-2 py-0.2 rounded-full bg-emerald-100 text-success text-[11px] font-bold">Ultra</span>
+                        </h3>
+                        <p class="text-body-sm text-ink-2 mt-0.5">Filtra sons externos e cliques de teclado mecânico</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-ink-2 group-hover:text-light-primary transition-colors">
+                        <span class="font-label text-body-sm font-bold text-ink">Ultra IA</span>
+                        <span class="material-symbols-outlined text-[22px]">chevron_right</span>
+                    </div>
+                </div>
+
+                <!-- Entry 3: Crossplay · Permite convidar jogadores de outras plataformas · switch -->
+                <div class="py-4 flex items-center justify-between px-2">
+                    <div class="max-w-md">
+                        <h3 class="font-title text-title-md text-ink font-bold">Crossplay</h3>
+                        <p class="text-body-sm text-ink-2 mt-0.5">Permite convidar jogadores de outras plataformas</p>
+                    </div>
+                    <div>
+                        <!-- Custom pill switch (active) -->
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" checked class="sr-only peer">
+                            <div
+                                class="w-14 h-8 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[&#39;&#39;] after:absolute after:top-[4px] after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-light-primary">
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 3. Slider (1 slider: Volume Geral do Jogo · 85% · 0% · 100%) -->
+            <div class="pt-4 border-t border-line">
+                <div class="flex items-center justify-between mb-2">
+                    <label for="volume-range" class="font-title text-title-md text-ink font-bold">Volume Geral do
+                        Jogo</label>
+                    <span
+                        class="font-headline text-headline-sm font-bold text-light-primary bg-primary-soft px-3 py-0.5 rounded-full">85%</span>
+                </div>
+                <div class="relative flex items-center">
+                    <input id="volume-range" type="range" min="0" max="100" value="85"
+                        class="w-full h-3 bg-line rounded-lg appearance-none cursor-pointer accent-light-primary">
+                </div>
+                <div class="flex items-center justify-between text-body-sm text-ink-2 mt-2 font-medium">
+                    <span>0%</span>
+                    <span>100%</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Action Bar (primary only; sits in the flow; buttons sized to content, right aligned: "Convidar Amigo", "Sair da Party", "2.450 HC", "settings") -->
+        <section
+            class="bg-light-surface rounded-3xl border-2 border-line p-5 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div
+                    class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 font-label text-body-sm font-bold">
+                    <span class="material-symbols-outlined text-[18px]">monetization_on</span>
+                    <span>2.450 HC</span>
+                </div>
+                <div class="w-8 h-8 rounded-full bg-light-surface-2 text-ink flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[20px]">settings</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3 w-full sm:w-auto justify-end">
+                <button type="button"
+                    class="px-5 py-2.5 rounded-full bg-rose-50 text-danger hover:bg-rose-100 transition-colors font-label text-label-md font-bold border border-rose-200 flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[18px]">logout</span>
+                    <span>Sair da Party</span>
+                </button>
+
+                <a href="../../screens/amigos/Amigos.html"
+                    class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-light-primary text-white font-label text-label-md font-bold shadow-[0_3px_0_#431393] hover:brightness-110 active:translate-y-0.5 transition-all">
+                    <span class="material-symbols-outlined text-[20px]">person_add</span>
+                    <span>Convidar Amigo</span>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-light-surface border-t border-line py-6 mt-12">
+        <div class="max-w-[1280px] mx-auto px-6 flex items-center justify-between text-body-sm text-ink-2">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-success"></span>
+                <span>Servidor Brasil SA-1: Online (18.420 jogadores ativos)</span>
+            </div>
+            <div>
+                <span>Haxan Party © 2026 — Jogos rápidos e casuais com os amigos</span>
+            </div>
+        </div>
+    </footer>
+
+
+
+</body>
+
+</html>

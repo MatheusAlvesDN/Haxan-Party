@@ -38,7 +38,7 @@ export function GameInvitesBanner({ onAcceptInvite, inGameOrRoom = false }: Game
           }
           setInvites(list);
         }
-      } catch {}
+      } catch { }
     };
 
     fetchInvites();
@@ -72,10 +72,10 @@ export function GameInvitesBanner({ onAcceptInvite, inGameOrRoom = false }: Game
   };
 
   return (
-    <div className="fixed top-4 left-4 right-4 z-50 max-w-md mx-auto animate-in slide-in-from-top duration-300 pointer-events-auto">
-      <div className="bg-slate-900/95 text-white backdrop-blur-md rounded-2xl p-3.5 shadow-2xl border border-white/10 flex items-center justify-between gap-3">
+    <div className="fixed top-4 left-4 right-4 z-50 max-w-md mx-auto animate-in slide-in-from-top duration-300 pointer-events-auto font-body">
+      <div className="bg-inverse/95 text-white backdrop-blur-md rounded-2xl p-3.5 shadow-2xl border border-white/15 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-full overflow-hidden bg-slate-800 border border-white/20 shrink-0">
+          <div className="w-10 h-10 rounded-full overflow-hidden bg-white border border-white/30 shrink-0">
             <img
               src={getAvatarUrl(current.from.avatar || current.from.displayName)}
               alt={current.from.displayName}
@@ -85,11 +85,11 @@ export function GameInvitesBanner({ onAcceptInvite, inGameOrRoom = false }: Game
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               <span className="font-bold text-sm truncate text-white">{current.from.displayName}</span>
-              <span className="text-[10px] font-extrabold uppercase bg-party-blue/40 text-blue-300 px-1.5 py-0.5 rounded">
+              <span className="text-[10px] font-extrabold uppercase bg-secondary text-ink px-2 py-0.5 rounded-full">
                 Sala #{current.roomCode}
               </span>
             </div>
-            <p className="text-xs text-slate-300 truncate">
+            <p className="text-xs text-white/80 truncate">
               Convidou você para jogar <strong className="text-white font-semibold">{MODE_NAMES[current.gameMode] || current.gameMode}</strong>
             </p>
           </div>
@@ -99,7 +99,7 @@ export function GameInvitesBanner({ onAcceptInvite, inGameOrRoom = false }: Game
           <button
             disabled={!!respondingId}
             onClick={() => handleRespond('accept')}
-            className="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1 shadow-sm active:scale-95 transition-all disabled:opacity-50"
+            className="bg-secondary hover:brightness-105 text-ink font-bold px-3.5 py-1.5 rounded-full text-xs flex items-center gap-1 shadow-[0_2px_0_#B87200] active:translate-y-0.5 transition-all disabled:opacity-50 cursor-pointer"
           >
             {respondingId === current.id ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} strokeWidth={3} />}
             <span>Jogar</span>
@@ -107,7 +107,7 @@ export function GameInvitesBanner({ onAcceptInvite, inGameOrRoom = false }: Game
           <button
             disabled={!!respondingId}
             onClick={() => handleRespond('decline')}
-            className="text-slate-400 hover:text-white hover:bg-white/10 p-1.5 rounded-xl transition-colors disabled:opacity-50"
+            className="text-white/70 hover:text-white hover:bg-white/10 p-1.5 rounded-full transition-colors disabled:opacity-50 cursor-pointer"
             title="Recusar"
           >
             <X size={16} />

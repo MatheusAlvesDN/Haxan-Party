@@ -59,47 +59,50 @@ export const LobbySetupScreen = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col lg:flex-row w-full h-full min-h-screen bg-[#F0F4FA] overflow-y-auto lg:overflow-hidden relative text-slate-800 font-sans">
+    <div className="flex-1 flex flex-col lg:flex-row w-full h-full min-h-screen bg-light-background overflow-y-auto lg:overflow-hidden relative text-ink font-body">
       {/* Botão de Voltar */}
       <button
         onClick={onBack}
         aria-label="Voltar"
-        className="absolute top-4 left-4 z-40 w-11 h-11 flex items-center justify-center rounded-full bg-white shadow-sm border border-slate-200 text-slate-700 hover:text-[#1D4ED8] transition-colors"
+        className="absolute top-4 left-4 z-40 w-11 h-11 flex items-center justify-center rounded-full bg-light-surface shadow-sm border border-line text-ink hover:text-light-primary transition-colors cursor-pointer"
       >
         <ChevronLeft size={24} />
       </button>
 
-      {/* Lado Esquerdo (Página 7 do PDF) */}
+      {/* Lado Esquerdo */}
       <div className="w-full lg:w-1/2 flex flex-col justify-between p-6 sm:p-10 lg:p-12 relative z-10 shrink-0">
         <div className="space-y-4">
           <div className="pt-2">
-            <HaxanLogo size="lg" stacked={true} />
+            <HaxanLogo size="lg" />
           </div>
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#1D4ED8] max-w-sm leading-tight">
+          <h2 className="font-headline text-headline-lg sm:text-display-lg font-extrabold text-ink max-w-sm leading-tight">
             Mais amigos.<br />Mais boas risadas.
           </h2>
+          <p className="text-body-md text-ink-2 max-w-sm">
+            Crie uma nova sala multiplayer no servidor Brasil SA-1 ou digite o código de 4 letras para entrar.
+          </p>
         </div>
 
         <div className="my-auto py-6 flex items-center justify-center lg:justify-start">
           <img
             src="/assets/illustrations/hero-kids-table.png"
-            alt="Amigos no Häxan Party"
+            alt="Amigos no Haxan Party"
             className="w-full max-w-md lg:max-w-lg object-contain drop-shadow-md rounded-2xl select-none pointer-events-none"
           />
         </div>
 
-        <div className="hidden lg:block text-xs font-semibold text-slate-400">
-          Häxan Party • Multiplayer Sem Fio
+        <div className="hidden lg:block text-body-sm font-semibold text-ink-2">
+          Haxan Party · Multiplayer Online · Brasil SA-1
         </div>
       </div>
 
       {/* Lado Direito: Card de Configuração e Entrada em Sala */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-4 sm:p-6 lg:p-10 lg:overflow-y-auto">
-        <div className="w-full max-w-[440px] bg-white rounded-[2rem] shadow-[0_12px_45px_rgba(29,78,216,0.07)] border border-slate-100 p-6 sm:p-8 animate-fade-in space-y-6">
-          {/* Perfil: Avatar + Apelido (Página 7) */}
-          <div className="flex items-center gap-4 pb-4 border-b border-slate-100">
+        <div className="w-full max-w-[440px] bg-light-surface rounded-3xl shadow-sm border-2 border-line p-6 sm:p-8 animate-fade-in space-y-6">
+          {/* Perfil: Avatar + Apelido */}
+          <div className="flex items-center gap-4 pb-4 border-b border-line">
             <div className="relative">
-              <div className="w-16 h-16 rounded-full overflow-hidden bg-slate-50 border-2 border-white shadow-sm ring-2 ring-[#1D4ED8]/20 shrink-0">
+              <div className="w-16 h-16 rounded-full overflow-hidden bg-white border-2 border-line shadow-sm ring-2 ring-primary-soft shrink-0">
                 <img
                   src={getAvatarUrl(effectiveAvatar)}
                   alt="Seu Avatar"
@@ -109,7 +112,7 @@ export const LobbySetupScreen = ({
               <button
                 type="button"
                 onClick={() => setIsAvatarModalOpen(true)}
-                className="absolute bottom-0 right-0 w-6 h-6 bg-[#1D4ED8] text-white rounded-full flex items-center justify-center border-2 border-white shadow-xs cursor-pointer hover:bg-blue-700"
+                className="absolute bottom-0 right-0 w-6 h-6 bg-light-primary text-white rounded-full flex items-center justify-center border-2 border-white shadow-xs cursor-pointer hover:brightness-110"
                 title="Trocar avatar"
               >
                 <Pencil size={11} strokeWidth={2.5} />
@@ -117,7 +120,7 @@ export const LobbySetupScreen = ({
             </div>
 
             <div className="flex-1">
-              <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 ml-0.5">
+              <label className="block text-body-sm font-bold text-ink-2 uppercase tracking-wider mb-1 ml-0.5">
                 Seu apelido
               </label>
               <input
@@ -125,37 +128,44 @@ export const LobbySetupScreen = ({
                 value={playerName}
                 onChange={(e) => setPlayerName(e.target.value)}
                 placeholder="Digite seu nome"
-                className="w-full bg-[#F0F4FA] border border-slate-200/80 rounded-2xl px-4 py-2.5 text-base font-black text-slate-800 outline-none focus:border-[#1D4ED8] focus:bg-white transition-all"
+                className="w-full bg-light-surface-2/60 border-2 border-line rounded-2xl px-4 py-2.5 text-title-md font-bold text-ink outline-none focus:border-light-primary focus:bg-white transition-all"
               />
             </div>
           </div>
 
-          {/* Card Azul: Criar Nova Sala (Página 7) */}
+          {/* Card Roxo: Criar Nova Sala */}
           <button
             type="button"
             onClick={() => handleConnect('', 'create')}
             disabled={isConnecting}
-            className="w-full bg-[#1D4ED8] hover:bg-[#1E40AF] disabled:bg-slate-300 text-white rounded-3xl p-5 shadow-[0_6px_20px_rgba(29,78,216,0.25)] flex items-center justify-between text-left transition-all active:scale-[0.98] group cursor-pointer"
+            className="w-full bg-light-primary hover:brightness-110 disabled:opacity-50 text-white rounded-3xl p-5 shadow-[0_3px_0_#431393] flex items-center justify-between text-left transition-all active:translate-y-0.5 group cursor-pointer"
           >
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center text-white shrink-0 group-hover:scale-110 transition-transform">
                 <Plus size={28} strokeWidth={3} />
               </div>
               <div>
-                <h3 className="text-lg font-black leading-tight">Criar Nova Sala</h3>
-                <p className="text-blue-100 text-xs mt-0.5 font-medium">Reúna seus amigos e comece a jogar!</p>
+                <h3 className="font-headline text-headline-sm font-bold leading-tight">
+                  Criar Nova Sala
+                </h3>
+                <p className="text-white/85 text-body-sm mt-0.5">
+                  Reúna seus amigos e comece a jogar!
+                </p>
               </div>
             </div>
-            <ChevronRight size={22} className="text-blue-200 group-hover:translate-x-1 transition-transform" />
+            <ChevronRight
+              size={22}
+              className="text-white/80 group-hover:translate-x-1 transition-transform"
+            />
           </button>
 
-          {/* Seção: Entrar em Sala Existente (Página 7) */}
+          {/* Seção: Entrar em Sala Existente */}
           <div className="pt-2">
-            <h3 className="text-base font-black text-slate-800 mb-4">
+            <h3 className="font-headline text-title-md font-bold text-ink mb-4">
               Entrar em Sala Existente
             </h3>
 
-            {/* 4 Caixas Individuais de Dígito conforme o Design do PDF */}
+            {/* 4 Caixas Individuais de Dígito */}
             <div className="grid grid-cols-4 gap-3 mb-5">
               {digits.map((digit, idx) => (
                 <input
@@ -166,7 +176,7 @@ export const LobbySetupScreen = ({
                   value={digit}
                   onChange={(e) => handleDigitChange(idx, e.target.value)}
                   onKeyDown={(e) => handleKeyDown(idx, e)}
-                  className="aspect-square text-center font-mono text-2xl sm:text-3xl font-black bg-[#F0F4FA] border-2 border-slate-200 rounded-2xl text-slate-800 uppercase focus:border-[#1D4ED8] focus:bg-white focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+                  className="aspect-square text-center font-mono text-2xl sm:text-3xl font-black bg-light-surface-2/60 border-2 border-line rounded-2xl text-ink uppercase focus:border-light-primary focus:bg-white focus:ring-4 focus:ring-primary-soft outline-none transition-all"
                   placeholder="•"
                 />
               ))}
@@ -177,7 +187,7 @@ export const LobbySetupScreen = ({
               type="button"
               onClick={handleJoin}
               disabled={isConnecting || digits.join('').length !== 4}
-              className="w-full bg-[#1D4ED8] hover:bg-[#1E40AF] disabled:bg-slate-200 disabled:text-slate-400 text-white font-black text-sm uppercase tracking-wide py-4 rounded-2xl shadow-[0_4px_14px_rgba(29,78,216,0.3)] disabled:shadow-none transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full bg-secondary hover:brightness-105 disabled:bg-light-surface-2 disabled:text-ink-2 text-ink font-label text-label-md font-bold uppercase tracking-wide py-4 rounded-full shadow-[0_3px_0_#B87200] disabled:shadow-none transition-all active:translate-y-0.5 flex items-center justify-center gap-2 cursor-pointer"
             >
               {isConnecting ? (
                 <Loader2 className="animate-spin" size={20} />

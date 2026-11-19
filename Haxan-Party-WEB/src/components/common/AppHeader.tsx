@@ -1,88 +1,231 @@
-import { Pencil, Users, Download } from 'lucide-react';
 import { getAvatarUrl } from '../../utils/avatarService';
 
+export type NavSection = 'inicio' | 'jogos' | 'amigos' | 'chat' | 'perfil' | 'configuracoes';
+
 interface AppHeaderProps {
-  userName: string;
+  activeSection?: NavSection;
+  onNavigate?: (section: NavSection) => void;
+  userName?: string;
   userAvatar?: string;
+  friendCode?: string | null;
+  matchesCount?: number;
+  hasNotification?: boolean;
   onAvatarClick?: () => void;
   onFriendsClick?: () => void;
   hasFriendRequests?: boolean;
+  ctaLabel?: string;
+  ctaIcon?: string;
+  onCtaClick?: () => void;
 }
 
-export function AppHeader({ 
-  userName, 
-  userAvatar, 
+export function AppHeader({
+  activeSection = 'inicio',
+  onNavigate,
+  userName = 'Jogador',
+  userAvatar,
+  friendCode,
+  matchesCount,
+  hasNotification = false,
+  hasFriendRequests = false,
   onAvatarClick,
   onFriendsClick,
-  hasFriendRequests = false
+  ctaLabel,
+  ctaIcon,
+  onCtaClick,
 }: AppHeaderProps) {
   const avatarKey = userAvatar || userName;
+  const showDot = hasNotification || hasFriendRequests;
+
+  const navItems: { id: NavSection; label: string; dot?: boolean }[] = [
+    { id: 'inicio', label: 'Início' },
+    { id: 'jogos', label: 'Jogos' },
+    { id: 'amigos', label: 'Amigos', dot: hasFriendRequests },
+    { id: 'chat', label: 'Chat', dot: showDot },
+    { id: 'perfil', label: 'Perfil' },
+  ];
+
+  const defaultCta = (() => {
+    switch (activeSection) {
+      case 'jogos':
+        return { label: 'Criar Sala Custom', icon: 'add_circle', action: () => onNavigate?.('chat') };
+      case 'amigos':
+        return {
+          label: 'Adicionar Amigo',
+          icon: 'person_add',
+          action: () => onFriendsClick?.() || onNavigate?.('amigos'),
+        };
+      case 'chat':
+        return { label: 'Convidar Amigo', icon: 'person_add', action: () => onNavigate?.('amigos') };
+      case 'perfil':
+        return { label: 'Editar Perfil', icon: 'edit', action: () => onNavigate?.('configuracoes') };
+      case 'configuracoes':
+        return { label: 'Meu Perfil', icon: 'account_circle', action: () => onNavigate?.('perfil') };
+      default:
+        return { label: 'Criar Partida', icon: 'play_circle', action: () => onNavigate?.('jogos') };
+    }
+  })();
+
+  const finalCtaLabel = ctaLabel || defaultCta.label;
+  const finalCtaIcon = ctaIcon || defaultCta.icon;
+  const finalCtaAction = onCtaClick || defaultCta.action;
 
   return (
-    <div className="flex items-center justify-between px-6 py-4 bg-transparent pt-safe">
-      <div className="flex items-center gap-3">
-        {onAvatarClick ? (
+    <header className="sticky top-0 z-30 bg-[#FEFEFF]/95 backdrop-blur-md border-b border-[#DDDAEB] shadow-sm shrink-0">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-18 flex items-center justify-between gap-3">
+        {/* Brand & Main Nav */}
+        <div className="flex items-center gap-6 lg:gap-10">
           <button
             type="button"
-            onClick={onAvatarClick}
-            className="group relative w-12 h-12 rounded-full overflow-hidden bg-white shadow-sm border border-slate-100 flex-shrink-0 cursor-pointer active:scale-95 transition-transform focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/30"
-            title="Toque para trocar seu avatar"
-            aria-label="Trocar avatar do perfil"
+            onClick={() => onNavigate?.('inicio')}
+            className="flex items-center gap-2.5 group cursor-pointer text-left"
           >
-            <img 
-              src={getAvatarUrl(avatarKey)} 
-              alt="Avatar" 
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-            />
-            <div className="absolute inset-0 bg-slate-900/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-              <Pencil size={13} className="text-white drop-shadow-sm" />
+            <div className="w-10 h-10 rounded-2xl bg-[#6B24E0] flex items-center justify-center text-white shadow-[0_3px_0_#431393] group-hover:scale-105 transition-transform">
+              <span className="material-symbols-outlined text-[24px]">sports_esports</span>
             </div>
-            <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-[#1D4ED8] text-white rounded-full flex items-center justify-center border border-white shadow-xs">
-              <Pencil size={8} strokeWidth={3} />
+            <span className="font-headline text-headline-sm text-[#221D35] tracking-tight font-extrabold">
+              Haxan Party
             </span>
           </button>
-        ) : (
-          <div className="w-12 h-12 rounded-full overflow-hidden bg-white shadow-sm border border-slate-100 flex-shrink-0">
-            <img 
-              src={getAvatarUrl(avatarKey)} 
-              alt="Avatar" 
-              className="w-full h-full object-cover"
-            />
+
+          <nav className="hidden md:flex items-center gap-1.5">
+            {navItems.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    if (item.id === 'amigos' && !onNavigate && onFriendsClick) {
+                      onFriendsClick();
+                    } else {
+                      onNavigate?.(item.id);
+                    }
+                  }}
+                  style={
+                    isActive
+                      ? { backgroundColor: '#6B24E0', color: '#FFFFFF' }
+                      : { color: '#221D35' }
+                  }
+                  className={`px-4 py-2 rounded-full font-label text-label-md font-bold transition-colors flex items-center gap-1.5 cursor-pointer ${
+                    isActive
+                      ? 'bg-[#6B24E0] text-white shadow-sm'
+                      : 'text-[#221D35] hover:bg-[#EEEBFF] hover:text-[#6B24E0]'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {item.dot && (
+                    <span
+                      className={`w-2 h-2 rounded-full ${
+                        isActive ? 'bg-white' : 'bg-[#BE423F]'
+                      }`}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* Header Right: User Status & CTA Button */}
+        <div className="flex items-center gap-2.5 sm:gap-4">
+          <div
+            onClick={() => onNavigate?.('perfil')}
+            className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 font-label text-body-sm font-bold cursor-pointer hover:bg-amber-100/80 transition-colors"
+            title={friendCode ? `Seu código de amigo: #${friendCode}` : 'Seu perfil'}
+          >
+            <span className="material-symbols-outlined text-[18px]">
+              {friendCode ? 'tag' : 'military_tech'}
+            </span>
+            <span>
+              {friendCode
+                ? `#${friendCode}`
+                : matchesCount !== undefined
+                  ? `${matchesCount} Partidas`
+                  : userName}
+            </span>
           </div>
-        )}
-        <div className="flex flex-col">
-          <h1 className="text-lg sm:text-xl font-black text-slate-800 leading-tight">
-            Olá, {userName}! 👋
-          </h1>
-          <span className="text-xs sm:text-sm text-slate-500 font-medium">Pronto para dar boas risadas?</span>
+
+          {onAvatarClick && (
+            <button
+              type="button"
+              onClick={onAvatarClick}
+              title="Trocar avatar"
+              className="w-10 h-10 rounded-full overflow-hidden bg-white border-2 border-[#DDDAEB] hover:border-[#6B24E0] transition-colors shadow-sm shrink-0 cursor-pointer"
+            >
+              <img
+                src={getAvatarUrl(avatarKey)}
+                alt={userName}
+                className="w-full h-full object-cover"
+              />
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => onNavigate?.('configuracoes')}
+            style={
+              activeSection === 'configuracoes'
+                ? { backgroundColor: '#6B24E0', color: '#FFFFFF' }
+                : { backgroundColor: '#FEFEFF', color: '#221D35' }
+            }
+            className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors shadow-sm cursor-pointer shrink-0 ${
+              activeSection === 'configuracoes'
+                ? 'bg-[#6B24E0] text-white'
+                : 'bg-[#FEFEFF] border border-[#DDDAEB] text-[#221D35] hover:bg-[#EEEBFF]'
+            }`}
+            title="Configurações"
+          >
+            <span className="material-symbols-outlined text-[20px]">settings</span>
+          </button>
+
+          {/* One CTA Button */}
+          <button
+            type="button"
+            onClick={finalCtaAction}
+            style={
+              activeSection === 'perfil' && !ctaLabel
+                ? { backgroundColor: '#FEFEFF', color: '#221D35' }
+                : { backgroundColor: '#6B24E0', color: '#FFFFFF' }
+            }
+            className={`hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-label text-label-md font-bold transition-all cursor-pointer ${
+              activeSection === 'perfil' && !ctaLabel
+                ? 'bg-[#FEFEFF] border border-[#DDDAEB] text-[#221D35] hover:bg-[#EEEBFF] shadow-sm'
+                : 'bg-[#6B24E0] text-white shadow-[0_3px_0_#431393] hover:brightness-110 active:translate-y-0.5 active:shadow-[0_1px_0_#431393]'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[20px]">{finalCtaIcon}</span>
+            <span>{finalCtaLabel}</span>
+          </button>
         </div>
       </div>
-      
-      <div className="flex items-center gap-2">
-        <a
-          href="/haxan-party.apk"
-          download="HaxanParty.apk"
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs font-bold transition-all active:scale-95 shadow-xs"
-          title="Baixar App para Android (APK)"
-        >
-          <Download size={14} strokeWidth={2.5} />
-          <span className="hidden sm:inline">Baixar APK</span>
-        </a>
+    </header>
+  );
+}
 
-        {onFriendsClick && (
-          <button
-            onClick={onFriendsClick}
-            className="relative p-2.5 rounded-full bg-white shadow-sm border border-slate-100 text-slate-600 hover:text-[#1D4ED8] transition-colors flex-shrink-0 cursor-pointer active:scale-95"
-            title="Amigos"
-            aria-label="Lista de Amigos"
+export function AppFooter({ roomCode }: { roomCode?: string | null }) {
+  return (
+    <footer className="bg-[#FEFEFF] border-t border-[#DDDAEB] py-6 mt-12 shrink-0">
+      <div className="max-w-[1280px] mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-body-sm text-[#5F5B6E]">
+        <div className="flex items-center gap-2">
+          <span className="w-2.5 h-2.5 rounded-full bg-[#217B44]"></span>
+          <span>
+            Servidor Brasil SA-1: Online
+            {roomCode ? ` · Conectado na Sala #${roomCode}` : ' · Pronto para jogar'}
+          </span>
+        </div>
+        <div className="flex items-center gap-4">
+          <a
+            href="/haxan-party.apk"
+            download="HaxanParty.apk"
+            className="text-[#6B24E0] font-bold hover:underline inline-flex items-center gap-1"
           >
-            <Users className="w-5 h-5" />
-            {hasFriendRequests && (
-              <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-[#1D4ED8] rounded-full border-2 border-white animate-pulse"></span>
-            )}
-          </button>
-        )}
+            <span className="material-symbols-outlined text-[16px]">android</span>
+            Baixar APK Android
+          </a>
+          <span>·</span>
+          <span>Haxan Party © 2026 — Jogos rápidos e casuais com os amigos</span>
+        </div>
       </div>
-    </div>
+    </footer>
   );
 }

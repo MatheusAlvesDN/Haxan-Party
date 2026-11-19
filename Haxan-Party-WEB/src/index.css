@@ -3,16 +3,29 @@
 @tailwind utilities;
 
 :root {
-  font-family: 'Inter', 'Plus Jakarta Sans', system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
 
   color-scheme: light;
-  background-color: #F4F5F9; /* Novo background claro (party-bg) */
+  background-color: #F6F5FF;
+  color: #221D35;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
 }
 
 /* Configuração Essencial para App Full Screen e sem bounces irritantes no mobile */
@@ -22,8 +35,9 @@ html, body {
   width: 100%;
   height: 100%;
   height: 100dvh;
-  overflow: hidden; 
-  background-color: #F4F5F9;
+  overflow: hidden;
+  background-color: #F6F5FF;
+  color: #221D35;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: none;
 }
@@ -38,6 +52,182 @@ html, body {
   overflow: hidden;
 }
 
+/* ============================================================================
+   Design System Tokens Diretos (Garante aplicação imediata via HMR no Vite)
+   ============================================================================ */
+.font-display,
+.font-headline {
+  font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif;
+}
+
+.font-title,
+.font-body,
+.font-label {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+.text-display-lg {
+  font-size: 40px;
+  line-height: 48px;
+  letter-spacing: -0.8px;
+  font-weight: 800;
+}
+
+.text-display-lg-mobile {
+  font-size: 28px;
+  line-height: 34px;
+  letter-spacing: -0.4px;
+  font-weight: 800;
+}
+
+.text-headline-lg {
+  font-size: 32px;
+  line-height: 38px;
+  letter-spacing: -0.5px;
+  font-weight: 700;
+}
+
+.text-headline-md {
+  font-size: 24px;
+  line-height: 30px;
+  letter-spacing: -0.3px;
+  font-weight: 700;
+}
+
+.text-headline-sm {
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 600;
+}
+
+.text-title-lg {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+}
+
+.text-title-md {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+}
+
+.text-body-lg {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+}
+
+.text-body-md {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+}
+
+.text-body-sm {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+
+.text-label-md {
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0.2px;
+  font-weight: 700;
+}
+
+.h-18 {
+  height: 4.5rem;
+}
+
+/* Cores de Fundo */
+.bg-light-primary { background-color: #6B24E0; }
+.bg-primary-soft { background-color: #E9E4FF; }
+.bg-primary-soft\/50 { background-color: rgba(233, 228, 255, 0.5); }
+.bg-secondary { background-color: #F49900; }
+.bg-tertiary { background-color: #00A3DD; }
+.bg-success { background-color: #217B44; }
+.bg-warning { background-color: #AB6C00; }
+.bg-danger { background-color: #BE423F; }
+.bg-ink { background-color: #221D35; }
+.bg-ink\/60 { background-color: rgba(34, 29, 53, 0.6); }
+.bg-line { background-color: #DDDAEB; }
+.bg-inverse { background-color: #2F2054; }
+.bg-inverse\/95 { background-color: rgba(47, 32, 84, 0.95); }
+.bg-light-surface { background-color: #FEFEFF; }
+.bg-light-surface\/90 { background-color: rgba(254, 254, 255, 0.9); }
+.bg-light-surface\/95 { background-color: rgba(254, 254, 255, 0.95); }
+.bg-light-surface-2 { background-color: #EEEBFF; }
+.bg-light-surface-2\/40 { background-color: rgba(238, 235, 255, 0.4); }
+.bg-light-surface-2\/60 { background-color: rgba(238, 235, 255, 0.6); }
+.bg-light-surface-2\/80 { background-color: rgba(238, 235, 255, 0.8); }
+.bg-light-background { background-color: #F6F5FF; }
+
+/* Hovers de Fundo */
+.hover\:bg-light-primary:hover { background-color: #6B24E0; }
+.hover\:bg-primary-soft:hover { background-color: #E9E4FF; }
+.hover\:bg-light-surface-2:hover { background-color: #EEEBFF; }
+.hover\:bg-light-surface-2\/40:hover { background-color: rgba(238, 235, 255, 0.4); }
+.hover\:bg-line:hover { background-color: #DDDAEB; }
+.peer:checked ~ .peer-checked\:bg-light-primary { background-color: #6B24E0; }
+
+/* Cores de Texto */
+.text-ink { color: #221D35; }
+.text-ink-2 { color: #5F5B6E; }
+.text-light-primary { color: #6B24E0; }
+.text-secondary { color: #F49900; }
+.text-tertiary { color: #00A3DD; }
+.text-success { color: #217B44; }
+.text-warning { color: #AB6C00; }
+.text-danger { color: #BE423F; }
+
+.hover\:text-ink:hover { color: #221D35; }
+.hover\:text-light-primary:hover { color: #6B24E0; }
+.hover\:text-danger:hover { color: #BE423F; }
+.group:hover .group-hover\:text-light-primary { color: #6B24E0; }
+
+/* Bordas e Divisores */
+.border-line { border-color: #DDDAEB; }
+.border-line\/60 { border-color: rgba(221, 218, 235, 0.6); }
+.border-light-primary { border-color: #6B24E0; }
+.border-light-primary\/20 { border-color: rgba(107, 36, 224, 0.2); }
+.border-light-primary\/30 { border-color: rgba(107, 36, 224, 0.3); }
+.border-secondary { border-color: #F49900; }
+.hover\:border-light-primary:hover { border-color: #6B24E0; }
+.hover\:border-light-primary\/40:hover { border-color: rgba(107, 36, 224, 0.4); }
+.focus\:border-light-primary:focus { border-color: #6B24E0; }
+.group:hover .group-hover\:border-light-primary { border-color: #6B24E0; }
+.divide-line > :not([hidden]) ~ :not([hidden]) { border-color: #DDDAEB; }
+
+/* Gradientes */
+.from-light-primary {
+  --tw-gradient-from: #6B24E0 var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(107 36 224 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+.via-secondary {
+  --tw-gradient-to: rgb(244 153 0 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), #F49900 var(--tw-gradient-via-position), var(--tw-gradient-to);
+}
+.to-secondary {
+  --tw-gradient-to: #F49900 var(--tw-gradient-to-position);
+}
+.from-tertiary {
+  --tw-gradient-from: #00A3DD var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(0 163 221 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+.to-tertiary {
+  --tw-gradient-to: #00A3DD var(--tw-gradient-to-position);
+}
+.to-light-primary {
+  --tw-gradient-to: #6B24E0 var(--tw-gradient-to-position);
+}
+.accent-light-primary {
+  accent-color: #6B24E0;
+}
+
 /* Scrollbars Minimalistas e Premium */
 ::-webkit-scrollbar {
   width: 6px;
@@ -49,12 +239,12 @@ html, body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.2);
+  background: rgba(148, 163, 184, 0.25);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.4);
+  background: rgba(148, 163, 184, 0.45);
 }
 
 /* Utilitários 3D para o Flip do Card de Números */
@@ -151,4 +341,4 @@ html, body {
 
 .animate-reaction {
   animation: floatUpReaction 3s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-}
+}
