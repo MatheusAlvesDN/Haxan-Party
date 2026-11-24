@@ -95,6 +95,22 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return data as T;
 }
 
+function getItemLabel(item: ThemeItem): string {
+  if ('content' in item) return item.content ?? '';
+  if ('name' in item) return item.name ?? '';
+  if ('honest' in item) return item.honest ?? '';
+  return '';
+}
+
+export function sortThemeItems<T extends ThemeItem>(items: T[]): T[] {
+  return [...items].sort((a, b) =>
+    getItemLabel(a).localeCompare(getItemLabel(b), 'pt-BR', {
+      sensitivity: 'base',
+      numeric: true,
+    }),
+  );
+}
+
 export const adminApi = {
   login: async (secret: string, remember = true) => {
     const { token } = await request<{ token: string }>('/login', {
@@ -113,13 +129,19 @@ export const adminApi = {
     request<AdminTheme>(`/themes/${encodeURIComponent(themeId)}`, { method: 'PUT', body: JSON.stringify(payload) }),
   deleteTheme: (themeId: string) =>
     request<{ ok: boolean }>(`/themes/${encodeURIComponent(themeId)}`, { method: 'DELETE' }),
-  getItems: (themeId: string) =>
-    request<{ theme: AdminTheme; items: ThemeItem[] }>(`/themes/${encodeURIComponent(themeId)}/items`),
-  addItems: (themeId: string, items: unknown[]) =>
-    request<{ items: ThemeItem[] }>(`/themes/${encodeURIComponent(themeId)}/items`, {
+  getItems: async (themeId: string) => {
+    const res = await request<{ theme: AdminTheme; items: ThemeItem[] }>(
+      `/themes/${encodeURIComponent(themeId)}/items`,
+    );
+    return { ...res, items: sortThemeItems(res.items) };
+  },
+  addItems: async (themeId: string, items: unknown[]) => {
+    const res = await request<{ items: ThemeItem[] }>(`/themes/${encodeURIComponent(themeId)}/items`, {
       method: 'POST',
       body: JSON.stringify({ items }),
-    }),
+    });
+    return { ...res, items: sortThemeItems(res.items) };
+  },
   updateItem: (themeId: string, itemId: number, payload: unknown) =>
     request<ThemeItem>(`/themes/${encodeURIComponent(themeId)}/items/${itemId}`, {
       method: 'PUT',
