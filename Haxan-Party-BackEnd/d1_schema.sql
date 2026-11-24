@@ -88,6 +88,27 @@ CREATE TABLE IF NOT EXISTS whoami_personalities (
 );
 CREATE INDEX IF NOT EXISTS idx_personalities_theme ON whoami_personalities(theme_id);
 
+CREATE TABLE IF NOT EXISTS supertrunfo_attributes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  theme_id TEXT NOT NULL REFERENCES themes(id) ON DELETE CASCADE,
+  key TEXT NOT NULL,
+  name TEXT NOT NULL,
+  unit TEXT NOT NULL DEFAULT '',
+  higher_wins INTEGER NOT NULL DEFAULT 1,
+  sort_order INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_st_attributes_theme ON supertrunfo_attributes(theme_id, sort_order);
+
+CREATE TABLE IF NOT EXISTS supertrunfo_cards (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  theme_id TEXT NOT NULL REFERENCES themes(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  subtitle TEXT NOT NULL DEFAULT '',
+  is_super_trunfo INTEGER NOT NULL DEFAULT 0,
+  values_json TEXT NOT NULL DEFAULT '{}'
+);
+CREATE INDEX IF NOT EXISTS idx_st_cards_theme ON supertrunfo_cards(theme_id);
+
 CREATE TABLE IF NOT EXISTS matches (
   id TEXT PRIMARY KEY,
   game_mode TEXT NOT NULL,

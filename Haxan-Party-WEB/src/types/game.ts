@@ -1,4 +1,5 @@
 import React from 'react';
+import type { SuperTrunfoAttribute, SuperTrunfoCard } from '../game/protocol';
 
 export type BaseTheme = {
   id: string;
@@ -26,4 +27,9 @@ export type WhatDoYouKnowTheme = BaseTheme & {
 
 export type WhoAmITheme = BaseTheme & {
   personalities?: string[];
+};
+
+export type SuperTrunfoTheme = BaseTheme & {
+  attributes?: SuperTrunfoAttribute[];
+  cards?: SuperTrunfoCard[];
 };

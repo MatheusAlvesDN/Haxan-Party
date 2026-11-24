@@ -27,6 +27,7 @@ const AVAILABLE_MODES: {
     { id: 'impostor', title: 'O Impostor', minPlayers: 3 },
     { id: 'whoami', title: 'Quem Sou Eu?', minPlayers: 2 },
     { id: 'whatdoyouknow', title: 'O Que Você Sabe?', minPlayers: 3 },
+    { id: 'supertrunfo', title: 'Super Trunfo', minPlayers: 2 },
   ];
 
 export const MultiplayerLobbyScreen = ({

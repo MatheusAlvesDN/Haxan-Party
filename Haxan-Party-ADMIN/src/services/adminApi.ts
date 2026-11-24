@@ -1,4 +1,4 @@
-export type GameId = 'classic' | 'impostor' | 'whoami' | 'whatdoyouknow' | 'translator';
+export type GameId = 'classic' | 'impostor' | 'whoami' | 'whatdoyouknow' | 'translator' | 'supertrunfo';
 
 export interface AdminGame {
   id: GameId;
@@ -40,7 +40,24 @@ export interface ScenarioItem {
   impostorVariations: string[];
 }
 
-export type ThemeItem = QuestionItem | PersonalityItem | ScenarioItem;
+export interface SuperTrunfoAttributeItem {
+  id?: number;
+  key: string;
+  name: string;
+  unit: string;
+  higherWins: boolean;
+  sortOrder?: number;
+}
+
+export interface SuperTrunfoCardItem {
+  id: number;
+  name: string;
+  subtitle: string;
+  isSuperTrunfo: boolean;
+  values: Record<string, number>;
+}
+
+export type ThemeItem = QuestionItem | PersonalityItem | ScenarioItem | SuperTrunfoCardItem;
 
 export interface ThemePayload {
   id?: string;
@@ -130,11 +147,19 @@ export const adminApi = {
   deleteTheme: (themeId: string) =>
     request<{ ok: boolean }>(`/themes/${encodeURIComponent(themeId)}`, { method: 'DELETE' }),
   getItems: async (themeId: string) => {
-    const res = await request<{ theme: AdminTheme; items: ThemeItem[] }>(
+    const res = await request<{ theme: AdminTheme; items: ThemeItem[]; attributes?: SuperTrunfoAttributeItem[] }>(
       `/themes/${encodeURIComponent(themeId)}/items`,
     );
     return { ...res, items: sortThemeItems(res.items) };
   },
+  saveAttributes: (themeId: string, attributes: Omit<SuperTrunfoAttributeItem, 'id' | 'sortOrder'>[]) =>
+    request<{ attributes: SuperTrunfoAttributeItem[] }>(
+      `/themes/${encodeURIComponent(themeId)}/attributes`,
+      {
+        method: 'PUT',
+        body: JSON.stringify({ attributes }),
+      },
+    ),
   addItems: async (themeId: string, items: unknown[]) => {
     const res = await request<{ items: ThemeItem[] }>(`/themes/${encodeURIComponent(themeId)}/items`, {
       method: 'POST',

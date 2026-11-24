@@ -2,6 +2,7 @@
 // Arquivo compartilhado entre ito-web e ito-app — mantenha os dois iguais.
 import { getIconComponent } from '../utils/iconMap';
 import type { BaseTheme, ImpostorScenario } from '../types/game';
+import type { SuperTrunfoAttribute, SuperTrunfoCard } from '../game/protocol';
 import { session, type Session, type SessionUser } from './session';
 
 /** Origem do backend. Padrão: https://backparty.haxan.com.br */
@@ -110,12 +111,14 @@ export type ApiThemeResponse = {
   is_custom?: boolean;
 };
 
-export type GameId = 'classic' | 'impostor' | 'whoami' | 'whatdoyouknow' | 'translator';
+export type GameId = 'classic' | 'impostor' | 'whoami' | 'whatdoyouknow' | 'translator' | 'supertrunfo';
 
 export type CustomTheme = BaseTheme & {
   questions?: string[];
   personalities?: string[];
   scenarios?: ImpostorScenario[];
+  attributes?: SuperTrunfoAttribute[];
+  cards?: SuperTrunfoCard[];
 };
 
 export type CustomThemeInput = {
@@ -128,6 +131,8 @@ export type CustomThemeInput = {
   questions?: string[];
   personalities?: string[];
   scenarios?: ImpostorScenario[];
+  attributes?: SuperTrunfoAttribute[];
+  cards?: Omit<SuperTrunfoCard, 'id'>[];
 };
 
 export type SavedPlayer = { name: string; avatar: string | null };
@@ -225,6 +230,8 @@ const toTheme = (t: ApiThemeResponse & Partial<CustomTheme>): CustomTheme => ({
   ...(t.questions && { questions: t.questions }),
   ...(t.personalities && { personalities: t.personalities }),
   ...(t.scenarios && { scenarios: t.scenarios }),
+  ...(t.attributes && { attributes: t.attributes }),
+  ...(t.cards && { cards: t.cards }),
 });
 
 // ---------------- API ----------------
@@ -239,6 +246,16 @@ export const api = {
   async getThemes(gameId: string): Promise<BaseTheme[]> {
     const data = await apiFetch<ApiThemeResponse[]>(`/games/${gameId}/themes`);
     return data.filter((t) => !t.is_custom).map(toTheme);
+  },
+
+  async getThemeContent(gameId: string, themeId: string): Promise<{
+    questions?: string[];
+    scenarios?: ImpostorScenario[];
+    personalities?: string[];
+    attributes?: SuperTrunfoAttribute[];
+    cards?: SuperTrunfoCard[];
+  }> {
+    return apiFetch(`/games/${encodeURIComponent(gameId)}/themes/${encodeURIComponent(themeId)}/content`);
   },
 
   // --- autenticação ---

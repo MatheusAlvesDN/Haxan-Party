@@ -32,10 +32,24 @@ const scenarioItemSchema = z.object({
   honest: z.string().trim().min(1).max(200),
   impostorVariations: z.array(z.string().trim().min(1).max(200)).min(1).max(20),
 });
+const stAttributeItemSchema = z.object({
+  key: z.string().trim().min(1).max(40),
+  name: z.string().trim().min(1).max(60),
+  unit: z.string().trim().max(20).optional().default(''),
+  higherWins: z.boolean().optional().default(true),
+});
+const stCardItemSchema = z.object({
+  name: z.string().trim().min(1).max(100),
+  subtitle: z.string().trim().max(120).optional().default(''),
+  isSuperTrunfo: z.boolean().optional().default(false),
+  values: z.record(z.string(), z.number()),
+});
 
 const batchQuestionsSchema = z.object({ items: z.array(questionItemSchema).min(1).max(500) });
 const batchPersonalitiesSchema = z.object({ items: z.array(personalityItemSchema).min(1).max(500) });
 const batchScenariosSchema = z.object({ items: z.array(scenarioItemSchema).min(1).max(200) });
+const batchStCardsSchema = z.object({ items: z.array(stCardItemSchema).min(1).max(200) });
+const saveStAttributesSchema = z.object({ attributes: z.array(stAttributeItemSchema).min(1).max(10) });
 
 const requireAdmin = createMiddleware<AppEnv>(async (c, next) => {
   const header = c.req.header('Authorization');
@@ -64,10 +78,27 @@ async function officialTheme(env: Env, themeId: string): Promise<ThemeRow> {
   return row;
 }
 
-function contentTable(gameId: string): 'questions' | 'impostor_scenarios' | 'whoami_personalities' {
+function contentTable(gameId: string): 'questions' | 'impostor_scenarios' | 'whoami_personalities' | 'supertrunfo_cards' {
   if (gameId === 'impostor') return 'impostor_scenarios';
   if (gameId === 'whoami') return 'whoami_personalities';
+  if (gameId === 'supertrunfo') return 'supertrunfo_cards';
   return 'questions';
+}
+
+async function listSuperTrunfoAttributes(env: Env, themeId: string) {
+  const { results } = await env.DB.prepare(
+    'SELECT id, key, name, unit, higher_wins, sort_order FROM supertrunfo_attributes WHERE theme_id = ? ORDER BY sort_order, id',
+  )
+    .bind(themeId)
+    .all<{ id: number; key: string; name: string; unit: string; higher_wins: number; sort_order: number }>();
+  return results.map((a) => ({
+    id: a.id,
+    key: a.key,
+    name: a.name,
+    unit: a.unit ?? '',
+    higherWins: !!a.higher_wins,
+    sortOrder: a.sort_order,
+  }));
 }
 
 async function listThemeItems(env: Env, theme: ThemeRow) {
@@ -91,6 +122,20 @@ async function listThemeItems(env: Env, theme: ThemeRow) {
         .bind(theme.id)
         .all<{ id: number; name: string }>();
       return results;
+    }
+    case 'supertrunfo': {
+      const { results } = await env.DB.prepare(
+        'SELECT id, name, subtitle, is_super_trunfo, values_json FROM supertrunfo_cards WHERE theme_id = ? ORDER BY id DESC',
+      )
+        .bind(theme.id)
+        .all<{ id: number; name: string; subtitle: string; is_super_trunfo: number; values_json: string }>();
+      return results.map((r) => ({
+        id: r.id,
+        name: r.name,
+        subtitle: r.subtitle ?? '',
+        isSuperTrunfo: !!r.is_super_trunfo,
+        values: parseJson<Record<string, number>>(r.values_json, {}),
+      }));
     }
     default: {
       const { results } = await env.DB.prepare(
@@ -229,7 +274,29 @@ admin.delete('/themes/:themeId', async (c) => {
 admin.get('/themes/:themeId/items', async (c) => {
   const theme = await officialTheme(c.env, c.req.param('themeId'));
   const items = await listThemeItems(c.env, theme);
-  return c.json({ theme: themeOut(theme), items });
+  const attributes = theme.game_id === 'supertrunfo' ? await listSuperTrunfoAttributes(c.env, theme.id) : undefined;
+  return c.json({ theme: themeOut(theme), items, ...(attributes && { attributes }) });
+});
+
+/** Salva/substitui os atributos de um tema oficial de Super Trunfo. */
+admin.put('/themes/:themeId/attributes', async (c) => {
+  const theme = await officialTheme(c.env, c.req.param('themeId'));
+  if (theme.game_id !== 'supertrunfo') fail(400, 'Este tema não é de Super Trunfo');
+  const { attributes } = await body(c, saveStAttributesSchema);
+
+  await c.env.DB.batch([
+    c.env.DB.prepare('DELETE FROM supertrunfo_attributes WHERE theme_id = ?').bind(theme.id),
+    c.env.DB.prepare(
+      `INSERT INTO supertrunfo_attributes (theme_id, key, name, unit, higher_wins, sort_order)
+       SELECT ?1, json_extract(value, '$.key'), json_extract(value, '$.name'),
+              COALESCE(json_extract(value, '$.unit'), ''),
+              CASE WHEN json_extract(value, '$.higherWins') = 0 THEN 0 ELSE 1 END,
+              CAST(key AS INTEGER)
+       FROM json_each(?2) ORDER BY key`,
+    ).bind(theme.id, JSON.stringify(attributes)),
+  ]);
+
+  return c.json({ attributes: await listSuperTrunfoAttributes(c.env, theme.id) });
 });
 
 /** Adiciona 1 ou vários itens em lote a um tema oficial. */
@@ -250,6 +317,17 @@ admin.post('/themes/:themeId/items', async (c) => {
     await c.env.DB.prepare(
       `INSERT INTO whoami_personalities (theme_id, name)
        SELECT ?1, json_extract(value, '$.name')
+       FROM json_each(?2) ORDER BY key`,
+    )
+      .bind(theme.id, JSON.stringify(items))
+      .run();
+  } else if (theme.game_id === 'supertrunfo') {
+    const { items } = await body(c, batchStCardsSchema);
+    await c.env.DB.prepare(
+      `INSERT INTO supertrunfo_cards (theme_id, name, subtitle, is_super_trunfo, values_json)
+       SELECT ?1, json_extract(value, '$.name'), COALESCE(json_extract(value, '$.subtitle'), ''),
+              CASE WHEN json_extract(value, '$.isSuperTrunfo') = 1 THEN 1 ELSE 0 END,
+              COALESCE(json_extract(value, '$.values'), '{}')
        FROM json_each(?2) ORDER BY key`,
     )
       .bind(theme.id, JSON.stringify(items))
@@ -292,6 +370,23 @@ admin.put('/themes/:themeId/items/:itemId', async (c) => {
       .run();
     if (!res.meta.changes) fail(404, 'Personalidade não encontrada');
     return c.json({ id: itemId, name: data.name });
+  }
+
+  if (theme.game_id === 'supertrunfo') {
+    const data = await body(c, stCardItemSchema);
+    const res = await c.env.DB.prepare(
+      'UPDATE supertrunfo_cards SET name = ?1, subtitle = ?2, is_super_trunfo = ?3, values_json = ?4 WHERE id = ?5 AND theme_id = ?6',
+    )
+      .bind(data.name, data.subtitle ?? '', data.isSuperTrunfo ? 1 : 0, JSON.stringify(data.values ?? {}), itemId, theme.id)
+      .run();
+    if (!res.meta.changes) fail(404, 'Carta não encontrada');
+    return c.json({
+      id: itemId,
+      name: data.name,
+      subtitle: data.subtitle ?? '',
+      isSuperTrunfo: !!data.isSuperTrunfo,
+      values: data.values ?? {},
+    });
   }
 
   const data = await body(c, questionItemSchema);

@@ -20,3 +20,4 @@ export const generateWhoAmITheme = (promptInput: string) => generate('whoami', p
 export const generateImpostorTheme = (promptInput: string) => generate('impostor', promptInput);
 export const generateWhatDoYouKnowTheme = (promptInput: string) => generate('whatdoyouknow', promptInput);
 export const generateTranslatorTheme = (promptInput: string) => generate('translator', promptInput);
+export const generateSuperTrunfoTheme = (promptInput: string) => generate('supertrunfo', promptInput);

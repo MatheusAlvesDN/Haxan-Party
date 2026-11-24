@@ -72,6 +72,32 @@ Retorne OBRIGATORIAMENTE um objeto JSON com o formato exato:
     "Lista de 8 a 12 frases criativas, ditados populares, citações ou expressões com duplos sentidos que fiquem muito engraçadas ao serem traduzidas várias vezes."
   ]
 }`,
+  supertrunfo: (input) => `Você é um gerador de baralhos temáticos para o jogo "Super Trunfo".
+Cada tema possui 4 atributos numéricos e uma lista de 12 a 16 cartas, onde exatamente 1 carta é marcada como "isSuperTrunfo": true (a carta mais icônica/suprema do tema).
+Gere um baralho completo baseado no seguinte conceito fornecido pelo usuário: "${input}".
+Retorne OBRIGATORIAMENTE um objeto JSON com o formato exato:
+{
+  "name": "Nome curto do tema (máx 24 caracteres)",
+  "description": "Breve descrição do baralho (máx 60 caracteres)",
+  "attributes": [
+    { "key": "attr_1", "name": "Nome do Atributo 1", "unit": "unidade (ex: km/h, pts, anos)", "higherWins": true },
+    { "key": "attr_2", "name": "Nome do Atributo 2", "unit": "pts", "higherWins": true },
+    { "key": "attr_3", "name": "Nome do Atributo 3", "unit": "pts", "higherWins": true },
+    { "key": "attr_4", "name": "Nome do Atributo 4", "unit": "pts", "higherWins": true }
+  ],
+  "cards": [
+    {
+      "name": "Nome da Carta",
+      "subtitle": "Subtítulo ou categoria curta",
+      "isSuperTrunfo": true,
+      "values": { "attr_1": 99, "attr_2": 95, "attr_3": 90, "attr_4": 100 }
+    }
+  ]
+}
+Regras:
+- Crie exatamente 4 atributos relevantes ao tema com chaves simples (snake_case).
+- Crie entre 12 e 16 cartas variadas e equilibradas, todas contendo valores numéricos para cada uma das 4 chaves em "values".
+- Apenas 1 carta deve ter "isSuperTrunfo": true; todas as outras devem ter "isSuperTrunfo": false.`,
 };
 
 async function callGemini(env: Env, prompt: string): Promise<unknown> {
@@ -105,7 +131,7 @@ ai.post('/generate', async (c) => {
   const { kind, prompt } = await body(
     c,
     z.object({
-      kind: z.enum(['classic', 'whoami', 'impostor', 'whatdoyouknow', 'translator']),
+      kind: z.enum(['classic', 'whoami', 'impostor', 'whatdoyouknow', 'translator', 'supertrunfo']),
       prompt: z.string().trim().min(2).max(300),
     }),
   );

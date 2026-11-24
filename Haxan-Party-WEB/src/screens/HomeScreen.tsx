@@ -21,6 +21,7 @@ interface Props {
   onSelectImpostor: () => void;
   onSelectWhoAmI: () => void;
   onSelectWhatDoYouKnow: () => void;
+  onSelectSuperTrunfo?: () => void;
   onSelectTranslator?: () => void;
   onOpenProfile?: () => void;
   onOpenFriends?: () => void;
@@ -31,7 +32,7 @@ interface Props {
 }
 
 export interface GameCatalogItem {
-  id: 'classic' | 'whoami' | 'impostor' | 'whatdoyouknow' | 'translator';
+  id: 'classic' | 'whoami' | 'impostor' | 'whatdoyouknow' | 'translator' | 'supertrunfo';
   name: string;
   shortTag: string;
   category: 'cooperativo' | 'deducao' | 'trivia';
@@ -66,6 +67,7 @@ const MODE_LABEL: Record<string, string> = {
   whoami: 'Quem Sou Eu?',
   whatdoyouknow: 'O Que Você Sabe?',
   translator: 'Telefone Sem Fio',
+  supertrunfo: 'Super Trunfo',
 };
 
 function GameCard({ game }: { game: GameCatalogItem }) {
@@ -143,6 +145,7 @@ export function HomeScreen({
   onSelectImpostor,
   onSelectWhoAmI,
   onSelectWhatDoYouKnow,
+  onSelectSuperTrunfo,
   onSelectTranslator,
   onJoinRoomCode,
   onStartRoomWithFriend,
@@ -311,6 +314,24 @@ export function HomeScreen({
       icon: 'translate',
       coverImage: '/assets/covers/translator.svg',
       action: onSelectTranslator || onSelectClassic,
+    },
+    {
+      id: 'supertrunfo',
+      name: 'Super Trunfo',
+      shortTag: 'Duelo de Cartas & Atributos',
+      category: 'trivia',
+      badgeLabel: 'Novo',
+      badgeBg: '#F49900',
+      badgeText: '#221D35',
+      badgeIcon: 'auto_awesome',
+      rating: '4.9',
+      description: 'Escolha 1 tema com atributos próprios, compare suas cartas e conquiste o baralho inteiro!',
+      players: '2 a 8 jogadores',
+      duration: '10 min por partida',
+      rewardLabel: 'Duelo de Cartas',
+      icon: 'style',
+      coverImage: '/assets/covers/supertrunfo.svg',
+      action: onSelectSuperTrunfo || onSelectClassic,
     },
   ];
 

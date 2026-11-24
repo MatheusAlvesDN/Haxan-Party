@@ -1,5 +1,5 @@
 // Infraestrutura comum dos motores de jogo (puros e determinísticos com RNG injetado).
-import type { GameMode, PassView, TimerAction, TimerView } from './protocol';
+import type { GameMode, PassView, SuperTrunfoAttribute, SuperTrunfoCard, TimerAction, TimerView } from './protocol';
 
 // ---------------------------------------------------------------- tipos base
 export interface Seat {
@@ -29,6 +29,8 @@ export interface ThemeContent {
   questions?: string[];
   scenarios?: { honest: string; impostorVariations: string[] }[];
   personalities?: string[];
+  attributes?: SuperTrunfoAttribute[];
+  cards?: SuperTrunfoCard[];
 }
 
 export interface MatchReport {

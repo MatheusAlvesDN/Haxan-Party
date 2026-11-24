@@ -13,8 +13,22 @@ const scenarioSchema = z.object({
   impostorVariations: z.array(z.string().trim().min(1).max(200)).min(1).max(20),
 });
 
+const stAttributeSchema = z.object({
+  key: z.string().trim().min(1).max(40),
+  name: z.string().trim().min(1).max(60),
+  unit: z.string().trim().max(20).optional().default(''),
+  higherWins: z.boolean().optional().default(true),
+});
+
+const stCardSchema = z.object({
+  name: z.string().trim().min(1).max(100),
+  subtitle: z.string().trim().max(120).optional().default(''),
+  isSuperTrunfo: z.boolean().optional().default(false),
+  values: z.record(z.string(), z.number()),
+});
+
 const themeSchema = z.object({
-  gameId: z.enum(['classic', 'impostor', 'whoami', 'whatdoyouknow', 'translator']),
+  gameId: z.enum(['classic', 'impostor', 'whoami', 'whatdoyouknow', 'translator', 'supertrunfo']),
   name: z.string().trim().min(1).max(60),
   description: z.string().trim().max(200).optional(),
   color: z.string().max(100).optional(),
@@ -24,6 +38,8 @@ const themeSchema = z.object({
   questions: z.array(z.string().trim().min(1).max(500)).max(500).optional(),
   scenarios: z.array(scenarioSchema).max(200).optional(),
   personalities: z.array(z.string().trim().min(1).max(200)).max(1000).optional(),
+  attributes: z.array(stAttributeSchema).max(10).optional(),
+  cards: z.array(stCardSchema).max(200).optional(),
 });
 type ThemeInput = z.infer<typeof themeSchema>;
 
@@ -34,6 +50,8 @@ function contentStatements(env: Env, themeId: string, t: ThemeInput): D1Prepared
     db.prepare('DELETE FROM questions WHERE theme_id = ?').bind(themeId),
     db.prepare('DELETE FROM impostor_scenarios WHERE theme_id = ?').bind(themeId),
     db.prepare('DELETE FROM whoami_personalities WHERE theme_id = ?').bind(themeId),
+    db.prepare('DELETE FROM supertrunfo_attributes WHERE theme_id = ?').bind(themeId),
+    db.prepare('DELETE FROM supertrunfo_cards WHERE theme_id = ?').bind(themeId),
   ];
   // Um statement por tipo (json_each), para não estourar o limite de queries por invocação do D1.
   if (t.questions?.length)
@@ -56,6 +74,31 @@ function contentStatements(env: Env, themeId: string, t: ThemeInput): D1Prepared
       db
         .prepare('INSERT INTO whoami_personalities (theme_id, name) SELECT ?1, value FROM json_each(?2) ORDER BY key')
         .bind(themeId, JSON.stringify(t.personalities)),
+    );
+  if (t.attributes?.length)
+    stmts.push(
+      db
+        .prepare(
+          `INSERT INTO supertrunfo_attributes (theme_id, key, name, unit, higher_wins, sort_order)
+           SELECT ?1, json_extract(value, '$.key'), json_extract(value, '$.name'),
+                  COALESCE(json_extract(value, '$.unit'), ''),
+                  CASE WHEN json_extract(value, '$.higherWins') = 0 THEN 0 ELSE 1 END,
+                  CAST(key AS INTEGER)
+           FROM json_each(?2) ORDER BY key`,
+        )
+        .bind(themeId, JSON.stringify(t.attributes)),
+    );
+  if (t.cards?.length)
+    stmts.push(
+      db
+        .prepare(
+          `INSERT INTO supertrunfo_cards (theme_id, name, subtitle, is_super_trunfo, values_json)
+           SELECT ?1, json_extract(value, '$.name'), COALESCE(json_extract(value, '$.subtitle'), ''),
+                  CASE WHEN json_extract(value, '$.isSuperTrunfo') = 1 THEN 1 ELSE 0 END,
+                  COALESCE(json_extract(value, '$.values'), '{}')
+           FROM json_each(?2) ORDER BY key`,
+        )
+        .bind(themeId, JSON.stringify(t.cards)),
     );
   return stmts;
 }

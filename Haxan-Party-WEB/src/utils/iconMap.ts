@@ -27,6 +27,7 @@ import {
   Compass,
   ScanFace,
   FileQuestion,
+  Layers,
 } from 'lucide-react';
 
 const ICON_REGISTRY: Record<string, React.ElementType> = {
@@ -57,6 +58,7 @@ const ICON_REGISTRY: Record<string, React.ElementType> = {
   Compass,
   ScanFace,
   FileQuestion,
+  Layers,
 };
 
 export function getIconComponent(iconName?: string | React.ElementType): React.ElementType {

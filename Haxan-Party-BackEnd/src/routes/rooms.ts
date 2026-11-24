@@ -19,10 +19,10 @@ function randomCode() {
 export const rooms = new Hono<AppEnv>();
 
 const createSchema = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('online'), mode: z.enum(['classic', 'impostor', 'whoami', 'whatdoyouknow']).optional() }),
+  z.object({ kind: z.literal('online'), mode: z.enum(['classic', 'impostor', 'whoami', 'whatdoyouknow', 'supertrunfo']).optional() }),
   z.object({
     kind: z.literal('local'),
-    mode: z.enum(['classic', 'impostor', 'whoami', 'whatdoyouknow']),
+    mode: z.enum(['classic', 'impostor', 'whoami', 'whatdoyouknow', 'supertrunfo']),
     players: z.array(z.string().trim().min(1).max(40)).min(2).max(20),
   }),
 ]);

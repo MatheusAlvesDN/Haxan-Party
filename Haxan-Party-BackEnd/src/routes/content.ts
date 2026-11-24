@@ -1,6 +1,7 @@
 // Conteúdo público dos jogos — mesmo contrato que o FastAPI do ito-web (`src/services/api.ts`).
 import { Hono } from 'hono';
 import type { AppEnv, Env } from '../types';
+import type { SuperTrunfoAttribute, SuperTrunfoCard } from '../games/protocol';
 import { fail, parseJson, sample } from '../lib/http';
 
 export interface ThemeRow {
@@ -47,6 +48,8 @@ export interface ThemeContent {
   questions?: string[];
   scenarios?: { honest: string; impostorVariations: string[] }[];
   personalities?: string[];
+  attributes?: SuperTrunfoAttribute[];
+  cards?: SuperTrunfoCard[];
 }
 
 export async function loadThemeContent(env: Env, theme: ThemeRow): Promise<ThemeContent> {
@@ -74,6 +77,35 @@ export async function loadThemeContent(env: Env, theme: ThemeRow): Promise<Theme
         .bind(theme.id)
         .all<{ name: string }>();
       return { personalities: results.map((r) => r.name) };
+    }
+    case 'supertrunfo': {
+      const [attrRes, cardRes] = await Promise.all([
+        env.DB.prepare(
+          'SELECT key, name, unit, higher_wins FROM supertrunfo_attributes WHERE theme_id = ? ORDER BY sort_order, id',
+        )
+          .bind(theme.id)
+          .all<{ key: string; name: string; unit: string; higher_wins: number }>(),
+        env.DB.prepare(
+          'SELECT id, name, subtitle, is_super_trunfo, values_json FROM supertrunfo_cards WHERE theme_id = ? ORDER BY id',
+        )
+          .bind(theme.id)
+          .all<{ id: number; name: string; subtitle: string; is_super_trunfo: number; values_json: string }>(),
+      ]);
+      return {
+        attributes: attrRes.results.map((a) => ({
+          key: a.key,
+          name: a.name,
+          unit: a.unit ?? '',
+          higherWins: !!a.higher_wins,
+        })),
+        cards: cardRes.results.map((c) => ({
+          id: String(c.id),
+          name: c.name,
+          subtitle: c.subtitle ?? '',
+          isSuperTrunfo: !!c.is_super_trunfo,
+          values: parseJson<Record<string, number>>(c.values_json, {}),
+        })),
+      };
     }
     default:
       return {};
@@ -122,5 +154,7 @@ content.get('/games/:gameId/themes/:themeId/content', async (c) => {
     ...(data.questions && { questions: n ? sample(data.questions, n) : data.questions }),
     ...(data.scenarios && { scenarios: n ? sample(data.scenarios, n) : data.scenarios }),
     ...(data.personalities && { personalities: n ? sample(data.personalities, n) : data.personalities }),
+    ...(data.attributes && { attributes: data.attributes }),
+    ...(data.cards && { cards: n ? sample(data.cards, n) : data.cards }),
   });
 });
