@@ -114,8 +114,27 @@ export function parseAvatar(avatarString: string): { style: string; seed: string
   return { style: 'avataaars', seed: avatarString };
 }
 
+export function isCustomImageAvatar(avatarString?: string | null): boolean {
+  if (!avatarString) return false;
+  return (
+    avatarString.startsWith('http://') ||
+    avatarString.startsWith('https://') ||
+    avatarString.startsWith('/api/v1/images/') ||
+    avatarString.startsWith('data:image/')
+  );
+}
+
 export function getAvatarUrl(avatarOrName: string, customAvatar?: string): string {
   const target = customAvatar || avatarOrName || 'player';
+  if (isCustomImageAvatar(target)) {
+    if (target.startsWith('/')) {
+      const origin = (
+        import.meta.env.VITE_API_URL || 'https://backparty.haxan.com.br'
+      ).replace(/\/$/, '');
+      return `${origin}${target}`;
+    }
+    return target;
+  }
   const { style, seed } = parseAvatar(target);
   return `https://api.dicebear.com/7.x/${style}/svg?seed=${encodeURIComponent(seed)}`;
 }

@@ -3985,6 +3985,84 @@
       "icon": "Languages",
       "themes": [],
       "questionsByTheme": {}
+    },
+    {
+      "id": "supertrunfo",
+      "name": "Super Trunfo",
+      "description": "Dispute cartas escolhendo o melhor atributo do tema!",
+      "icon": "Layers",
+      "themes": [
+        {
+          "id": "carros",
+          "name": "Super Carros",
+          "description": "Máquinas lendárias disputando velocidade máxima, potência, aceleração e peso.",
+          "color": "bg-amber-100",
+          "textColor": "text-amber-900",
+          "buttonColor": "bg-amber-600",
+          "icon": "Zap"
+        },
+        {
+          "id": "criaturas",
+          "name": "Criaturas Míticas",
+          "description": "Monstros, deuses e bestas lendárias das mitologias mundiais.",
+          "color": "bg-purple-100",
+          "textColor": "text-purple-900",
+          "buttonColor": "bg-purple-600",
+          "icon": "Sparkles"
+        }
+      ],
+      "attributesByTheme": {
+        "carros": [
+          { "key": "velocidade", "name": "Velocidade Máxima", "unit": "km/h", "higherWins": true },
+          { "key": "potencia", "name": "Potência", "unit": "cv", "higherWins": true },
+          { "key": "zero_a_cem", "name": "0 a 100 km/h", "unit": "s", "higherWins": false },
+          { "key": "peso", "name": "Peso", "unit": "kg", "higherWins": false }
+        ],
+        "criaturas": [
+          { "key": "forca", "name": "Força Bruta", "unit": "pts", "higherWins": true },
+          { "key": "magia", "name": "Poder Mágico", "unit": "pts", "higherWins": true },
+          { "key": "velocidade", "name": "Agilidade", "unit": "pts", "higherWins": true },
+          { "key": "raridade", "name": "Nível de Ameaça", "unit": "pts", "higherWins": true }
+        ]
+      },
+      "cardsByTheme": {
+        "carros": [
+          { "name": "Koenigsegg Jesko Absolut", "subtitle": "Suécia • Hypercar", "isSuperTrunfo": true, "values": { "velocidade": 531, "potencia": 1600, "zero_a_cem": 2.5, "peso": 1390 } },
+          { "name": "Bugatti Chiron Super Sport", "subtitle": "França • W16 Quad-Turbo", "isSuperTrunfo": false, "values": { "velocidade": 490, "potencia": 1600, "zero_a_cem": 2.4, "peso": 1978 } },
+          { "name": "Hennessey Venom F5", "subtitle": "EUA • V8 Twin-Turbo", "isSuperTrunfo": false, "values": { "velocidade": 484, "potencia": 1842, "zero_a_cem": 2.6, "peso": 1385 } },
+          { "name": "SSC Tuatara", "subtitle": "EUA • Aero Hypercar", "isSuperTrunfo": false, "values": { "velocidade": 475, "potencia": 1750, "zero_a_cem": 2.5, "peso": 1247 } },
+          { "name": "Rimac Nevera", "subtitle": "Croácia • Elétrico Quádruplo", "isSuperTrunfo": false, "values": { "velocidade": 412, "potencia": 1914, "zero_a_cem": 1.8, "peso": 2300 } },
+          { "name": "Aston Martin Valkyrie", "subtitle": "Reino Unido • V12 Cosworth", "isSuperTrunfo": false, "values": { "velocidade": 402, "potencia": 1176, "zero_a_cem": 2.5, "peso": 1030 } },
+          { "name": "McLaren Speedtail", "subtitle": "Reino Unido • Hybrid Streamliner", "isSuperTrunfo": false, "values": { "velocidade": 403, "potencia": 1070, "zero_a_cem": 2.9, "peso": 1430 } },
+          { "name": "Ferrari SF90 Stradale", "subtitle": "Itália • V8 PHEV", "isSuperTrunfo": false, "values": { "velocidade": 340, "potencia": 1000, "zero_a_cem": 2.5, "peso": 1570 } },
+          { "name": "Lamborghini Revuelto", "subtitle": "Itália • V12 Híbrido", "isSuperTrunfo": false, "values": { "velocidade": 350, "potencia": 1015, "zero_a_cem": 2.5, "peso": 1772 } },
+          { "name": "Porsche 918 Spyder", "subtitle": "Alemanha • V8 Híbrido", "isSuperTrunfo": false, "values": { "velocidade": 345, "potencia": 887, "zero_a_cem": 2.6, "peso": 1674 } },
+          { "name": "Pagani Huayra BC", "subtitle": "Itália • V12 AMG", "isSuperTrunfo": false, "values": { "velocidade": 380, "potencia": 800, "zero_a_cem": 2.8, "peso": 1218 } },
+          { "name": "Gordon Murray T.50", "subtitle": "Reino Unido • Fan Car V12", "isSuperTrunfo": false, "values": { "velocidade": 368, "potencia": 663, "zero_a_cem": 2.8, "peso": 986 } },
+          { "name": "Lotus Evija", "subtitle": "Reino Unido • Hyper EV", "isSuperTrunfo": false, "values": { "velocidade": 350, "potencia": 2039, "zero_a_cem": 2.8, "peso": 1887 } },
+          { "name": "Mercedes-AMG ONE", "subtitle": "Alemanha • Motor F1 Turbo", "isSuperTrunfo": false, "values": { "velocidade": 352, "potencia": 1063, "zero_a_cem": 2.9, "peso": 1695 } },
+          { "name": "McLaren P1", "subtitle": "Reino Unido • Holy Trinity", "isSuperTrunfo": false, "values": { "velocidade": 350, "potencia": 916, "zero_a_cem": 2.8, "peso": 1450 } },
+          { "name": "Ferrari LaFerrari", "subtitle": "Itália • V12 HY-KERS", "isSuperTrunfo": false, "values": { "velocidade": 352, "potencia": 963, "zero_a_cem": 2.6, "peso": 1585 } }
+        ],
+        "criaturas": [
+          { "name": "Dragão Ancestral Bahamut", "subtitle": "Rei dos Dragões • Celestial", "isSuperTrunfo": true, "values": { "forca": 99, "magia": 98, "velocidade": 92, "raridade": 100 } },
+          { "name": "Jörmungandr", "subtitle": "Mitologia Nórdica • Serpente do Mundo", "isSuperTrunfo": false, "values": { "forca": 98, "magia": 85, "velocidade": 75, "raridade": 96 } },
+          { "name": "Fênix Primordial", "subtitle": "Mitologia Egípcia/Grega • Fogo Eterno", "isSuperTrunfo": false, "values": { "forca": 72, "magia": 99, "velocidade": 98, "raridade": 95 } },
+          { "name": "Kraken Abissal", "subtitle": "Folclore Nórdico • Terror dos Mares", "isSuperTrunfo": false, "values": { "forca": 96, "magia": 70, "velocidade": 68, "raridade": 90 } },
+          { "name": "Fenrir", "subtitle": "Mitologia Nórdica • Lobo Colossal", "isSuperTrunfo": false, "values": { "forca": 95, "magia": 80, "velocidade": 94, "raridade": 94 } },
+          { "name": "Hidra de Lerna", "subtitle": "Mitologia Grega • Regeneração", "isSuperTrunfo": false, "values": { "forca": 91, "magia": 84, "velocidade": 65, "raridade": 88 } },
+          { "name": "Anúbis Guardião", "subtitle": "Mitologia Egípcia • Senhor do Submundo", "isSuperTrunfo": false, "values": { "forca": 84, "magia": 96, "velocidade": 82, "raridade": 93 } },
+          { "name": "Quetzalcóatl", "subtitle": "Mitologia Asteca • Serpente Emplumada", "isSuperTrunfo": false, "values": { "forca": 88, "magia": 95, "velocidade": 93, "raridade": 92 } },
+          { "name": "Cérbero", "subtitle": "Mitologia Grega • Cão de Hades", "isSuperTrunfo": false, "values": { "forca": 90, "magia": 76, "velocidade": 86, "raridade": 87 } },
+          { "name": "Kitsune de Nove Caudas", "subtitle": "Folclore Japonês • Espírito Ilusionista", "isSuperTrunfo": false, "values": { "forca": 68, "magia": 97, "velocidade": 95, "raridade": 89 } },
+          { "name": "Leviatã", "subtitle": "Tradição Antiga • Soberano Oceânico", "isSuperTrunfo": false, "values": { "forca": 97, "magia": 88, "velocidade": 78, "raridade": 95 } },
+          { "name": "Pégaso Real", "subtitle": "Mitologia Grega • Corcel Alado", "isSuperTrunfo": false, "values": { "forca": 76, "magia": 82, "velocidade": 99, "raridade": 84 } },
+          { "name": "Medusa Górgona", "subtitle": "Mitologia Grega • Olhar Petrificante", "isSuperTrunfo": false, "values": { "forca": 74, "magia": 92, "velocidade": 81, "raridade": 86 } },
+          { "name": "Minotauro de Creta", "subtitle": "Mitologia Grega • Fera do Labirinto", "isSuperTrunfo": false, "values": { "forca": 89, "magia": 55, "velocidade": 79, "raridade": 80 } },
+          { "name": "Grifo Imperial", "subtitle": "Mitologia Persa • Águia e Leão", "isSuperTrunfo": false, "values": { "forca": 85, "magia": 72, "velocidade": 91, "raridade": 82 } },
+          { "name": "Boitatá", "subtitle": "Folclore Brasileiro • Serpente de Fogo", "isSuperTrunfo": false, "values": { "forca": 83, "magia": 90, "velocidade": 88, "raridade": 85 } }
+        ]
+      }
     }
   ]
 }

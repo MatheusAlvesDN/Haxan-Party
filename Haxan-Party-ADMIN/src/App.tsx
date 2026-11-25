@@ -9,12 +9,14 @@ import {
   EyeOff,
   Loader2,
   Gamepad2,
+  Image as ImageIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   adminApi,
   clearAdminToken,
   getAdminToken,
+  resolveAdminImageUrl,
   setOnUnauthorized,
   type AdminGame,
   type AdminTheme,
@@ -23,12 +25,22 @@ import {
 import { LoginScreen } from './components/LoginScreen';
 import { ThemeModal } from './components/ThemeModal';
 import { ItemsManager } from './components/ItemsManager';
+import { MediaGalleryModal } from './components/MediaGalleryModal';
+
+const DEFAULT_GAMES: AdminGame[] = [
+  { id: 'classic', name: 'ITO Clássico', description: null, icon: 'Sparkles', sort_order: 0, themes_count: 0 },
+  { id: 'impostor', name: 'Impostor', description: null, icon: 'Ghost', sort_order: 1, themes_count: 0 },
+  { id: 'whatdoyouknow', name: 'O Que Você Sabe?', description: null, icon: 'MessagesSquare', sort_order: 2, themes_count: 0 },
+  { id: 'whoami', name: 'Quem Sou Eu?', description: null, icon: 'HelpCircle', sort_order: 3, themes_count: 0 },
+  { id: 'translator', name: 'Telefone Sem Fio', description: null, icon: 'Languages', sort_order: 4, themes_count: 0 },
+  { id: 'supertrunfo', name: 'Super Trunfo', description: null, icon: 'Layers', sort_order: 5, themes_count: 0 },
+];
 
 export function App() {
   const [authenticated, setAuthenticated] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(true);
 
-  const [games, setGames] = useState<AdminGame[]>([]);
+  const [games, setGames] = useState<AdminGame[]>(DEFAULT_GAMES);
   const [selectedGameId, setSelectedGameId] = useState<GameId>('classic');
   const [themes, setThemes] = useState<AdminTheme[]>([]);
   const [loadingThemes, setLoadingThemes] = useState(false);
@@ -36,6 +48,7 @@ export function App() {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTheme, setEditingTheme] = useState<AdminTheme | null>(null);
+  const [mediaGalleryOpen, setMediaGalleryOpen] = useState(false);
 
   useEffect(() => {
     setOnUnauthorized(() => {
@@ -60,9 +73,15 @@ export function App() {
     adminApi
       .getGames()
       .then((list) => {
-        setGames(list);
-        if (list.length > 0 && !list.some((g) => g.id === selectedGameId)) {
-          setSelectedGameId(list[0].id);
+        const merged = [...list];
+        for (const def of DEFAULT_GAMES) {
+          if (!merged.some((g) => g.id === def.id)) {
+            merged.push(def);
+          }
+        }
+        setGames(merged);
+        if (merged.length > 0 && !merged.some((g) => g.id === selectedGameId)) {
+          setSelectedGameId(merged[0].id);
         }
       })
       .catch((err) => toast.error(err instanceof Error ? err.message : 'Erro ao carregar jogos'));
@@ -174,13 +193,22 @@ export function App() {
           })}
         </nav>
 
-        <button
-          onClick={handleLogout}
-          className="flex items-center gap-1.5 rounded-xl border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white"
-        >
-          <LogOut className="h-3.5 w-3.5" />
-          Sair
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setMediaGalleryOpen(true)}
+            className="flex items-center gap-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 px-3 py-1.5 text-xs font-semibold text-amber-300 hover:bg-amber-500/25"
+          >
+            <ImageIcon className="h-3.5 w-3.5" />
+            Galeria R2
+          </button>
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-1.5 rounded-xl border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            Sair
+          </button>
+        </div>
       </header>
 
       {/* Conteúdo Principal */}
@@ -228,20 +256,29 @@ export function App() {
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-sm text-white truncate">
-                            {t.name}
-                          </span>
-                          {!t.is_active && (
-                            <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-medium text-amber-300">
-                              Inativo
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        {t.image_url && (
+                          <img
+                            src={resolveAdminImageUrl(t.image_url)}
+                            alt={t.name}
+                            className="h-9 w-12 rounded-lg object-cover border border-slate-700 bg-slate-950 shrink-0"
+                          />
+                        )}
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="font-semibold text-sm text-white truncate">
+                              {t.name}
                             </span>
-                          )}
+                            {!t.is_active && (
+                              <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-medium text-amber-300">
+                                Inativo
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-slate-400 mt-0.5">
+                            {t.items_count ?? 0} {t.game_id === 'supertrunfo' ? 'cartas' : 'opções'}
+                          </p>
                         </div>
-                        <p className="text-xs text-slate-400 mt-0.5">
-                          {t.items_count ?? 0} opções
-                        </p>
                       </div>
 
                       <div
@@ -315,6 +352,10 @@ export function App() {
             await loadThemes(selectedGameId, saved.id);
           }}
         />
+      )}
+
+      {mediaGalleryOpen && (
+        <MediaGalleryModal onClose={() => setMediaGalleryOpen(false)} />
       )}
     </div>
   );

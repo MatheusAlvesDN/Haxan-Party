@@ -107,6 +107,7 @@ export type ApiThemeResponse = {
   text_color: string;
   button_color?: string | null;
   icon: string;
+  image_url?: string | null;
   is_active: boolean;
   is_custom?: boolean;
 };
@@ -128,6 +129,7 @@ export type CustomThemeInput = {
   textColor?: string;
   buttonColor?: string | null;
   icon?: string;
+  imageUrl?: string | null;
   questions?: string[];
   personalities?: string[];
   scenarios?: ImpostorScenario[];
@@ -217,6 +219,14 @@ export interface FriendProfileData {
   recentMatches: { id: string; gameMode: string; endedAt: number; won: boolean | null; score: number | null }[];
 }
 
+export function resolveImageUrl(url?: string | null): string {
+  if (!url) return '';
+  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) {
+    return url;
+  }
+  return `${API_ORIGIN}${url.startsWith('/') ? '' : '/'}${url}`;
+}
+
 const toTheme = (t: ApiThemeResponse & Partial<CustomTheme>): CustomTheme => ({
   id: t.original_theme_id || t.id,
   original_theme_id: t.original_theme_id,
@@ -227,6 +237,7 @@ const toTheme = (t: ApiThemeResponse & Partial<CustomTheme>): CustomTheme => ({
   textColor: t.text_color,
   buttonColor: t.button_color || undefined,
   icon: getIconComponent(t.icon),
+  imageUrl: t.image_url ?? t.imageUrl ?? null,
   ...(t.questions && { questions: t.questions }),
   ...(t.personalities && { personalities: t.personalities }),
   ...(t.scenarios && { scenarios: t.scenarios }),
@@ -348,6 +359,38 @@ export const api = {
   // --- IA (Gemini no servidor) ---
   generateWithAI: <T = any>(kind: GameId, prompt: string) =>
     apiFetch<{ result: T; remaining: number }>('/ai/generate', { body: { kind, prompt } }),
+
+  // --- Imagens R2 ---
+  images: {
+    async upload(
+      file: File,
+      folder: 'avatars' | 'themes' | 'cards' | 'general' = 'avatars',
+    ): Promise<{ key: string; url: string; size: number; uploaded: string }> {
+      const form = new FormData();
+      form.append('file', file);
+      form.append('folder', folder);
+      const doUpload = () => {
+        const token = session.get()?.accessToken;
+        return fetch(`${API_BASE}/images/upload`, {
+          method: 'POST',
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          body: form,
+        });
+      };
+      let res = await doUpload();
+      if (res.status === 401 && session.get() && (await refreshSession())) {
+        res = await doUpload();
+      }
+      if (!res.ok) {
+        let detail = res.statusText;
+        try {
+          detail = (await res.json()).detail || detail;
+        } catch {}
+        throw new ApiError(res.status, detail);
+      }
+      return res.json();
+    },
+  },
 
   // --- salas multiplayer ---
   rooms: {

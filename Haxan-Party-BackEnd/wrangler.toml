@@ -29,6 +29,11 @@ database_id = "2648b710-1883-4837-8a48-c42de95ce719"
 migrations_dir = "migrations"
 remote = true
 
+[[r2_buckets]]
+binding = "IMAGES"
+bucket_name = "haxan-party-images"
+remote = true
+
 [[durable_objects.bindings]]
 name = "ROOMS"
 class_name = "RoomDO"

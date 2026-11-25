@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   Plus,
   Search,
@@ -13,10 +13,13 @@ import {
   Save,
   ArrowUp,
   ArrowDown,
+  Upload,
+  Image as ImageIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   adminApi,
+  resolveAdminImageUrl,
   sortThemeItems,
   type AdminTheme,
   type PersonalityItem,
@@ -26,6 +29,7 @@ import {
   type SuperTrunfoCardItem,
   type ThemeItem,
 } from '../services/adminApi';
+import { MediaGalleryModal } from './MediaGalleryModal';
 
 interface ItemsManagerProps {
   theme: AdminTheme;
@@ -61,8 +65,11 @@ export function ItemsManager({ theme, onCountChange }: ItemsManagerProps) {
   const [savingAttrs, setSavingAttrs] = useState(false);
   const [cardName, setCardName] = useState('');
   const [cardSubtitle, setCardSubtitle] = useState('');
+  const [cardImageUrl, setCardImageUrl] = useState('');
   const [cardIsSuperTrunfo, setCardIsSuperTrunfo] = useState(false);
   const [cardValues, setCardValues] = useState<Record<string, string>>({});
+  const [uploadingCardImg, setUploadingCardImg] = useState(false);
+  const newCardFileRef = useRef<HTMLInputElement>(null);
 
   const [submitting, setSubmitting] = useState(false);
 
@@ -71,9 +78,15 @@ export function ItemsManager({ theme, onCountChange }: ItemsManagerProps) {
   const [editText, setEditText] = useState('');
   const [editVariations, setEditVariations] = useState('');
   const [editCardSubtitle, setEditCardSubtitle] = useState('');
+  const [editCardImageUrl, setEditCardImageUrl] = useState('');
   const [editCardIsST, setEditCardIsST] = useState(false);
   const [editCardValues, setEditCardValues] = useState<Record<string, string>>({});
   const [savingEdit, setSavingEdit] = useState(false);
+  const [uploadingEditImg, setUploadingEditImg] = useState(false);
+  const editCardFileRef = useRef<HTMLInputElement>(null);
+
+  // Modal de seleção do R2
+  const [galleryTarget, setGalleryTarget] = useState<'new' | 'edit' | null>(null);
 
   const isImpostor = theme.game_id === 'impostor';
   const isWhoami = theme.game_id === 'whoami';
@@ -145,6 +158,38 @@ export function ItemsManager({ theme, onCountChange }: ItemsManagerProps) {
     });
   }, [items, search, isImpostor, isWhoami, isSuperTrunfo]);
 
+  const handleUploadNewCardImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingCardImg(true);
+    try {
+      const uploaded = await adminApi.uploadImage(file, 'cards');
+      setCardImageUrl(uploaded.url);
+      toast.success('Imagem da carta enviada para o R2!');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Erro ao enviar imagem');
+    } finally {
+      setUploadingCardImg(false);
+      if (newCardFileRef.current) newCardFileRef.current.value = '';
+    }
+  };
+
+  const handleUploadEditCardImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingEditImg(true);
+    try {
+      const uploaded = await adminApi.uploadImage(file, 'cards');
+      setEditCardImageUrl(uploaded.url);
+      toast.success('Imagem da carta enviada para o R2!');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Erro ao enviar imagem');
+    } finally {
+      setUploadingEditImg(false);
+      if (editCardFileRef.current) editCardFileRef.current.value = '';
+    }
+  };
+
   const handleSaveAttributes = async () => {
     const cleaned = attributes
       .map((a, idx) => ({
@@ -195,6 +240,7 @@ export function ItemsManager({ theme, onCountChange }: ItemsManagerProps) {
         {
           name,
           subtitle: cardSubtitle.trim(),
+          imageUrl: cardImageUrl.trim() || null,
           isSuperTrunfo: cardIsSuperTrunfo,
           values,
         },
@@ -234,6 +280,7 @@ export function ItemsManager({ theme, onCountChange }: ItemsManagerProps) {
       setVariationsText('');
       setCardName('');
       setCardSubtitle('');
+      setCardImageUrl('');
       setCardIsSuperTrunfo(false);
       setCardValues({});
       toast.success(
@@ -256,6 +303,7 @@ export function ItemsManager({ theme, onCountChange }: ItemsManagerProps) {
       const c = item as SuperTrunfoCardItem;
       setEditText(c.name ?? '');
       setEditCardSubtitle(c.subtitle ?? '');
+      setEditCardImageUrl(c.imageUrl ?? '');
       setEditCardIsST(!!c.isSuperTrunfo);
       const map: Record<string, string> = {};
       for (const attr of attributes) {
@@ -288,6 +336,7 @@ export function ItemsManager({ theme, onCountChange }: ItemsManagerProps) {
       payload = {
         name: editText.trim(),
         subtitle: editCardSubtitle.trim(),
+        imageUrl: editCardImageUrl.trim() || null,
         isSuperTrunfo: editCardIsST,
         values,
       };
@@ -335,22 +384,31 @@ export function ItemsManager({ theme, onCountChange }: ItemsManagerProps) {
     <div className="flex flex-col h-full">
       {/* Header do Tema */}
       <div className="border-b border-slate-800 p-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h2 className="text-lg font-bold text-white">{theme.name}</h2>
-            <span className="rounded-md bg-slate-800 px-2 py-0.5 text-xs font-mono text-slate-300">
-              {tableLabel}
-            </span>
-            {!theme.is_active && (
-              <span className="rounded-md bg-amber-500/20 text-amber-300 px-2 py-0.5 text-xs font-medium">
-                Inativo
+        <div className="flex items-center gap-3">
+          {theme.image_url && (
+            <img
+              src={resolveAdminImageUrl(theme.image_url)}
+              alt={theme.name}
+              className="h-11 w-16 rounded-xl object-cover border border-slate-700 bg-slate-950"
+            />
+          )}
+          <div>
+            <div className="flex items-center gap-2.5">
+              <h2 className="text-lg font-bold text-white">{theme.name}</h2>
+              <span className="rounded-md bg-slate-800 px-2 py-0.5 text-xs font-mono text-slate-300">
+                {tableLabel}
               </span>
-            )}
+              {!theme.is_active && (
+                <span className="rounded-md bg-amber-500/20 text-amber-300 px-2 py-0.5 text-xs font-medium">
+                  Inativo
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-slate-400 mt-0.5">
+              ID: <span className="font-mono text-slate-300">{theme.id}</span> • {items.length}{' '}
+              {isSuperTrunfo ? 'cartas' : 'opções'}
+            </p>
           </div>
-          <p className="text-xs text-slate-400 mt-0.5">
-            ID: <span className="font-mono text-slate-300">{theme.id}</span> • {items.length}{' '}
-            {isSuperTrunfo ? 'cartas' : 'opções'}
-          </p>
         </div>
 
         <div className="relative w-full sm:w-64">
@@ -401,7 +459,11 @@ export function ItemsManager({ theme, onCountChange }: ItemsManagerProps) {
                 disabled={savingAttrs}
                 className="flex items-center gap-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 px-3 py-1 text-xs font-semibold text-white disabled:opacity-50"
               >
-                {savingAttrs ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
+                {savingAttrs ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Save className="h-3.5 w-3.5" />
+                )}
                 Salvar Atributos
               </button>
             </div>
@@ -414,7 +476,9 @@ export function ItemsManager({ theme, onCountChange }: ItemsManagerProps) {
                 className="rounded-xl border border-slate-800 bg-slate-950/90 p-2.5 space-y-2"
               >
                 <div className="flex items-center justify-between gap-1.5">
-                  <span className="text-[11px] font-mono text-slate-500">#{idx + 1} ({attr.key})</span>
+                  <span className="text-[11px] font-mono text-slate-500">
+                    #{idx + 1} ({attr.key})
+                  </span>
                   <button
                     type="button"
                     onClick={() => setAttributes((prev) => prev.filter((_, i) => i !== idx))}
@@ -493,7 +557,7 @@ export function ItemsManager({ theme, onCountChange }: ItemsManagerProps) {
         {isSuperTrunfo ? (
           <div className="space-y-3">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end">
-              <div className="md:col-span-4">
+              <div className="md:col-span-3">
                 <label className="block text-xs text-slate-400 mb-1">Nome da Carta</label>
                 <input
                   type="text"
@@ -503,28 +567,84 @@ export function ItemsManager({ theme, onCountChange }: ItemsManagerProps) {
                   className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
                 />
               </div>
-              <div className="md:col-span-4">
+              <div className="md:col-span-3">
                 <label className="block text-xs text-slate-400 mb-1">Subtítulo / Categoria</label>
                 <input
                   type="text"
                   value={cardSubtitle}
                   onChange={(e) => setCardSubtitle(e.target.value)}
-                  placeholder="Ex: França • W16 Quad-Turbo"
+                  placeholder="Ex: França • W16"
                   className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
                 />
               </div>
-              <div className="md:col-span-2">
+              <div className="md:col-span-3">
+                <label className="block text-xs text-slate-400 mb-1">Imagem da Carta (R2)</label>
+                <div className="flex items-center gap-1.5">
+                  <input
+                    ref={newCardFileRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
+                    onChange={handleUploadNewCardImage}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    disabled={uploadingCardImg}
+                    onClick={() => newCardFileRef.current?.click()}
+                    className="flex items-center gap-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 px-2.5 py-2 text-xs font-semibold text-white shrink-0"
+                    title="Subir imagem no R2"
+                  >
+                    {uploadingCardImg ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Upload className="h-3.5 w-3.5" />
+                    )}
+                    Subir
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setGalleryTarget('new')}
+                    className="flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 px-2.5 py-2 text-xs font-medium text-slate-200 shrink-0"
+                    title="Escolher da Galeria R2"
+                  >
+                    <ImageIcon className="h-3.5 w-3.5" />
+                    Galeria
+                  </button>
+                  {cardImageUrl && (
+                    <div className="relative h-9 w-9 rounded-lg overflow-hidden border border-slate-700 shrink-0">
+                      <img
+                        src={resolveAdminImageUrl(cardImageUrl)}
+                        alt="Preview"
+                        className="w-full h-full object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setCardImageUrl('')}
+                        className="absolute inset-0 bg-black/60 opacity-0 hover:opacity-100 flex items-center justify-center text-rose-400"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+              <div className="md:col-span-1">
                 <button
                   type="button"
                   onClick={() => setCardIsSuperTrunfo((v) => !v)}
-                  className={`w-full flex items-center justify-center gap-1.5 rounded-xl border py-2 px-3 text-xs font-bold transition ${
+                  title="Marcar como Carta Super Trunfo"
+                  className={`w-full flex items-center justify-center gap-1 rounded-xl border py-2 px-2 text-xs font-bold transition ${
                     cardIsSuperTrunfo
                       ? 'border-amber-400 bg-amber-500/20 text-amber-300'
                       : 'border-slate-700 bg-slate-950 text-slate-400 hover:text-white'
                   }`}
                 >
-                  <Star className={`h-3.5 w-3.5 ${cardIsSuperTrunfo ? 'fill-amber-400 text-amber-400' : ''}`} />
-                  Super Trunfo
+                  <Star
+                    className={`h-3.5 w-3.5 ${
+                      cardIsSuperTrunfo ? 'fill-amber-400 text-amber-400' : ''
+                    }`}
+                  />
+                  ST
                 </button>
               </div>
               <div className="md:col-span-2">
@@ -533,7 +653,11 @@ export function ItemsManager({ theme, onCountChange }: ItemsManagerProps) {
                   disabled={submitting}
                   className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 py-2 px-3 text-sm font-semibold text-white"
                 >
-                  {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                  {submitting ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Plus className="h-4 w-4" />
+                  )}
                   Incluir Carta
                 </button>
               </div>
@@ -591,7 +715,11 @@ export function ItemsManager({ theme, onCountChange }: ItemsManagerProps) {
                 disabled={submitting}
                 className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 py-2 px-3 text-sm font-semibold text-white"
               >
-                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                {submitting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Plus className="h-4 w-4" />
+                )}
                 Incluir
               </button>
             </div>
@@ -629,7 +757,11 @@ export function ItemsManager({ theme, onCountChange }: ItemsManagerProps) {
                     disabled={submitting || !batchText.trim()}
                     className="flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 py-2 px-4 text-sm font-semibold text-white"
                   >
-                    {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                    {submitting ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Plus className="h-4 w-4" />
+                    )}
                     Incluir Lote
                   </button>
                 </div>
@@ -640,7 +772,9 @@ export function ItemsManager({ theme, onCountChange }: ItemsManagerProps) {
                   type="text"
                   value={singleText}
                   onChange={(e) => setSingleText(e.target.value)}
-                  placeholder={isWhoami ? 'Ex: Albert Einstein' : 'Ex: Coisas que dão medo no escuro'}
+                  placeholder={
+                    isWhoami ? 'Ex: Albert Einstein' : 'Ex: Coisas que dão medo no escuro'
+                  }
                   className="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
                 />
                 <button
@@ -648,7 +782,11 @@ export function ItemsManager({ theme, onCountChange }: ItemsManagerProps) {
                   disabled={submitting || !singleText.trim()}
                   className="flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 py-2 px-4 text-sm font-semibold text-white"
                 >
-                  {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                  {submitting ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Plus className="h-4 w-4" />
+                  )}
                   Incluir
                 </button>
               </div>
@@ -698,7 +836,7 @@ export function ItemsManager({ theme, onCountChange }: ItemsManagerProps) {
                       )}
                       {isSuperTrunfo && (
                         <div className="space-y-2">
-                          <div className="flex flex-wrap gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
                             <input
                               type="text"
                               value={editCardSubtitle}
@@ -706,6 +844,34 @@ export function ItemsManager({ theme, onCountChange }: ItemsManagerProps) {
                               placeholder="Subtítulo"
                               className="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-200 focus:outline-none"
                             />
+                            <input
+                              ref={editCardFileRef}
+                              type="file"
+                              accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
+                              onChange={handleUploadEditCardImage}
+                              className="hidden"
+                            />
+                            <button
+                              type="button"
+                              disabled={uploadingEditImg}
+                              onClick={() => editCardFileRef.current?.click()}
+                              className="flex items-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 px-2.5 py-1.5 text-xs font-semibold text-white"
+                            >
+                              {uploadingEditImg ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                <Upload className="h-3.5 w-3.5" />
+                              )}
+                              Subir R2
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setGalleryTarget('edit')}
+                              className="flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 text-xs text-slate-200"
+                            >
+                              <ImageIcon className="h-3.5 w-3.5" />
+                              Galeria R2
+                            </button>
                             <button
                               type="button"
                               onClick={() => setEditCardIsST((v) => !v)}
@@ -715,10 +881,41 @@ export function ItemsManager({ theme, onCountChange }: ItemsManagerProps) {
                                   : 'border-slate-700 bg-slate-900 text-slate-400'
                               }`}
                             >
-                              <Star className={`h-3.5 w-3.5 ${editCardIsST ? 'fill-amber-400 text-amber-400' : ''}`} />
+                              <Star
+                                className={`h-3.5 w-3.5 ${
+                                  editCardIsST ? 'fill-amber-400 text-amber-400' : ''
+                                }`}
+                              />
                               Super Trunfo
                             </button>
                           </div>
+
+                          <div className="flex items-center gap-2">
+                            {editCardImageUrl && (
+                              <img
+                                src={resolveAdminImageUrl(editCardImageUrl)}
+                                alt="Preview"
+                                className="h-10 w-14 rounded-lg object-cover border border-slate-700 shrink-0"
+                              />
+                            )}
+                            <input
+                              type="text"
+                              value={editCardImageUrl}
+                              onChange={(e) => setEditCardImageUrl(e.target.value)}
+                              placeholder="URL da imagem da carta (/api/v1/images/...)"
+                              className="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1 text-xs text-slate-200 focus:outline-none"
+                            />
+                            {editCardImageUrl && (
+                              <button
+                                type="button"
+                                onClick={() => setEditCardImageUrl('')}
+                                className="text-xs text-rose-400 hover:underline"
+                              >
+                                Remover imagem
+                              </button>
+                            )}
+                          </div>
+
                           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                             {attributes.map((attr) => (
                               <div key={attr.key}>
@@ -730,7 +927,10 @@ export function ItemsManager({ theme, onCountChange }: ItemsManagerProps) {
                                   step="any"
                                   value={editCardValues[attr.key] ?? '0'}
                                   onChange={(e) =>
-                                    setEditCardValues((prev) => ({ ...prev, [attr.key]: e.target.value }))
+                                    setEditCardValues((prev) => ({
+                                      ...prev,
+                                      [attr.key]: e.target.value,
+                                    }))
                                   }
                                   className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-white focus:outline-none"
                                 />
@@ -741,36 +941,49 @@ export function ItemsManager({ theme, onCountChange }: ItemsManagerProps) {
                       )}
                     </div>
                   ) : isSuperTrunfo ? (
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-bold text-white">
-                          {(item as SuperTrunfoCardItem).name}
-                        </span>
-                        {(item as SuperTrunfoCardItem).subtitle && (
-                          <span className="text-xs text-slate-400">
-                            • {(item as SuperTrunfoCardItem).subtitle}
+                    <div className="flex items-start gap-3">
+                      {(item as SuperTrunfoCardItem).imageUrl ? (
+                        <img
+                          src={resolveAdminImageUrl((item as SuperTrunfoCardItem).imageUrl)}
+                          alt={(item as SuperTrunfoCardItem).name}
+                          className="h-14 w-20 rounded-xl object-cover border border-slate-700 bg-slate-900 shrink-0"
+                        />
+                      ) : (
+                        <div className="h-14 w-20 rounded-xl border border-dashed border-slate-800 bg-slate-900/50 flex items-center justify-center text-slate-600 shrink-0">
+                          <ImageIcon className="h-5 w-5" />
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-sm font-bold text-white">
+                            {(item as SuperTrunfoCardItem).name}
                           </span>
-                        )}
-                        {(item as SuperTrunfoCardItem).isSuperTrunfo && (
-                          <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/20 border border-amber-400/40 px-2 py-0.5 text-[11px] font-bold text-amber-300">
-                            <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                            SUPER TRUNFO
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex flex-wrap gap-1.5 mt-2">
-                        {attributes.map((attr) => (
-                          <span
-                            key={attr.key}
-                            className="rounded-md bg-slate-800/90 border border-slate-700/70 px-2 py-0.5 text-xs text-slate-300"
-                          >
-                            <strong className="text-slate-400 font-medium">{attr.name}:</strong>{' '}
-                            <span className="text-white font-semibold">
-                              {(item as SuperTrunfoCardItem).values?.[attr.key] ?? 0}
+                          {(item as SuperTrunfoCardItem).subtitle && (
+                            <span className="text-xs text-slate-400">
+                              • {(item as SuperTrunfoCardItem).subtitle}
                             </span>
-                            {attr.unit ? ` ${attr.unit}` : ''}
-                          </span>
-                        ))}
+                          )}
+                          {(item as SuperTrunfoCardItem).isSuperTrunfo && (
+                            <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/20 border border-amber-400/40 px-2 py-0.5 text-[11px] font-bold text-amber-300">
+                              <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                              SUPER TRUNFO
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap gap-1.5 mt-2">
+                          {attributes.map((attr) => (
+                            <span
+                              key={attr.key}
+                              className="rounded-md bg-slate-800/90 border border-slate-700/70 px-2 py-0.5 text-xs text-slate-300"
+                            >
+                              <strong className="text-slate-400 font-medium">{attr.name}:</strong>{' '}
+                              <span className="text-white font-semibold">
+                                {(item as SuperTrunfoCardItem).values?.[attr.key] ?? 0}
+                              </span>
+                              {attr.unit ? ` ${attr.unit}` : ''}
+                            </span>
+                          ))}
+                        </div>
                       </div>
                     </div>
                   ) : isImpostor ? (
@@ -806,7 +1019,11 @@ export function ItemsManager({ theme, onCountChange }: ItemsManagerProps) {
                         title="Salvar"
                         className="p-1.5 rounded-lg text-emerald-400 hover:bg-emerald-500/10"
                       >
-                        {savingEdit ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                        {savingEdit ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Check className="h-4 w-4" />
+                        )}
                       </button>
                       <button
                         onClick={() => setEditingId(null)}
@@ -840,6 +1057,17 @@ export function ItemsManager({ theme, onCountChange }: ItemsManagerProps) {
           })
         )}
       </div>
+
+      {galleryTarget && (
+        <MediaGalleryModal
+          defaultFolder="cards"
+          onClose={() => setGalleryTarget(null)}
+          onSelectImage={(url) => {
+            if (galleryTarget === 'new') setCardImageUrl(url);
+            else setEditCardImageUrl(url);
+          }}
+        />
+      )}
     </div>
   );
 }

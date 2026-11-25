@@ -19,6 +19,7 @@ export interface AdminTheme {
   text_color: string;
   button_color: string | null;
   icon: string;
+  image_url?: string | null;
   is_active: boolean;
   sort_order?: number;
   items_count?: number;
@@ -53,8 +54,16 @@ export interface SuperTrunfoCardItem {
   id: number;
   name: string;
   subtitle: string;
+  imageUrl?: string | null;
   isSuperTrunfo: boolean;
   values: Record<string, number>;
+}
+
+export interface R2ImageItem {
+  key: string;
+  url: string;
+  size: number;
+  uploaded: string;
 }
 
 export type ThemeItem = QuestionItem | PersonalityItem | ScenarioItem | SuperTrunfoCardItem;
@@ -68,12 +77,21 @@ export interface ThemePayload {
   textColor?: string;
   buttonColor?: string | null;
   icon?: string;
+  imageUrl?: string | null;
   isActive?: boolean;
   sortOrder?: number;
 }
 
 const TOKEN_KEY = 'haxan_admin_token';
 const BASE_URL = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, '') || '';
+
+export function resolveAdminImageUrl(url?: string | null): string {
+  if (!url) return '';
+  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) {
+    return url;
+  }
+  return `${BASE_URL}${url.startsWith('/') ? '' : '/'}${url}`;
+}
 
 export const getAdminToken = () => sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY);
 
@@ -174,6 +192,34 @@ export const adminApi = {
     }),
   deleteItem: (themeId: string, itemId: number) =>
     request<{ ok: boolean }>(`/themes/${encodeURIComponent(themeId)}/items/${itemId}`, {
+      method: 'DELETE',
+    }),
+  uploadImage: async (file: File, folder: 'cards' | 'themes' | 'avatars' | 'general' = 'general') => {
+    const token = getAdminToken();
+    const form = new FormData();
+    form.append('file', file);
+    form.append('folder', folder);
+    const res = await fetch(`${BASE_URL}/api/v1/admin/images/upload`, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: form,
+    });
+    if (res.status === 401) {
+      clearAdminToken();
+      onUnauthorized?.();
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error((data as { detail?: string }).detail || `Erro ${res.status}`);
+    }
+    return data as R2ImageItem;
+  },
+  listImages: (prefix?: string) =>
+    request<{ items: R2ImageItem[] }>(
+      `/images${prefix ? `?prefix=${encodeURIComponent(prefix)}` : ''}`,
+    ),
+  deleteImage: (key: string) =>
+    request<{ ok: boolean }>(`/images?key=${encodeURIComponent(key)}`, {
       method: 'DELETE',
     }),
 };

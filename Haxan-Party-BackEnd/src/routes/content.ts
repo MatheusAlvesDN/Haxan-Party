@@ -3,6 +3,7 @@ import { Hono } from 'hono';
 import type { AppEnv, Env } from '../types';
 import type { SuperTrunfoAttribute, SuperTrunfoCard } from '../games/protocol';
 import { fail, parseJson, sample } from '../lib/http';
+import { ensureSuperTrunfoSchema } from '../lib/supertrunfoInit';
 
 export interface ThemeRow {
   id: string;
@@ -15,6 +16,7 @@ export interface ThemeRow {
   text_color: string;
   button_color: string | null;
   icon: string;
+  image_url?: string | null;
   is_active: number;
 }
 
@@ -28,6 +30,7 @@ export const themeOut = (t: ThemeRow) => ({
   text_color: t.text_color,
   button_color: t.button_color,
   icon: t.icon,
+  image_url: t.image_url ?? null,
   is_active: !!t.is_active,
   is_custom: t.owner_id !== null,
 });
@@ -86,10 +89,10 @@ export async function loadThemeContent(env: Env, theme: ThemeRow): Promise<Theme
           .bind(theme.id)
           .all<{ key: string; name: string; unit: string; higher_wins: number }>(),
         env.DB.prepare(
-          'SELECT id, name, subtitle, is_super_trunfo, values_json FROM supertrunfo_cards WHERE theme_id = ? ORDER BY id',
+          'SELECT id, name, subtitle, image_url, is_super_trunfo, values_json FROM supertrunfo_cards WHERE theme_id = ? ORDER BY id',
         )
           .bind(theme.id)
-          .all<{ id: number; name: string; subtitle: string; is_super_trunfo: number; values_json: string }>(),
+          .all<{ id: number; name: string; subtitle: string; image_url?: string | null; is_super_trunfo: number; values_json: string }>(),
       ]);
       return {
         attributes: attrRes.results.map((a) => ({
@@ -102,6 +105,7 @@ export async function loadThemeContent(env: Env, theme: ThemeRow): Promise<Theme
           id: String(c.id),
           name: c.name,
           subtitle: c.subtitle ?? '',
+          imageUrl: c.image_url ?? null,
           isSuperTrunfo: !!c.is_super_trunfo,
           values: parseJson<Record<string, number>>(c.values_json, {}),
         })),
@@ -115,11 +119,15 @@ export async function loadThemeContent(env: Env, theme: ThemeRow): Promise<Theme
 export const content = new Hono<AppEnv>();
 
 content.get('/games', async (c) => {
+  await ensureSuperTrunfoSchema(c.env);
   const { results } = await c.env.DB.prepare('SELECT id, name, description, icon FROM games ORDER BY sort_order').all();
   return c.json(results);
 });
 
 content.get('/games/:gameId', async (c) => {
+  if (c.req.param('gameId') === 'supertrunfo') {
+    await ensureSuperTrunfoSchema(c.env);
+  }
   const game = await c.env.DB.prepare('SELECT id, name, description, icon FROM games WHERE id = ?')
     .bind(c.req.param('gameId'))
     .first();
@@ -129,6 +137,9 @@ content.get('/games/:gameId', async (c) => {
 
 /** Temas oficiais + temas customizados do usuário logado (se houver). */
 content.get('/games/:gameId/themes', async (c) => {
+  if (c.req.param('gameId') === 'supertrunfo') {
+    await ensureSuperTrunfoSchema(c.env);
+  }
   const user = c.get('user');
   const { results } = await c.env.DB.prepare(
     `SELECT * FROM themes

@@ -236,6 +236,7 @@ export interface SuperTrunfoCard {
   id: string;
   name: string;
   subtitle: string;
+  imageUrl?: string | null;
   isSuperTrunfo: boolean;
   values: Record<string, number>;
 }

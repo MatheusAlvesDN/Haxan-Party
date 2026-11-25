@@ -1,11 +1,14 @@
-import { useState, useEffect } from 'react';
-import { X, RefreshCw, Check } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { X, RefreshCw, Check, Upload, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 import {
   AVATAR_CATEGORIES,
   getAvatarUrl,
   getRandomAvatar,
+  isCustomImageAvatar,
   parseAvatar,
 } from '../../utils/avatarService';
+import { api } from '../../services/api';
 import { audioService } from '../../utils/audioService';
 import { triggerVibration } from '../../utils/haptics';
 
@@ -25,6 +28,8 @@ export function AvatarPickerModal({
   onSave,
 }: Props) {
   const [selectedAvatar, setSelectedAvatar] = useState(currentAvatar || 'avataaars:default');
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [activeCategory, setActiveCategory] = useState(() => {
     const parsed = parseAvatar(currentAvatar);
     return AVATAR_CATEGORIES.some((c) => c.style === parsed.style) ? parsed.style : 'avataaars';
@@ -61,6 +66,24 @@ export function AvatarPickerModal({
     triggerVibration([20, 30, 20]);
   };
 
+  const handleUploadPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingPhoto(true);
+    try {
+      const uploaded = await api.images.upload(file, 'avatars');
+      setSelectedAvatar(uploaded.url);
+      audioService.playFlip();
+      triggerVibration(40);
+      toast.success('Foto enviada para o R2! Clique em Salvar Avatar.');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Não foi possível enviar a foto.');
+    } finally {
+      setUploadingPhoto(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
   const handleSave = () => {
     onSave(selectedAvatar);
     onClose();
@@ -89,16 +112,35 @@ export function AvatarPickerModal({
                   {playerName || 'Seu Avatar'}
                 </h3>
                 <span className="px-2.5 py-0.5 rounded-full bg-[#E9E4FF] text-[#6B24E0] font-label text-[11px] font-bold">
-                  {currentCategoryObj.name}
+                  {isCustomImageAvatar(selectedAvatar) ? 'Foto R2' : currentCategoryObj.name}
                 </span>
               </div>
               <p className="text-body-sm text-[#5F5B6E] font-medium mt-0.5">
-                Escolha entre {AVATAR_CATEGORIES.reduce((acc, c) => acc + c.seeds.length, 0)} avatares disponíveis em {AVATAR_CATEGORIES.length} estilos
+                Escolha entre {AVATAR_CATEGORIES.reduce((acc, c) => acc + c.seeds.length, 0)} avatares ou envie sua própria foto
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              onChange={handleUploadPhoto}
+              className="hidden"
+            />
+            <button
+              type="button"
+              disabled={uploadingPhoto}
+              onClick={() => fileInputRef.current?.click()}
+              style={{ backgroundColor: '#F49900', color: '#221D35' }}
+              className="font-label font-bold text-body-sm px-4 py-2.5 rounded-full flex items-center gap-1.5 transition-all active:scale-95 shadow-xs cursor-pointer disabled:opacity-50"
+              title="Subir sua própria imagem para o R2"
+            >
+              {uploadingPhoto ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}
+              <span>Subir Foto</span>
+            </button>
+
             <button
               type="button"
               onClick={handleRandomize}

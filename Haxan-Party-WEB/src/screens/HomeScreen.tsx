@@ -206,11 +206,11 @@ export function HomeScreen({
 
   const loadBackendData = () => {
     if (!user) return;
-    api.me.stats().then(setStats).catch(() => {});
-    api.me.matches(10).then(setRecentMatches).catch(() => {});
+    api.me.stats().then(setStats).catch(() => { });
+    api.me.matches(10).then(setRecentMatches).catch(() => { });
     if (!user.isGuest) {
-      api.invites.list().then(setInvites).catch(() => {});
-      api.friends.list().then(setFriendsData).catch(() => {});
+      api.invites.list().then(setInvites).catch(() => { });
+      api.friends.list().then(setFriendsData).catch(() => { });
     }
   };
 
@@ -224,7 +224,7 @@ export function HomeScreen({
     localStorage.setItem('ito_user_avatar', newAvatar);
     localStorage.setItem('ito_player_avatar', newAvatar);
     savePlayerAvatar(userName, newAvatar);
-    cloudSync.updateProfile({ avatar: newAvatar }).catch(() => {});
+    cloudSync.updateProfile({ avatar: newAvatar }).catch(() => { });
   };
 
   const gameItems: GameCatalogItem[] = [
@@ -233,10 +233,9 @@ export function HomeScreen({
       name: 'ITO Clássico',
       shortTag: 'Sintonia & Cooperativo',
       category: 'cooperativo',
-      badgeLabel: 'Mais Popular',
-      badgeBg: '#F49900',
-      badgeText: '#221D35',
-      badgeIcon: 'local_fire_department',
+      badgeLabel: 'Destaque',
+      badgeBg: '#E9E4FF',
+      badgeText: '#6B24E0',
       rating: '4.9',
       description: 'Descubra o pensamento do grupo e ordene os números secretos de 1 a 100.',
       players: '2 a 8 jogadores',
@@ -251,10 +250,9 @@ export function HomeScreen({
       name: 'O Impostor',
       shortTag: 'Dedução Social & Blefe',
       category: 'deducao',
-      badgeLabel: 'Quente',
-      badgeBg: '#F49900',
-      badgeText: '#221D35',
-      badgeIcon: 'local_fire_department',
+      badgeLabel: 'Destaque',
+      badgeBg: '#E9E4FF',
+      badgeText: '#6B24E0',
       rating: '4.9',
       description: 'Encontre quem recebeu a palavra secreta diferente antes do tempo acabar.',
       players: '3 a 10 jogadores',
@@ -269,10 +267,10 @@ export function HomeScreen({
       name: 'Quem Sou Eu?',
       shortTag: 'Adivinhação & Pistas',
       category: 'trivia',
-      badgeLabel: 'Destaque',
-      badgeBg: '#E9E4FF',
-      badgeText: '#6B24E0',
-      rating: '4.8',
+      badgeLabel: 'Mais Popular',
+      badgeBg: '#F49900',
+      badgeText: '#221D35',
+      rating: '5.0',
       description: 'Adivinhe qual personalidade ou personagem está na sua carta com pistas.',
       players: '2 a 12 jogadores',
       duration: '12 min por rodada',
@@ -286,7 +284,7 @@ export function HomeScreen({
       name: 'O Que Você Sabe?',
       shortTag: 'Perguntas & Sintonia',
       category: 'trivia',
-      badgeLabel: 'Épico',
+      badgeLabel: 'Duplas',
       badgeBg: '#6B24E0',
       badgeText: '#FFFFFF',
       rating: '4.8',
@@ -690,9 +688,8 @@ export function HomeScreen({
                   >
                     <div className="flex items-center gap-4">
                       <div
-                        className={`w-12 h-12 rounded-xl ${
-                          iconBoxStyles[idx % iconBoxStyles.length]
-                        } flex items-center justify-center group-hover:scale-105 transition-transform shrink-0`}
+                        className={`w-12 h-12 rounded-xl ${iconBoxStyles[idx % iconBoxStyles.length]
+                          } flex items-center justify-center group-hover:scale-105 transition-transform shrink-0`}
                       >
                         <span className="material-symbols-outlined text-[26px]">play_arrow</span>
                       </div>
@@ -791,11 +788,10 @@ export function HomeScreen({
                       ? { backgroundColor: '#6B24E0', color: '#FFFFFF' }
                       : { backgroundColor: '#FEFEFF', color: '#221D35' }
                   }
-                  className={`px-5 py-2.5 rounded-full font-label text-label-md font-bold flex items-center gap-2 transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-[#6B24E0] text-white shadow-[0_2px_0_#431393]'
-                      : 'bg-[#FEFEFF] border border-[#DDDAEB] text-[#221D35] hover:bg-[#EEEBFF]'
-                  }`}
+                  className={`px-5 py-2.5 rounded-full font-label text-label-md font-bold flex items-center gap-2 transition-colors cursor-pointer ${active
+                    ? 'bg-[#6B24E0] text-white shadow-[0_2px_0_#431393]'
+                    : 'bg-[#FEFEFF] border border-[#DDDAEB] text-[#221D35] hover:bg-[#EEEBFF]'
+                    }`}
                 >
                   <span className="material-symbols-outlined text-[18px]">{chip.icon}</span>
                   <span>{chip.label}</span>
@@ -838,9 +834,8 @@ export function HomeScreen({
                 className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#EEEBFF] text-[#221D35] text-body-sm font-semibold hover:bg-[#DDDAEB] transition-colors cursor-pointer"
               >
                 <span
-                  className={`material-symbols-outlined text-[18px] ${
-                    isMuted ? 'text-[#BE423F]' : 'text-[#217B44]'
-                  }`}
+                  className={`material-symbols-outlined text-[18px] ${isMuted ? 'text-[#BE423F]' : 'text-[#217B44]'
+                    }`}
                 >
                   {isMuted ? 'volume_off' : 'volume_up'}
                 </span>
@@ -1275,11 +1270,10 @@ export function HomeScreen({
                         </p>
                         <div className="flex items-center gap-2 mt-1">
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                              me?.won
-                                ? 'bg-emerald-100 text-[#217B44]'
-                                : 'bg-blue-100 text-blue-700'
-                            }`}
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${me?.won
+                              ? 'bg-emerald-100 text-[#217B44]'
+                              : 'bg-blue-100 text-blue-700'
+                              }`}
                           >
                             {me?.won ? 'Vitória' : 'Partida Concluída'}
                           </span>
@@ -1309,20 +1303,18 @@ export function HomeScreen({
                   ? { backgroundColor: '#6B24E0', color: '#FFFFFF' }
                   : { backgroundColor: '#FEFEFF', color: '#221D35' }
               }
-              className={`px-5 py-2 rounded-full font-label text-label-md font-bold flex items-center gap-2 transition-colors cursor-pointer ${
-                friendsFilter === 'all'
-                  ? 'bg-[#6B24E0] text-white shadow-[0_2px_0_#431393]'
-                  : 'bg-[#FEFEFF] border border-[#DDDAEB] text-[#221D35] hover:bg-[#EEEBFF]'
-              }`}
+              className={`px-5 py-2 rounded-full font-label text-label-md font-bold flex items-center gap-2 transition-colors cursor-pointer ${friendsFilter === 'all'
+                ? 'bg-[#6B24E0] text-white shadow-[0_2px_0_#431393]'
+                : 'bg-[#FEFEFF] border border-[#DDDAEB] text-[#221D35] hover:bg-[#EEEBFF]'
+                }`}
             >
               <span className="material-symbols-outlined text-[18px]">group</span>
               <span>Todos</span>
               <span
-                className={`px-2 py-0.5 rounded-full text-[12px] font-bold ${
-                  friendsFilter === 'all'
-                    ? 'bg-white/20 text-white'
-                    : 'bg-[#E9E4FF] text-[#6B24E0]'
-                }`}
+                className={`px-2 py-0.5 rounded-full text-[12px] font-bold ${friendsFilter === 'all'
+                  ? 'bg-white/20 text-white'
+                  : 'bg-[#E9E4FF] text-[#6B24E0]'
+                  }`}
               >
                 {friendsList.length}
               </span>
@@ -1336,20 +1328,18 @@ export function HomeScreen({
                   ? { backgroundColor: '#6B24E0', color: '#FFFFFF' }
                   : { backgroundColor: '#FEFEFF', color: '#221D35' }
               }
-              className={`px-5 py-2 rounded-full font-label text-label-md font-bold flex items-center gap-2 transition-colors cursor-pointer ${
-                friendsFilter === 'requests'
-                  ? 'bg-[#6B24E0] text-white shadow-[0_2px_0_#431393]'
-                  : 'bg-[#FEFEFF] border border-[#DDDAEB] text-[#221D35] hover:bg-[#EEEBFF]'
-              }`}
+              className={`px-5 py-2 rounded-full font-label text-label-md font-bold flex items-center gap-2 transition-colors cursor-pointer ${friendsFilter === 'requests'
+                ? 'bg-[#6B24E0] text-white shadow-[0_2px_0_#431393]'
+                : 'bg-[#FEFEFF] border border-[#DDDAEB] text-[#221D35] hover:bg-[#EEEBFF]'
+                }`}
             >
               <span className="material-symbols-outlined text-[18px]">mail</span>
               <span>Pedidos de Amizade</span>
               <span
-                className={`px-2 py-0.5 rounded-full text-[12px] font-bold ${
-                  friendsFilter === 'requests'
-                    ? 'bg-white/20 text-white'
-                    : 'bg-amber-100 text-amber-900'
-                }`}
+                className={`px-2 py-0.5 rounded-full text-[12px] font-bold ${friendsFilter === 'requests'
+                  ? 'bg-white/20 text-white'
+                  : 'bg-amber-100 text-amber-900'
+                  }`}
               >
                 {pendingIncoming.length}
               </span>
@@ -1363,11 +1353,10 @@ export function HomeScreen({
                   ? { backgroundColor: '#6B24E0', color: '#FFFFFF' }
                   : { backgroundColor: '#FEFEFF', color: '#221D35' }
               }
-              className={`px-5 py-2 rounded-full font-label text-label-md font-bold flex items-center gap-2 transition-colors cursor-pointer ${
-                friendsFilter === 'add'
-                  ? 'bg-[#6B24E0] text-white shadow-[0_2px_0_#431393]'
-                  : 'bg-[#FEFEFF] border border-[#DDDAEB] text-[#221D35] hover:bg-[#EEEBFF]'
-              }`}
+              className={`px-5 py-2 rounded-full font-label text-label-md font-bold flex items-center gap-2 transition-colors cursor-pointer ${friendsFilter === 'add'
+                ? 'bg-[#6B24E0] text-white shadow-[0_2px_0_#431393]'
+                : 'bg-[#FEFEFF] border border-[#DDDAEB] text-[#221D35] hover:bg-[#EEEBFF]'
+                }`}
             >
               <span className="material-symbols-outlined text-[18px] text-amber-500">
                 person_add
@@ -1656,11 +1645,10 @@ export function HomeScreen({
                   <h3 className="font-title text-title-md text-[#221D35] font-bold flex items-center gap-2">
                     <span>Efeitos Sonoros das Partidas</span>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                        !isMuted
-                          ? 'bg-emerald-100 text-[#217B44]'
-                          : 'bg-rose-100 text-[#BE423F]'
-                      }`}
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${!isMuted
+                        ? 'bg-emerald-100 text-[#217B44]'
+                        : 'bg-rose-100 text-[#BE423F]'
+                        }`}
                     >
                       {!isMuted ? 'Ativado' : 'Silenciado'}
                     </span>

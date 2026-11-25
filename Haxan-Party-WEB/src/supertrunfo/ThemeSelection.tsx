@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   ChevronLeft,
   Plus,
@@ -10,8 +10,9 @@ import {
   Sparkles,
   Loader2,
   Star,
+  Upload,
 } from 'lucide-react';
-import { api } from '../services/api';
+import { api, resolveImageUrl } from '../services/api';
 import type { SuperTrunfoTheme } from '../types/game';
 import type { SuperTrunfoAttribute, SuperTrunfoCard } from '../game/protocol';
 import { generateSuperTrunfoTheme } from '../utils/geminiService';
@@ -48,6 +49,10 @@ export default function ThemeSelectionSuperTrunfo({ onBack, onStart }: Props) {
   // Form states
   const [themeName, setThemeName] = useState('');
   const [themeDescription, setThemeDescription] = useState('');
+  const [themeImageUrl, setThemeImageUrl] = useState('');
+  const [uploadingThemeImg, setUploadingThemeImg] = useState(false);
+  const themeImgInputRef = useRef<HTMLInputElement>(null);
+
   const [attributes, setAttributes] = useState<SuperTrunfoAttribute[]>([
     { key: 'forca', name: 'Força', unit: 'pts', higherWins: true },
     { key: 'velocidade', name: 'Velocidade', unit: 'pts', higherWins: true },
@@ -59,6 +64,9 @@ export default function ThemeSelectionSuperTrunfo({ onBack, onStart }: Props) {
   // Novo input de carta no modal
   const [newCardName, setNewCardName] = useState('');
   const [newCardSubtitle, setNewCardSubtitle] = useState('');
+  const [newCardImageUrl, setNewCardImageUrl] = useState('');
+  const [uploadingCardImg, setUploadingCardImg] = useState(false);
+  const cardImgInputRef = useRef<HTMLInputElement>(null);
   const [newCardIsST, setNewCardIsST] = useState(false);
   const [newCardValues, setNewCardValues] = useState<Record<string, string>>({});
   const [errorMsg, setErrorMsg] = useState('');
@@ -157,6 +165,38 @@ export default function ThemeSelectionSuperTrunfo({ onBack, onStart }: Props) {
     }
   };
 
+  const handleUploadThemeImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingThemeImg(true);
+    try {
+      const res = await api.images.upload(file, 'themes');
+      setThemeImageUrl(res.url);
+      toast.success('Capa do tema enviada para o R2!');
+    } catch (err: any) {
+      toast.error(err?.message || 'Erro ao enviar imagem do tema.');
+    } finally {
+      setUploadingThemeImg(false);
+      if (themeImgInputRef.current) themeImgInputRef.current.value = '';
+    }
+  };
+
+  const handleUploadCardImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingCardImg(true);
+    try {
+      const res = await api.images.upload(file, 'cards');
+      setNewCardImageUrl(res.url);
+      toast.success('Imagem da carta enviada para o R2!');
+    } catch (err: any) {
+      toast.error(err?.message || 'Erro ao enviar imagem da carta.');
+    } finally {
+      setUploadingCardImg(false);
+      if (cardImgInputRef.current) cardImgInputRef.current.value = '';
+    }
+  };
+
   const handleAddDraftCard = () => {
     if (!newCardName.trim()) {
       toast.error('Digite o nome da carta.');
@@ -177,12 +217,14 @@ export default function ThemeSelectionSuperTrunfo({ onBack, onStart }: Props) {
       {
         name: newCardName.trim(),
         subtitle: newCardSubtitle.trim(),
+        imageUrl: newCardImageUrl.trim() || null,
         isSuperTrunfo: newCardIsST,
         values,
       },
     ]);
     setNewCardName('');
     setNewCardSubtitle('');
+    setNewCardImageUrl('');
     setNewCardIsST(false);
     setNewCardValues({});
   };
@@ -222,6 +264,7 @@ export default function ThemeSelectionSuperTrunfo({ onBack, onStart }: Props) {
         textColor: 'text-amber-900',
         buttonColor: 'bg-amber-600',
         icon: 'Layers',
+        imageUrl: themeImageUrl.trim() || null,
         attributes: validAttrs,
         cards,
       });
@@ -235,6 +278,7 @@ export default function ThemeSelectionSuperTrunfo({ onBack, onStart }: Props) {
       setSelectedId(newTheme.id);
       setThemeName('');
       setThemeDescription('');
+      setThemeImageUrl('');
       setCards([]);
       setAiPrompt('');
       setShowModal(false);
@@ -306,15 +350,23 @@ export default function ThemeSelectionSuperTrunfo({ onBack, onStart }: Props) {
                   : 'border-[#DDDAEB] hover:border-[#6B24E0]/50 shadow-sm'
               }`}
             >
-              <div
-                style={{
-                  backgroundColor: isSelected ? '#6B24E0' : '#E9E4FF',
-                  color: isSelected ? '#FFFFFF' : '#6B24E0',
-                }}
-                className="w-13 h-13 rounded-2xl flex items-center justify-center shrink-0 transition-colors p-3"
-              >
-                <Icon size={26} />
-              </div>
+              {theme.imageUrl ? (
+                <img
+                  src={resolveImageUrl(theme.imageUrl)}
+                  alt={theme.name}
+                  className="w-14 h-14 rounded-2xl object-cover border border-[#DDDAEB] shrink-0"
+                />
+              ) : (
+                <div
+                  style={{
+                    backgroundColor: isSelected ? '#6B24E0' : '#E9E4FF',
+                    color: isSelected ? '#FFFFFF' : '#6B24E0',
+                  }}
+                  className="w-13 h-13 rounded-2xl flex items-center justify-center shrink-0 transition-colors p-3"
+                >
+                  <Icon size={26} />
+                </div>
+              )}
 
               <div className="flex-1 pr-2 min-w-0">
                 <div className="flex flex-wrap items-center gap-2 mb-1">
@@ -500,6 +552,53 @@ export default function ThemeSelectionSuperTrunfo({ onBack, onStart }: Props) {
                 </div>
               </div>
 
+              {/* Capa do Tema no R2 */}
+              <div className="flex items-center justify-between gap-3 bg-[#EEEBFF]/50 border border-[#DDDAEB] rounded-xl p-2.5">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  {themeImageUrl && (
+                    <img
+                      src={resolveImageUrl(themeImageUrl)}
+                      alt="Capa"
+                      className="w-10 h-10 rounded-lg object-cover border border-[#DDDAEB] shrink-0"
+                    />
+                  )}
+                  <span className="text-xs font-bold text-[#221D35] truncate">
+                    {themeImageUrl ? 'Capa do tema enviada ao R2' : 'Capa do Tema (opcional)'}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <input
+                    ref={themeImgInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    onChange={handleUploadThemeImage}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    disabled={uploadingThemeImg}
+                    onClick={() => themeImgInputRef.current?.click()}
+                    className="px-3 py-1.5 rounded-lg bg-white border border-[#6B24E0] text-[#6B24E0] font-bold text-xs flex items-center gap-1 cursor-pointer"
+                  >
+                    {uploadingThemeImg ? (
+                      <Loader2 size={13} className="animate-spin" />
+                    ) : (
+                      <Upload size={13} />
+                    )}
+                    Subir Capa
+                  </button>
+                  {themeImageUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setThemeImageUrl('')}
+                      className="p-1 text-rose-600"
+                    >
+                      <X size={14} />
+                    </button>
+                  )}
+                </div>
+              </div>
+
               {/* Atributos */}
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#5F5B6E] mb-1.5">
@@ -580,7 +679,7 @@ export default function ThemeSelectionSuperTrunfo({ onBack, onStart }: Props) {
                   </button>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <input
                     type="text"
                     value={newCardName}
@@ -595,6 +694,37 @@ export default function ThemeSelectionSuperTrunfo({ onBack, onStart }: Props) {
                     placeholder="Subtítulo / Categoria (opcional)"
                     className="bg-white border border-[#DDDAEB] rounded-xl px-3 py-1.5 text-xs text-[#221D35] outline-none"
                   />
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      ref={cardImgInputRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/gif"
+                      onChange={handleUploadCardImage}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      disabled={uploadingCardImg}
+                      onClick={() => cardImgInputRef.current?.click()}
+                      className="flex-1 bg-white border border-[#DDDAEB] hover:border-[#6B24E0] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#6B24E0] flex items-center justify-center gap-1 cursor-pointer"
+                    >
+                      {uploadingCardImg ? (
+                        <Loader2 size={13} className="animate-spin" />
+                      ) : (
+                        <Upload size={13} />
+                      )}
+                      {newCardImageUrl ? 'Imagem OK' : 'Foto da Carta'}
+                    </button>
+                    {newCardImageUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setNewCardImageUrl('')}
+                        className="p-1 text-rose-500"
+                      >
+                        <X size={13} />
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">

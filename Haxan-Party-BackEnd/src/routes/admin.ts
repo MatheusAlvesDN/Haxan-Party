@@ -6,6 +6,8 @@ import { GAME_IDS } from '../types';
 import { body, fail, now, parseJson } from '../lib/http';
 import { signAdminToken, verifyAdminToken } from '../auth/tokens';
 import { themeOut, type ThemeRow } from './content';
+import { ensureSuperTrunfoSchema } from '../lib/supertrunfoInit';
+import { uploadToR2 } from './images';
 
 const loginSchema = z.object({
   secret: z.string().min(1),
@@ -20,6 +22,7 @@ const createThemeSchema = z.object({
   textColor: z.string().max(100).optional(),
   buttonColor: z.string().max(200).nullable().optional(),
   icon: z.string().max(50).optional(),
+  imageUrl: z.string().trim().max(500).nullable().optional(),
   isActive: z.boolean().optional(),
   sortOrder: z.number().int().min(0).max(10000).optional(),
 });
@@ -41,6 +44,7 @@ const stAttributeItemSchema = z.object({
 const stCardItemSchema = z.object({
   name: z.string().trim().min(1).max(100),
   subtitle: z.string().trim().max(120).optional().default(''),
+  imageUrl: z.string().trim().max(500).nullable().optional(),
   isSuperTrunfo: z.boolean().optional().default(false),
   values: z.record(z.string(), z.number()),
 });
@@ -125,14 +129,15 @@ async function listThemeItems(env: Env, theme: ThemeRow) {
     }
     case 'supertrunfo': {
       const { results } = await env.DB.prepare(
-        'SELECT id, name, subtitle, is_super_trunfo, values_json FROM supertrunfo_cards WHERE theme_id = ? ORDER BY id DESC',
+        'SELECT id, name, subtitle, image_url, is_super_trunfo, values_json FROM supertrunfo_cards WHERE theme_id = ? ORDER BY id DESC',
       )
         .bind(theme.id)
-        .all<{ id: number; name: string; subtitle: string; is_super_trunfo: number; values_json: string }>();
+        .all<{ id: number; name: string; subtitle: string; image_url?: string | null; is_super_trunfo: number; values_json: string }>();
       return results.map((r) => ({
         id: r.id,
         name: r.name,
         subtitle: r.subtitle ?? '',
+        imageUrl: r.image_url ?? null,
         isSuperTrunfo: !!r.is_super_trunfo,
         values: parseJson<Record<string, number>>(r.values_json, {}),
       }));
@@ -168,6 +173,7 @@ admin.get('/me', (c) => c.json({ ok: true, role: 'admin' }));
 
 /** Lista os jogos com total de temas oficiais. */
 admin.get('/games', async (c) => {
+  await ensureSuperTrunfoSchema(c.env);
   const { results } = await c.env.DB.prepare(
     `SELECT g.id, g.name, g.description, g.icon, g.sort_order,
             COUNT(t.id) AS themes_count
@@ -182,6 +188,9 @@ admin.get('/games', async (c) => {
 /** Lista todos os temas oficiais de um jogo (inclusive inativos) com contagem de itens. */
 admin.get('/games/:gameId/themes', async (c) => {
   const gameId = c.req.param('gameId');
+  if (gameId === 'supertrunfo') {
+    await ensureSuperTrunfoSchema(c.env);
+  }
   const table = contentTable(gameId);
   const { results } = await c.env.DB.prepare(
     `SELECT t.*, (SELECT COUNT(*) FROM ${table} i WHERE i.theme_id = t.id) AS items_count
@@ -203,6 +212,7 @@ admin.get('/games/:gameId/themes', async (c) => {
 
 /** Cria um novo tema oficial. */
 admin.post('/themes', async (c) => {
+  await ensureSuperTrunfoSchema(c.env);
   const t = await body(c, createThemeSchema);
   const slug = slugify(t.name);
   const origId = t.id || `${slug}_${crypto.randomUUID().slice(0, 6)}`;
@@ -212,8 +222,8 @@ admin.post('/themes', async (c) => {
   if (existing) fail(409, `Já existe um tema com o id '${id}'`);
 
   await c.env.DB.prepare(
-    `INSERT INTO themes (id, original_theme_id, game_id, owner_id, name, description, color, text_color, button_color, icon, is_active, sort_order)
-     VALUES (?1, ?2, ?3, NULL, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)`,
+    `INSERT INTO themes (id, original_theme_id, game_id, owner_id, name, description, color, text_color, button_color, icon, image_url, is_active, sort_order)
+     VALUES (?1, ?2, ?3, NULL, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)`,
   )
     .bind(
       id,
@@ -225,6 +235,7 @@ admin.post('/themes', async (c) => {
       t.textColor ?? 'text-slate-900',
       t.buttonColor ?? null,
       t.icon ?? 'Star',
+      t.imageUrl ?? null,
       t.isActive === false ? 0 : 1,
       t.sortOrder ?? 0,
     )
@@ -236,14 +247,15 @@ admin.post('/themes', async (c) => {
 
 /** Atualiza um tema oficial. */
 admin.put('/themes/:themeId', async (c) => {
+  await ensureSuperTrunfoSchema(c.env);
   const existing = await officialTheme(c.env, c.req.param('themeId'));
   const t = await body(c, updateThemeSchema);
 
   await c.env.DB.prepare(
     `UPDATE themes
      SET name = ?1, description = ?2, color = ?3, text_color = ?4, button_color = ?5,
-         icon = ?6, is_active = ?7, sort_order = ?8, updated_at = ?9
-     WHERE id = ?10 AND owner_id IS NULL`,
+         icon = ?6, image_url = ?7, is_active = ?8, sort_order = ?9, updated_at = ?10
+     WHERE id = ?11 AND owner_id IS NULL`,
   )
     .bind(
       t.name ?? existing.name,
@@ -252,6 +264,7 @@ admin.put('/themes/:themeId', async (c) => {
       t.textColor ?? existing.text_color,
       t.buttonColor === undefined ? existing.button_color : t.buttonColor,
       t.icon ?? existing.icon,
+      t.imageUrl === undefined ? (existing.image_url ?? null) : t.imageUrl,
       t.isActive === undefined ? existing.is_active : t.isActive ? 1 : 0,
       t.sortOrder ?? (existing as ThemeRow & { sort_order?: number }).sort_order ?? 0,
       now(),
@@ -324,8 +337,9 @@ admin.post('/themes/:themeId/items', async (c) => {
   } else if (theme.game_id === 'supertrunfo') {
     const { items } = await body(c, batchStCardsSchema);
     await c.env.DB.prepare(
-      `INSERT INTO supertrunfo_cards (theme_id, name, subtitle, is_super_trunfo, values_json)
+      `INSERT INTO supertrunfo_cards (theme_id, name, subtitle, image_url, is_super_trunfo, values_json)
        SELECT ?1, json_extract(value, '$.name'), COALESCE(json_extract(value, '$.subtitle'), ''),
+              json_extract(value, '$.imageUrl'),
               CASE WHEN json_extract(value, '$.isSuperTrunfo') = 1 THEN 1 ELSE 0 END,
               COALESCE(json_extract(value, '$.values'), '{}')
        FROM json_each(?2) ORDER BY key`,
@@ -375,15 +389,24 @@ admin.put('/themes/:themeId/items/:itemId', async (c) => {
   if (theme.game_id === 'supertrunfo') {
     const data = await body(c, stCardItemSchema);
     const res = await c.env.DB.prepare(
-      'UPDATE supertrunfo_cards SET name = ?1, subtitle = ?2, is_super_trunfo = ?3, values_json = ?4 WHERE id = ?5 AND theme_id = ?6',
+      'UPDATE supertrunfo_cards SET name = ?1, subtitle = ?2, image_url = ?3, is_super_trunfo = ?4, values_json = ?5 WHERE id = ?6 AND theme_id = ?7',
     )
-      .bind(data.name, data.subtitle ?? '', data.isSuperTrunfo ? 1 : 0, JSON.stringify(data.values ?? {}), itemId, theme.id)
+      .bind(
+        data.name,
+        data.subtitle ?? '',
+        data.imageUrl ?? null,
+        data.isSuperTrunfo ? 1 : 0,
+        JSON.stringify(data.values ?? {}),
+        itemId,
+        theme.id,
+      )
       .run();
     if (!res.meta.changes) fail(404, 'Carta não encontrada');
     return c.json({
       id: itemId,
       name: data.name,
       subtitle: data.subtitle ?? '',
+      imageUrl: data.imageUrl ?? null,
       isSuperTrunfo: !!data.isSuperTrunfo,
       values: data.values ?? {},
     });
@@ -408,6 +431,46 @@ admin.delete('/themes/:themeId/items/:itemId', async (c) => {
     .bind(itemId, theme.id)
     .run();
   if (!res.meta.changes) fail(404, 'Item não encontrado');
+  return c.json({ ok: true });
+});
+
+/** Upload de imagem pelo Painel Admin para o bucket R2 (haxan-party-images). */
+admin.post('/images/upload', async (c) => {
+  const form = await c.req.formData().catch(() => null);
+  if (!form) fail(400, 'Envie um formulário multipart/form-data');
+
+  const file = form.get('file');
+  const folder = form.get('folder');
+  if (!(file instanceof File)) {
+    fail(400, 'Arquivo de imagem ausente (campo "file")');
+  }
+
+  const uploaded = await uploadToR2(c.env, file, typeof folder === 'string' ? folder : 'general');
+  return c.json(uploaded, 201);
+});
+
+/** Lista imagens armazenadas no bucket R2. */
+admin.get('/images', async (c) => {
+  if (!c.env.IMAGES) fail(500, 'Bucket R2 IMAGES não configurado');
+  const prefix = c.req.query('prefix') || undefined;
+  const listed = await c.env.IMAGES.list({ prefix, limit: 300 });
+  const items = listed.objects
+    .map((obj) => ({
+      key: obj.key,
+      url: `/api/v1/images/${obj.key}`,
+      size: obj.size,
+      uploaded: obj.uploaded.toISOString(),
+    }))
+    .sort((a, b) => b.uploaded.localeCompare(a.uploaded));
+  return c.json({ items });
+});
+
+/** Exclui uma imagem do bucket R2 pela key. */
+admin.delete('/images', async (c) => {
+  if (!c.env.IMAGES) fail(500, 'Bucket R2 IMAGES não configurado');
+  const key = c.req.query('key');
+  if (!key) fail(400, 'Informe a key da imagem');
+  await c.env.IMAGES.delete(key);
   return c.json({ ok: true });
 });
 

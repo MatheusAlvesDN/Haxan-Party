@@ -9,10 +9,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "seed:build": "node scripts/seed.mjs",
-    "db:migrate:local": "wrangler d1 migrations apply ito-db --local",
-    "db:migrate:remote": "wrangler d1 migrations apply ito-db --remote",
-    "db:seed:local": "node scripts/seed.mjs && wrangler d1 execute ito-db --local --file=scripts/seed.sql",
-    "db:seed:remote": "node scripts/seed.mjs && wrangler d1 execute ito-db --remote --file=scripts/seed.sql",
+    "db:migrate:local": "wrangler d1 migrations apply haxan-party --local",
+    "db:migrate:remote": "wrangler d1 migrations apply haxan-party --remote",
+    "db:seed:local": "node scripts/seed.mjs && wrangler d1 execute haxan-party --local --file=scripts/seed.sql",
+    "db:seed:remote": "node scripts/seed.mjs && wrangler d1 execute haxan-party --remote --file=scripts/seed.sql",
     "sync-protocol": "node scripts/sync-protocol.mjs"
   },
   "dependencies": {

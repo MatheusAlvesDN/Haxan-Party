@@ -13,6 +13,8 @@ const out = [];
 out.push(`DELETE FROM questions WHERE theme_id IN (SELECT id FROM themes WHERE owner_id IS NULL);`);
 out.push(`DELETE FROM impostor_scenarios WHERE theme_id IN (SELECT id FROM themes WHERE owner_id IS NULL);`);
 out.push(`DELETE FROM whoami_personalities WHERE theme_id IN (SELECT id FROM themes WHERE owner_id IS NULL);`);
+out.push(`DELETE FROM supertrunfo_attributes WHERE theme_id IN (SELECT id FROM themes WHERE owner_id IS NULL);`);
+out.push(`DELETE FROM supertrunfo_cards WHERE theme_id IN (SELECT id FROM themes WHERE owner_id IS NULL);`);
 out.push(`DELETE FROM themes WHERE owner_id IS NULL;`);
 
 // Jogos: upsert (não apagar, pois temas custom referenciam games)
@@ -23,7 +25,7 @@ data.games.forEach((g, gi) => {
   );
 });
 
-const counts = { themes: 0, questions: 0, scenarios: 0, personalities: 0 };
+const counts = { themes: 0, questions: 0, scenarios: 0, personalities: 0, stAttributes: 0, stCards: 0 };
 
 function insertBatched(table, cols, rows) {
   const BATCH = 200;
@@ -63,6 +65,24 @@ for (const g of data.games) {
   }
   insertBatched('whoami_personalities', ['theme_id', 'name'], pRows);
   counts.personalities += pRows.length;
+
+  const attrRows = [];
+  for (const [orig, list] of Object.entries(g.attributesByTheme || {})) {
+    list.forEach((a, idx) => {
+      attrRows.push([`${g.id}_${orig}`, a.key, a.name, a.unit || '', a.higherWins === false ? 0 : 1, idx]);
+    });
+  }
+  insertBatched('supertrunfo_attributes', ['theme_id', 'key', 'name', 'unit', 'higher_wins', 'sort_order'], attrRows);
+  counts.stAttributes += attrRows.length;
+
+  const cardRows = [];
+  for (const [orig, list] of Object.entries(g.cardsByTheme || {})) {
+    for (const c of list) {
+      cardRows.push([`${g.id}_${orig}`, c.name, c.subtitle || '', c.isSuperTrunfo ? 1 : 0, JSON.stringify(c.values || {})]);
+    }
+  }
+  insertBatched('supertrunfo_cards', ['theme_id', 'name', 'subtitle', 'is_super_trunfo', 'values_json'], cardRows);
+  counts.stCards += cardRows.length;
 }
 
 fs.writeFileSync(path.join(SCRIPT_DIR, 'seed.sql'), out.join('\n') + '\n', 'utf-8');

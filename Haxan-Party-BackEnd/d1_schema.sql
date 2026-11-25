@@ -58,6 +58,7 @@ CREATE TABLE IF NOT EXISTS themes (
   text_color TEXT NOT NULL DEFAULT 'text-slate-900',
   button_color TEXT,
   icon TEXT NOT NULL DEFAULT 'Star',
+  image_url TEXT,
   is_active INTEGER NOT NULL DEFAULT 1,
   sort_order INTEGER NOT NULL DEFAULT 0,
   created_at INTEGER NOT NULL DEFAULT (unixepoch()),
@@ -104,6 +105,7 @@ CREATE TABLE IF NOT EXISTS supertrunfo_cards (
   theme_id TEXT NOT NULL REFERENCES themes(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   subtitle TEXT NOT NULL DEFAULT '',
+  image_url TEXT,
   is_super_trunfo INTEGER NOT NULL DEFAULT 0,
   values_json TEXT NOT NULL DEFAULT '{}'
 );

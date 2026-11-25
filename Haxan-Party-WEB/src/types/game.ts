@@ -11,6 +11,7 @@ export type BaseTheme = {
   textColor: string;
   buttonColor?: string;
   icon: React.ElementType | string;
+  imageUrl?: string | null;
 };
 
 export type Theme = BaseTheme;

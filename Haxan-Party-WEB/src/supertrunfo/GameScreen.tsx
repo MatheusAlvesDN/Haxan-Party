@@ -4,6 +4,7 @@ import type { SuperTrunfoCard, SuperTrunfoView } from '../game/protocol';
 import { triggerVibration } from '../utils/haptics';
 import { audioService } from '../utils/audioService';
 import { getAvatarUrl } from '../utils/avatarService';
+import { resolveImageUrl } from '../services/api';
 import {
   ChevronLeft,
   Crown,
@@ -123,6 +124,17 @@ export default function GameScreenSuperTrunfo({
             </div>
           )}
         </div>
+
+        {/* Ilustração da Carta (se enviada para o R2) */}
+        {card.imageUrl && (
+          <div className="relative w-full h-44 bg-[#EEEBFF] border-b border-[#DDDAEB] overflow-hidden">
+            <img
+              src={resolveImageUrl(card.imageUrl)}
+              alt={card.name}
+              className="w-full h-full object-cover select-none"
+            />
+          </div>
+        )}
 
         {/* Lista de Atributos */}
         <div className="p-4 space-y-2.5 flex-1 flex flex-col justify-center bg-[#FEFEFF]">

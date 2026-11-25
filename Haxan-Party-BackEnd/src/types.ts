@@ -2,6 +2,7 @@ import type { RoomDO } from './rooms/RoomDO';
 
 export interface Env {
   DB: D1Database;
+  IMAGES: R2Bucket;
   ROOMS: DurableObjectNamespace<RoomDO>;
   JWT_SECRET: string;
   ADMIN_SECRET?: string;

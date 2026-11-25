@@ -23,6 +23,7 @@ const stAttributeSchema = z.object({
 const stCardSchema = z.object({
   name: z.string().trim().min(1).max(100),
   subtitle: z.string().trim().max(120).optional().default(''),
+  imageUrl: z.string().trim().max(500).nullable().optional(),
   isSuperTrunfo: z.boolean().optional().default(false),
   values: z.record(z.string(), z.number()),
 });
@@ -35,6 +36,7 @@ const themeSchema = z.object({
   textColor: z.string().max(100).optional(),
   buttonColor: z.string().max(200).nullable().optional(),
   icon: z.string().max(50).optional(),
+  imageUrl: z.string().trim().max(500).nullable().optional(),
   questions: z.array(z.string().trim().min(1).max(500)).max(500).optional(),
   scenarios: z.array(scenarioSchema).max(200).optional(),
   personalities: z.array(z.string().trim().min(1).max(200)).max(1000).optional(),
@@ -92,8 +94,9 @@ function contentStatements(env: Env, themeId: string, t: ThemeInput): D1Prepared
     stmts.push(
       db
         .prepare(
-          `INSERT INTO supertrunfo_cards (theme_id, name, subtitle, is_super_trunfo, values_json)
+          `INSERT INTO supertrunfo_cards (theme_id, name, subtitle, image_url, is_super_trunfo, values_json)
            SELECT ?1, json_extract(value, '$.name'), COALESCE(json_extract(value, '$.subtitle'), ''),
+                  json_extract(value, '$.imageUrl'),
                   CASE WHEN json_extract(value, '$.isSuperTrunfo') = 1 THEN 1 ELSE 0 END,
                   COALESCE(json_extract(value, '$.values'), '{}')
            FROM json_each(?2) ORDER BY key`,
@@ -138,8 +141,8 @@ themes.post('/', async (c) => {
   const id = `custom_${crypto.randomUUID()}`;
   await c.env.DB.batch([
     c.env.DB.prepare(
-      `INSERT INTO themes (id, original_theme_id, game_id, owner_id, name, description, color, text_color, button_color, icon)
-       VALUES (?1, ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)`,
+      `INSERT INTO themes (id, original_theme_id, game_id, owner_id, name, description, color, text_color, button_color, icon, image_url)
+       VALUES (?1, ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)`,
     ).bind(
       id,
       t.gameId,
@@ -150,6 +153,7 @@ themes.post('/', async (c) => {
       t.textColor ?? 'text-slate-900',
       t.buttonColor ?? null,
       t.icon ?? 'Star',
+      t.imageUrl ?? null,
     ),
     ...contentStatements(c.env, id, t),
   ]);
@@ -163,7 +167,7 @@ themes.put('/:id', async (c) => {
   if (existing.game_id !== t.gameId) fail(400, 'Não é possível mudar o jogo de um tema');
   await c.env.DB.batch([
     c.env.DB.prepare(
-      `UPDATE themes SET name = ?, description = ?, color = ?, text_color = ?, button_color = ?, icon = ?, updated_at = ?
+      `UPDATE themes SET name = ?, description = ?, color = ?, text_color = ?, button_color = ?, icon = ?, image_url = ?, updated_at = ?
        WHERE id = ? AND owner_id = ?`,
     ).bind(
       t.name,
@@ -172,6 +176,7 @@ themes.put('/:id', async (c) => {
       t.textColor ?? existing.text_color,
       t.buttonColor === undefined ? existing.button_color : t.buttonColor,
       t.icon ?? existing.icon,
+      t.imageUrl === undefined ? (existing.image_url ?? null) : t.imageUrl,
       now(),
       existing.id,
       uid,
