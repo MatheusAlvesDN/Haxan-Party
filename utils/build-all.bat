@@ -10,19 +10,25 @@ echo  Compilando todos os projetos (Build)
 echo ===================================================
 
 echo.
-echo [1/3] Compilando Haxan-Party-BackEnd (Typecheck)...
+echo [1/4] Compilando Haxan-Party-BackEnd (Typecheck)...
 cd /d "%ROOT_DIR%\Haxan-Party-BackEnd"
 call npm run typecheck
 if errorlevel 1 goto error
 
 echo.
-echo [2/3] Compilando Haxan-Party-WEB...
+echo [2/4] Compilando Haxan-Party-WEB...
 cd /d "%ROOT_DIR%\Haxan-Party-WEB"
 call npm run build
 if errorlevel 1 goto error
 
 echo.
-echo [3/3] Compilando Haxan-Party-APP...
+echo [3/4] Compilando Haxan-Party-ADMIN...
+cd /d "%ROOT_DIR%\Haxan-Party-ADMIN"
+call npm run build
+if errorlevel 1 goto error
+
+echo.
+echo [4/4] Compilando Haxan-Party-APP...
 cd /d "%ROOT_DIR%\Haxan-Party-APP"
 call npm run build
 if errorlevel 1 goto error

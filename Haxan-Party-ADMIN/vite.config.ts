@@ -6,7 +6,6 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 9997,
-    allowedHosts: true,
     proxy: {
       '/api': {
         target: 'https://backparty.haxan.com.br',

@@ -10,19 +10,25 @@ echo  Instalando dependencias de todos os modulos
 echo ===================================================
 
 echo.
-echo [1/3] Instalando Haxan-Party-BackEnd...
+echo [1/4] Instalando Haxan-Party-BackEnd...
 cd /d "%ROOT_DIR%\Haxan-Party-BackEnd"
 call npm install
 if errorlevel 1 goto error
 
 echo.
-echo [2/3] Instalando Haxan-Party-WEB...
+echo [2/4] Instalando Haxan-Party-WEB...
 cd /d "%ROOT_DIR%\Haxan-Party-WEB"
 call npm install
 if errorlevel 1 goto error
 
 echo.
-echo [3/3] Instalando Haxan-Party-APP...
+echo [3/4] Instalando Haxan-Party-ADMIN...
+cd /d "%ROOT_DIR%\Haxan-Party-ADMIN"
+call npm install
+if errorlevel 1 goto error
+
+echo.
+echo [4/4] Instalando Haxan-Party-APP...
 cd /d "%ROOT_DIR%\Haxan-Party-APP"
 call npm install
 if errorlevel 1 goto error

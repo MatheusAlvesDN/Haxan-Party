@@ -4,6 +4,7 @@ import { classicEngine, type ClassicState } from '../src/games/classic';
 import { impostorEngine, type ImpostorState } from '../src/games/impostor';
 import { whoamiEngine, type WhoAmIState } from '../src/games/whoami';
 import { whatDoYouKnowEngine, type WhatDoYouKnowState } from '../src/games/whatdoyouknow';
+import { supertrunfoEngine, type SuperTrunfoState } from '../src/games/supertrunfo';
 
 const seats: Seat[] = [
   { id: 'a', name: 'Ana' },
@@ -215,6 +216,9 @@ describe('Quem Sou Eu', () => {
     expect(JSON.stringify(v)).not.toContain(mine);
     expect(v.players.find((p) => p.seatId === 'a')!.personality).toBeTruthy();
 
+    // jogador online não pode marcar o próprio palpite
+    expect(err(whoamiEngine.apply(s, { type: 'TOGGLE_GUESS', seatId: 'b' }, guest('b'), ctx()))).toMatch(/próprio palpite/);
+
     // acertou → passa a ver
     s = ok(whoamiEngine.apply(s, { type: 'TOGGLE_GUESS', seatId: 'b' }, guest('c'), ctx()));
     expect(whoamiEngine.view(s, { seatId: 'b', local: false }, 0).players.find((p) => p.seatId === 'b')!.personality).toBe(mine);
@@ -274,5 +278,42 @@ describe('O Que Você Sabe', () => {
     }
     expect(new Set(targets).size).toBe(3);
     expect(new Set(questions).size).toBe(3);
+  });
+});
+
+// ---------------------------------------------------------------- Super Trunfo
+describe('Super Trunfo', () => {
+  const attributes = [
+    { key: 'forca', name: 'Força', unit: '', higherWins: true },
+    { key: 'peso', name: 'Peso', unit: 'kg', higherWins: false },
+  ];
+  const cards = [
+    { id: 1, name: 'C1', subtitle: '', isSuperTrunfo: false, values: { forca: 90, peso: 100 } },
+    { id: 2, name: 'C2', subtitle: '', isSuperTrunfo: false, values: { forca: 50, peso: 40 } },
+    { id: 3, name: 'C3', subtitle: '', isSuperTrunfo: true, values: { forca: 70, peso: 60 } },
+    { id: 4, name: 'C4', subtitle: '', isSuperTrunfo: false, values: { forca: 80, peso: 80 } },
+  ];
+  const stContent = [{ id: 'st', name: 'ST', color: '#000', attributes, cards }];
+  const stSeats = seats.slice(0, 2);
+
+  it('distribui cartas, resolve rodada, reseta timer e trata empate em END_MATCH', () => {
+    let s = supertrunfoEngine.init({ seats: stSeats, config: undefined, content: stContent, local: false }, ctx(2)) as SuperTrunfoState;
+    expect(s.decks.a.length).toBe(2);
+    expect(s.decks.b.length).toBe(2);
+
+    // Empate de cartas ao encerrar manualmente retorna null
+    const endTie = supertrunfoEngine.apply(s, { type: 'END_MATCH' }, host, ctx());
+    expect(ok(endTie).matchWinnerSeatId).toBeNull();
+
+    // Inicia timer e escolhe atributo → timer deve ser resetado
+    s = ok(supertrunfoEngine.apply(s, { type: 'TIMER_START' }, host, ctx(1, 10_000)));
+    expect(s.timer.running).toBe(true);
+    const turnActor = s.turnSeatId === 'a' ? host : guest('b');
+    s = ok(supertrunfoEngine.apply(s, { type: 'CHOOSE_ATTRIBUTE', attributeKey: 'forca' }, turnActor, ctx()));
+    expect(s.phase).toBe('reveal');
+    expect(s.timer.running).toBe(false);
+    s = ok(supertrunfoEngine.apply(s, { type: 'NEXT_TURN' }, host, ctx()));
+    expect(['choosing', 'finished']).toContain(s.phase);
+    expect(s.timer.running).toBe(false);
   });
 });

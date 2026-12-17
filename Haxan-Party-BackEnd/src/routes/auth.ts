@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppEnv, AuthUser, Env } from '../types';
 import { body, fail, now } from '../lib/http';
+import { enforceRateLimit } from '../lib/rateLimit';
 import { hashPassword, verifyPassword } from '../auth/password';
 import { consumeRefreshToken, issueRefreshToken, revokeRefreshToken, signAccessToken } from '../auth/tokens';
 import { verifyGoogleIdToken } from '../auth/google';
@@ -34,6 +35,15 @@ export const userOut = (u: UserRow) => ({
   createdAt: u.created_at,
 });
 
+export const publicUserOut = (u: UserRow) => ({
+  id: u.id,
+  displayName: u.display_name,
+  avatar: u.avatar,
+  friendCode: u.friend_code || generateFriendCode(u.id),
+  isGuest: !!u.is_guest,
+  createdAt: u.created_at,
+});
+
 export const getUser = (env: Env, id: string) => env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(id).first<UserRow>();
 
 async function session(env: Env, u: UserRow) {
@@ -53,6 +63,27 @@ async function mergeGuestInto(env: Env, guestId: string, userId: string) {
   if (guestId === userId) return;
   const guest = await getUser(env, guestId);
   if (!guest?.is_guest) return;
+
+  const { results: guestFriendships } = await env.DB.prepare(
+    'SELECT user1_id, user2_id, status, requested_by, created_at, updated_at FROM friendships WHERE user1_id = ?1 OR user2_id = ?1',
+  )
+    .bind(guestId)
+    .all<{ user1_id: string; user2_id: string; status: string; requested_by: string; created_at: number; updated_at: number }>();
+
+  const friendshipInserts = guestFriendships.flatMap((f) => {
+    const otherId = f.user1_id === guestId ? f.user2_id : f.user1_id;
+    if (otherId === userId) return [];
+    const [u1, u2] = userId < otherId ? [userId, otherId] : [otherId, userId];
+    const requestedBy = f.requested_by === guestId ? userId : f.requested_by;
+    return [
+      env.DB.prepare(
+        `INSERT INTO friendships (id, user1_id, user2_id, status, requested_by, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(user1_id, user2_id) DO NOTHING`,
+      ).bind(crypto.randomUUID(), u1, u2, f.status, requestedBy, f.created_at, f.updated_at),
+    ];
+  });
+
   await env.DB.batch([
     env.DB.prepare('UPDATE themes SET owner_id = ?1 WHERE owner_id = ?2').bind(userId, guestId),
     env.DB.prepare(
@@ -62,9 +93,7 @@ async function mergeGuestInto(env: Env, guestId: string, userId: string) {
     ).bind(userId, guestId),
     env.DB.prepare('UPDATE matches SET host_user_id = ?1 WHERE host_user_id = ?2').bind(userId, guestId),
     env.DB.prepare('UPDATE OR IGNORE match_players SET user_id = ?1 WHERE user_id = ?2').bind(userId, guestId),
-    env.DB.prepare('UPDATE OR IGNORE friendships SET user1_id = ?1 WHERE user1_id = ?2').bind(userId, guestId),
-    env.DB.prepare('UPDATE OR IGNORE friendships SET user2_id = ?1 WHERE user2_id = ?2').bind(userId, guestId),
-    env.DB.prepare('UPDATE OR IGNORE friendships SET requested_by = ?1 WHERE requested_by = ?2').bind(userId, guestId),
+    ...friendshipInserts,
     env.DB.prepare('UPDATE OR IGNORE game_invites SET from_user_id = ?1 WHERE from_user_id = ?2').bind(userId, guestId),
     env.DB.prepare('UPDATE OR IGNORE game_invites SET to_user_id = ?1 WHERE to_user_id = ?2').bind(userId, guestId),
     env.DB.prepare('DELETE FROM users WHERE id = ?').bind(guestId),
@@ -79,6 +108,7 @@ export const auth = new Hono<AppEnv>();
 
 /** Cria um usuário convidado — permite jogar e salvar dados sem cadastro. */
 auth.post('/guest', async (c) => {
+  enforceRateLimit(c, 'auth:guest', 15, 3600);
   const { displayName, avatar } = await body(
     c,
     z.object({ displayName: nameSchema.optional(), avatar: z.string().max(200).optional() }),
@@ -95,6 +125,7 @@ auth.post('/guest', async (c) => {
 
 /** Cadastro com email+senha. Se a requisição vier autenticada como convidado, converte o convidado (mantém os dados). */
 auth.post('/register', async (c) => {
+  enforceRateLimit(c, 'auth:register', 10, 3600);
   const data = await body(c, z.object({ email: emailSchema, password: passwordSchema, displayName: nameSchema.optional() }));
   const exists = await c.env.DB.prepare('SELECT 1 FROM users WHERE email = ?').bind(data.email).first();
   if (exists) fail(409, 'Este email já está cadastrado');
@@ -123,6 +154,7 @@ auth.post('/register', async (c) => {
 });
 
 auth.post('/login', async (c) => {
+  enforceRateLimit(c, 'auth:login', 15, 900);
   const data = await body(c, z.object({ email: emailSchema, password: z.string().max(200) }));
   const user = await c.env.DB.prepare('SELECT * FROM users WHERE email = ?').bind(data.email).first<UserRow>();
   if (!user?.password_hash || !(await verifyPassword(data.password, user.password_hash))) {

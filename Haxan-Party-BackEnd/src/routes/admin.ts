@@ -4,10 +4,12 @@ import { z } from 'zod';
 import type { AppEnv, Env } from '../types';
 import { GAME_IDS } from '../types';
 import { body, fail, now, parseJson } from '../lib/http';
+import { enforceRateLimit } from '../lib/rateLimit';
 import { signAdminToken, verifyAdminToken } from '../auth/tokens';
+import { timingSafeEqual } from '../auth/password';
 import { themeOut, type ThemeRow } from './content';
 import { ensureSuperTrunfoSchema } from '../lib/supertrunfoInit';
-import { uploadToR2 } from './images';
+import { ALLOWED_FOLDERS, uploadToR2 } from './images';
 
 const loginSchema = z.object({
   secret: z.string().min(1),
@@ -157,11 +159,12 @@ export const admin = new Hono<AppEnv>();
 
 /** Autentica o administrador com ADMIN_SECRET e emite um JWT admin. */
 admin.post('/login', async (c) => {
+  enforceRateLimit(c, 'admin:login', 10, 900);
   const { secret } = await body(c, loginSchema);
   if (!c.env.ADMIN_SECRET) {
     fail(500, 'ADMIN_SECRET não configurado no servidor');
   }
-  if (secret !== c.env.ADMIN_SECRET) {
+  if (!(await timingSafeEqual(secret, c.env.ADMIN_SECRET))) {
     fail(401, 'Senha administrativa inválida');
   }
   return c.json({ token: await signAdminToken(c.env) });
@@ -188,6 +191,9 @@ admin.get('/games', async (c) => {
 /** Lista todos os temas oficiais de um jogo (inclusive inativos) com contagem de itens. */
 admin.get('/games/:gameId/themes', async (c) => {
   const gameId = c.req.param('gameId');
+  if (!(GAME_IDS as readonly string[]).includes(gameId)) {
+    fail(400, 'Jogo inválido');
+  }
   if (gameId === 'supertrunfo') {
     await ensureSuperTrunfoSchema(c.env);
   }
@@ -470,6 +476,10 @@ admin.delete('/images', async (c) => {
   if (!c.env.IMAGES) fail(500, 'Bucket R2 IMAGES não configurado');
   const key = c.req.query('key');
   if (!key) fail(400, 'Informe a key da imagem');
+  const [folder, ...rest] = key.split('/');
+  if (!ALLOWED_FOLDERS.has(folder) || rest.length !== 1 || !rest[0] || rest[0].includes('..')) {
+    fail(400, 'Key de imagem inválida');
+  }
   await c.env.IMAGES.delete(key);
   return c.json({ ok: true });
 });

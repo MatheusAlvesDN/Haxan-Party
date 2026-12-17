@@ -122,20 +122,21 @@ export default function App() {
 
   // Recarregou a página no meio de uma sala → tenta voltar para ela
   useEffect(() => {
-    if (!user) return;
+    if (!ready || !user) return;
     let saved: { code: string; name: string } | null = null;
     try {
       saved = JSON.parse(sessionStorage.getItem(LAST_ROOM_KEY) || 'null');
     } catch {}
-    if (!saved || gameClient.room) return;
+    if (!saved || saved.code.startsWith('L') || gameClient.room) return;
     gameClient
       .join(saved.code, saved.name, localStorage.getItem('ito_player_avatar') || undefined)
       .then(() => setScreen('room'))
       .catch(() => sessionStorage.removeItem(LAST_ROOM_KEY));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id]);
+  }, [ready, user?.id]);
 
   const rememberRoom = (code: string, name: string) => {
+    if (code.startsWith('L')) return;
     try {
       sessionStorage.setItem(LAST_ROOM_KEY, JSON.stringify({ code, name }));
     } catch {}

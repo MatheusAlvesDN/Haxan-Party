@@ -77,7 +77,7 @@ export class RoomDO extends DurableObject<Env> {
 
   /** Cria a sala. Retorna false se o código já está em uso por alguém conectado. */
   async init(args: CreateRoomArgs): Promise<boolean> {
-    if (this.room && this.ctx.getWebSockets().length > 0) return false;
+    if (this.room) return false;
     await this.ctx.storage.deleteAll();
     const seats: SeatRec[] =
       args.kind === 'local'
@@ -134,7 +134,12 @@ export class RoomDO extends DurableObject<Env> {
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server, [connId]);
     server.serializeAttachment({ seatId: null, connId, userId, userName, joined: false } satisfies Attachment);
-    return new Response(null, { status: 101, webSocket: client });
+    const wsProto = request.headers.get('X-WS-Protocol');
+    return new Response(null, {
+      status: 101,
+      webSocket: client,
+      ...(wsProto ? { headers: { 'Sec-WebSocket-Protocol': wsProto } } : {}),
+    });
   }
 
   async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer) {
@@ -176,8 +181,10 @@ export class RoomDO extends DurableObject<Env> {
         return;
       }
       case 'LEAVE': {
-        ws.close(1000, 'Saiu da sala');
         await this.onDisconnect(att, ws);
+        try {
+          ws.close(1000, 'Saiu da sala');
+        } catch {}
         return;
       }
     }
@@ -193,7 +200,13 @@ export class RoomDO extends DurableObject<Env> {
   }
 
   async alarm() {
-    if (this.ctx.getWebSockets().length === 0) {
+    const joined = this.ctx.getWebSockets().filter((s) => this.att(s)?.joined);
+    if (joined.length === 0) {
+      for (const ws of this.ctx.getWebSockets()) {
+        try {
+          ws.close(1000, 'Sala expirada');
+        } catch {}
+      }
       await this.ctx.storage.deleteAll();
       this.room = null;
       this.game = null;
@@ -207,8 +220,17 @@ export class RoomDO extends DurableObject<Env> {
     if (room.kind === 'online') {
       const name = String(msg.playerName || att.userName).trim().slice(0, 40) || 'Jogador';
       const avatar = typeof msg.avatar === 'string' ? msg.avatar.slice(0, 200) : undefined;
-      let seat = room.seats.find((s) => s.id === att.connId);
+      let seat =
+        room.seats.find((s) => s.id === att.connId) ??
+        (room.stage === 'playing'
+          ? room.seats.find((s) => s.userId === att.userId && !this.isConnected(s.id, ws))
+          : undefined);
       if (!seat) {
+        if (room.stage === 'playing') {
+          this.send(ws, { type: 'ERROR', message: 'A partida já está em andamento.' });
+          ws.close(4003, 'Partida em andamento');
+          return;
+        }
         if (room.seats.length >= MAX_SEATS) {
           this.send(ws, { type: 'ERROR', message: 'Sala cheia' });
           ws.close(4003, 'Sala cheia');
@@ -232,19 +254,26 @@ export class RoomDO extends DurableObject<Env> {
   private async onDisconnect(att: Attachment, ws: WebSocket) {
     const room = this.room;
     if (!room || !att.joined) return;
-    // a mesma aba já reconectou?
+    att.joined = false;
+    try {
+      ws.serializeAttachment(att);
+    } catch {}
+    // a mesma aba ou assento já reconectou?
     if (this.ctx.getWebSockets(att.connId).some((s) => s !== ws)) return;
+    if (att.seatId && this.isConnected(att.seatId, ws)) return;
 
     if (room.kind === 'online' && att.seatId) {
       const inGame = this.game?.seatIds.includes(att.seatId);
       // fora de uma partida o assento é liberado; durante a partida fica (pode reconectar)
       if (!inGame) room.seats = room.seats.filter((s) => s.id !== att.seatId);
       if (room.hostSeatId === att.seatId) {
-        const next = room.seats.find((s) => s.id !== att.seatId && this.isConnected(s.id, ws));
+        const next = room.seats.find(
+          (s) => s.id !== att.seatId && this.isConnected(s.id, ws) && (!this.game || this.game.seatIds.includes(s.id)),
+        );
         room.hostSeatId = next?.id ?? (inGame ? att.seatId : null);
       }
     }
-    if (this.ctx.getWebSockets().filter((s) => s !== ws).length === 0) {
+    if (this.ctx.getWebSockets().filter((s) => s !== ws && this.att(s)?.joined).length === 0) {
       await this.ctx.storage.setAlarm(Date.now() + EMPTY_ROOM_TTL_MS);
     }
     await this.commit(ws);
@@ -329,11 +358,17 @@ export class RoomDO extends DurableObject<Env> {
       }
       try {
         const content = await loadGameContent(this.env, room.gameMode, themeIds as string[], room.createdBy);
+        this.pruneDisconnectedSeats();
+        const activeSeats = room.kind === 'local' ? room.seats : room.seats.filter((s) => this.isConnected(s.id));
+        if (activeSeats.length < engine.minPlayers) {
+          error = `São necessários pelo menos ${engine.minPlayers} jogadores.`;
+          return;
+        }
         const state = engine.init(
-          { seats, config: (config ?? {}) as GameConfig, content, local: room.kind === 'local' },
+          { seats: activeSeats, config: (config ?? {}) as GameConfig, content, local: room.kind === 'local' },
           { rng: cryptoRng, now: Date.now() },
         );
-        this.game = { mode: room.gameMode, seatIds: seats.map((s) => s.id), state };
+        this.game = { mode: room.gameMode, seatIds: activeSeats.map((s) => s.id), state };
         room.stage = 'playing';
         room.themeIds = content.map((t) => t.id);
         room.themeNames = content.map((t) => t.name);
@@ -428,7 +463,9 @@ export class RoomDO extends DurableObject<Env> {
   // ---------------------------------------------------------------- utilitários
 
   private isConnected(seatId: string, except?: WebSocket) {
-    return this.ctx.getWebSockets(seatId).some((ws) => ws !== except);
+    return this.ctx
+      .getWebSockets()
+      .some((ws) => ws !== except && this.att(ws)?.joined && this.att(ws)?.seatId === seatId);
   }
 
   private att(ws: WebSocket): Attachment | null {

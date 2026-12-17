@@ -21,7 +21,7 @@ translator.post('/run', requireAuth, async (c) => {
     c,
     z.object({
       text: z.string().trim().min(1, 'Digite um texto').max(5000),
-      chain: z.array(z.string()).max(100),
+      chain: z.array(z.string()).min(1, 'Selecione pelo menos 1 idioma').max(100),
       settings: z
         .object({
           obfuscateNames: z.boolean().default(false),

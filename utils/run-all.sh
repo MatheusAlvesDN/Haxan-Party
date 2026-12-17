@@ -13,9 +13,13 @@ echo "  - App:     http://localhost:5174 (ou porta subsequente)"
 echo "Pressione Ctrl+C para encerrar todos os processos."
 echo "==================================================="
 
-# Autenticação Cloudflare D1 Remoto (Workers + D1)
-export CLOUDFLARE_API_TOKEN="cfut_VFipLxSo2qhhv7SIr9dgezGo29ZDZ1a1FTvVr9kP82313fad"
-export CLOUDFLARE_ACCOUNT_ID="35c1a2a02bb0619469f5c89ffe75bc51"
+# Autenticação Cloudflare D1 Remoto via variáveis de ambiente ou `wrangler login`
+if [ -f "$ROOT_DIR/Haxan-Party-BackEnd/.env" ]; then
+    set -a
+    # shellcheck disable=SC1091
+    source "$ROOT_DIR/Haxan-Party-BackEnd/.env"
+    set +a
+fi
 
 # 1. Verificação de dependências
 for dir in "Haxan-Party-BackEnd" "Haxan-Party-WEB" "Haxan-Party-ADMIN" "Haxan-Party-APP"; do

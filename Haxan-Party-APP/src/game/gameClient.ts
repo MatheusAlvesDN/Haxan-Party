@@ -128,11 +128,12 @@ export class GameClient {
   private async open(first: boolean): Promise<void> {
     const token = await getFreshAccessToken();
     if (!token) throw new Error('Entre (ou jogue como convidado) para continuar.');
+    if (this.closedByUser) return;
     this.status = first ? 'connecting' : 'reconnecting';
     this.emit();
 
     return new Promise((resolve, reject) => {
-      const ws = new WebSocket(api.rooms.wsUrl(this.code!, token, getClientId()));
+      const ws = new WebSocket(api.rooms.wsUrl(this.code!, getClientId()), ['haxan-v1', `bearer.${token}`]);
       this.ws = ws;
       let settled = false;
 
@@ -174,14 +175,18 @@ export class GameClient {
           this.emit();
           return;
         }
-        if (this.closedByUser || e.code === 4000 || e.code === 4003) return;
+        if (this.closedByUser || e.code === 4000 || e.code === 4003) {
+          this.status = 'closed';
+          this.emit();
+          return;
+        }
         this.scheduleReconnect();
       };
     });
   }
 
   private scheduleReconnect() {
-    if (!this.code) return;
+    if (!this.code || this.closedByUser) return;
     if (this.attempts >= 6) {
       this.status = 'closed';
       this.events.onError?.('Conexão perdida com a sala.');

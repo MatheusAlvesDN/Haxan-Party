@@ -6,7 +6,7 @@
 // Somente tipos e constantes simples (sem dependências).
 // ============================================================================
 
-export type GameMode = 'classic' | 'impostor' | 'whoami' | 'whatdoyouknow';
+export type GameMode = 'classic' | 'impostor' | 'whoami' | 'whatdoyouknow' | 'supertrunfo';
 export type RoomKind = 'local' | 'online';
 export type RoomStage = 'lobby' | 'setup' | 'playing';
 
@@ -224,14 +224,84 @@ export type WhatDoYouKnowAction =
   | { type: 'NEXT_ROUND' }
   | TimerAction;
 
+// ---------------------------------------------------------------- Super Trunfo
+export interface SuperTrunfoAttribute {
+  key: string;
+  name: string;
+  unit: string;
+  higherWins: boolean;
+}
+
+export interface SuperTrunfoCard {
+  id: string;
+  name: string;
+  subtitle: string;
+  imageUrl?: string | null;
+  isSuperTrunfo: boolean;
+  values: Record<string, number>;
+}
+
+export type SuperTrunfoPhase = 'pass' | 'choosing' | 'reveal' | 'finished';
+
+export interface SuperTrunfoPlayerView {
+  seatId: string;
+  cardCount: number;
+  eliminated: boolean;
+}
+
+export interface SuperTrunfoPlayedCard {
+  seatId: string;
+  card: SuperTrunfoCard;
+}
+
+export interface SuperTrunfoView {
+  phase: SuperTrunfoPhase;
+  round: number;
+  themeName: string;
+  themeColor: string;
+  attributes: SuperTrunfoAttribute[];
+  turnSeatId: string;
+  potCount: number;
+  players: SuperTrunfoPlayerView[];
+  /** Carta do topo do jogador que está visualizando (ou do jogador da vez no modo local após revelar) */
+  myTopCard: SuperTrunfoCard | null;
+  /** Atributo escolhido na rodada atual (na fase reveal) */
+  chosenAttributeKey: string | null;
+  /** Cartas jogadas na rodada atual (visíveis apenas na fase reveal / finished) */
+  playedCards: SuperTrunfoPlayedCard[] | null;
+  /** Vencedor da rodada atual (null se houve empate ou antes do reveal) */
+  roundWinnerSeatId: string | null;
+  /** Se a rodada atual terminou em empate */
+  isTie: boolean;
+  /** Se a vitória da rodada foi por carta Super Trunfo */
+  wonBySuperTrunfo: boolean;
+  /** Vencedor final da partida */
+  matchWinnerSeatId: string | null;
+  timer: TimerView;
+}
+
+export type SuperTrunfoAction =
+  | { type: 'PASS_REVEAL' }
+  | { type: 'CHOOSE_ATTRIBUTE'; attributeKey: string }
+  | { type: 'NEXT_TURN' }
+  | { type: 'END_MATCH' }
+  | { type: 'RESTART' }
+  | TimerAction;
+
 // ---------------------------------------------------------------- Sala
 export type GameView =
   | { mode: 'classic'; state: ClassicView }
   | { mode: 'impostor'; state: ImpostorView }
   | { mode: 'whoami'; state: WhoAmIView }
-  | { mode: 'whatdoyouknow'; state: WhatDoYouKnowView };
+  | { mode: 'whatdoyouknow'; state: WhatDoYouKnowView }
+  | { mode: 'supertrunfo'; state: SuperTrunfoView };
 
-export type GameAction = ClassicAction | ImpostorAction | WhoAmIAction | WhatDoYouKnowAction;
+export type GameAction =
+  | ClassicAction
+  | ImpostorAction
+  | WhoAmIAction
+  | WhatDoYouKnowAction
+  | SuperTrunfoAction;
 
 export interface SeatView {
   id: string;
@@ -289,4 +359,5 @@ export const MIN_PLAYERS: Record<GameMode, number> = {
   impostor: 3,
   whoami: 2,
   whatdoyouknow: 3,
+  supertrunfo: 2,
 };

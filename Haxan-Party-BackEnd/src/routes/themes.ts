@@ -5,6 +5,7 @@ import type { AppEnv, Env } from '../types';
 import { body, fail, now } from '../lib/http';
 import { currentUser, requireAuth } from '../auth/middleware';
 import { loadThemeContent, themeOut, type ThemeRow } from './content';
+import { deleteR2ByUrls } from './images';
 
 const MAX_THEMES_PER_USER = 200;
 
@@ -171,7 +172,7 @@ themes.put('/:id', async (c) => {
        WHERE id = ? AND owner_id = ?`,
     ).bind(
       t.name,
-      t.description ?? '',
+      t.description === undefined ? existing.description : t.description,
       t.color ?? existing.color,
       t.textColor ?? existing.text_color,
       t.buttonColor === undefined ? existing.button_color : t.buttonColor,
@@ -189,6 +190,14 @@ themes.put('/:id', async (c) => {
 themes.delete('/:id', async (c) => {
   const uid = currentUser(c).id;
   const existing = await ownTheme(c.env, uid, c.req.param('id'));
+  const cardsRes =
+    existing.game_id === 'supertrunfo'
+      ? await c.env.DB.prepare('SELECT image_url FROM supertrunfo_cards WHERE theme_id = ? AND image_url IS NOT NULL')
+          .bind(existing.id)
+          .all<{ image_url: string }>()
+          .catch(() => ({ results: [] as { image_url: string }[] }))
+      : { results: [] as { image_url: string }[] };
   await c.env.DB.prepare('DELETE FROM themes WHERE id = ? AND owner_id = ?').bind(existing.id, uid).run();
+  await deleteR2ByUrls(c.env, [existing.image_url, ...cardsRes.results.map((r) => r.image_url)]);
   return c.json({ ok: true });
 });

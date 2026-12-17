@@ -4,6 +4,7 @@ import type { AppEnv } from '../types';
 import { body, fail, now, parseJson } from '../lib/http';
 import { currentUser, requireAuth } from '../auth/middleware';
 import { getUser, userOut, type UserRow } from './auth';
+import { deleteR2ByUrls } from './images';
 
 export const me = new Hono<AppEnv>();
 me.use('*', requireAuth);
@@ -33,7 +34,23 @@ me.patch('/', async (c) => {
 
 /** Exclui a conta e todos os dados (temas, jogadores, configurações). */
 me.delete('/', async (c) => {
-  await c.env.DB.prepare('DELETE FROM users WHERE id = ?').bind(currentUser(c).id).run();
+  const uid = currentUser(c).id;
+  const [user, themesRes, cardsRes] = await Promise.all([
+    getUser(c.env, uid),
+    c.env.DB.prepare('SELECT image_url FROM themes WHERE owner_id = ? AND image_url IS NOT NULL').bind(uid).all<{ image_url: string }>(),
+    c.env.DB.prepare(
+      'SELECT c.image_url FROM supertrunfo_cards c JOIN themes t ON t.id = c.theme_id WHERE t.owner_id = ? AND c.image_url IS NOT NULL',
+    )
+      .bind(uid)
+      .all<{ image_url: string }>()
+      .catch(() => ({ results: [] as { image_url: string }[] })),
+  ]);
+  await c.env.DB.prepare('DELETE FROM users WHERE id = ?').bind(uid).run();
+  await deleteR2ByUrls(c.env, [
+    user?.avatar,
+    ...themesRes.results.map((r) => r.image_url),
+    ...cardsRes.results.map((r) => r.image_url),
+  ]);
   return c.json({ ok: true });
 });
 

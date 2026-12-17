@@ -296,6 +296,7 @@ export const whoamiEngine: GameEngine<WhoAmIState, WhoAmIAction, WhoAmIView, Par
         if (s.phase !== 'playing') return deny('Agora não.');
         const isPlayer = actor.seatId !== null && s.seatIds.includes(actor.seatId);
         if (!control && !isPlayer) return deny('Você não está nesta partida.');
+        if (!s.local && a.seatId === actor.seatId) return deny('Você não pode marcar o próprio palpite.');
         const i = idxOf(a.seatId);
         if (i < 0) return deny('Jogador inválido.');
         const p = s.players[i];
@@ -380,7 +381,10 @@ export const whoamiEngine: GameEngine<WhoAmIState, WhoAmIAction, WhoAmIView, Par
               seatId: o.seatId,
               score: s.assaultMode ? (o.totalScore ?? o.totalRounds) : o.matchesGuessed,
               won: s.assaultMode
-                ? !!best && (o.totalScore ?? o.totalRounds) === (best.totalScore ?? best.totalRounds)
+                ? !!best &&
+                  (o.totalScore ?? o.totalRounds) === (best.totalScore ?? best.totalRounds) &&
+                  o.matchesGuessed === best.matchesGuessed &&
+                  o.totalRounds === best.totalRounds
                 : !!best && best.matchesGuessed > 0 && o.matchesGuessed === best.matchesGuessed && o.totalRounds === best.totalRounds,
             })),
           },

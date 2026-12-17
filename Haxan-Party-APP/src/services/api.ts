@@ -86,7 +86,9 @@ export async function getFreshAccessToken(): Promise<string | null> {
   if (!s) return null;
   try {
     const [, payload] = s.accessToken.split('.');
-    const { exp } = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
+    const b64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+    const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
+    const { exp } = JSON.parse(atob(padded));
     if (exp * 1000 - Date.now() < 60_000) await refreshSession();
   } catch {
     await refreshSession();
@@ -295,15 +297,20 @@ export const api = {
       onEvent: (e: TranslatorEvent) => void,
       signal?: AbortSignal,
     ) {
-      const doFetch = () =>
-        fetch(`${API_BASE}/translator/run`, {
+      const doFetch = () => {
+        const token = session.get()?.accessToken;
+        return fetch(`${API_BASE}/translator/run`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.get()?.accessToken ?? ''}` },
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
           body: JSON.stringify(input),
           signal,
         });
+      };
       let res = await doFetch();
-      if (res.status === 401 && (await refreshSession())) res = await doFetch();
+      if (res.status === 401 && session.get() && (await refreshSession())) res = await doFetch();
       if (!res.ok || !res.body) {
         let detail = res.statusText;
         try {
@@ -314,17 +321,24 @@ export const api = {
       const reader = res.body.getReader();
       const dec = new TextDecoder();
       let buf = '';
+      const emitLine = (raw: string) => {
+        const line = raw.trim();
+        if (!line) return;
+        try {
+          onEvent(JSON.parse(line));
+        } catch {}
+      };
       for (;;) {
         const { value, done } = await reader.read();
         if (done) break;
         buf += dec.decode(value, { stream: true });
         let nl: number;
         while ((nl = buf.indexOf('\n')) >= 0) {
-          const line = buf.slice(0, nl).trim();
+          emitLine(buf.slice(0, nl));
           buf = buf.slice(nl + 1);
-          if (line) onEvent(JSON.parse(line));
         }
       }
+      if (buf.trim()) emitLine(buf);
     },
   },
 
@@ -337,9 +351,9 @@ export const api = {
     create: (body: { kind: 'online' } | { kind: 'local'; mode: GameId; players: string[] }) =>
       apiFetch<{ code: string }>('/rooms', { body }),
     get: (code: string) => apiFetch<{ code: string; kind: string; stage: string; players: number }>(`/rooms/${code}`),
-    wsUrl(code: string, token: string, clientId: string) {
+    wsUrl(code: string, clientId: string) {
       const origin = API_ORIGIN || window.location.origin;
-      return `${origin.replace(/^http/, 'ws')}/api/v1/rooms/${code}/ws?token=${encodeURIComponent(token)}&cid=${encodeURIComponent(clientId)}`;
+      return `${origin.replace(/^http/, 'ws')}/api/v1/rooms/${code}/ws?cid=${encodeURIComponent(clientId)}`;
     },
   },
 

@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { AppEnv, Env } from '../types';
 import { GAME_IDS } from '../types';
 import { parseJson } from '../lib/http';
+import { getUserGameStats } from '../lib/stats';
 import { currentUser, requireAuth } from '../auth/middleware';
 
 export const matchSchema = z.object({
@@ -65,7 +66,7 @@ export const history = new Hono<AppEnv>();
 /** GET /me/matches?limit=&before= — partidas que o usuário hospedou ou participou. */
 history.get('/me/matches', requireAuth, async (c) => {
   const uid = currentUser(c).id;
-  const limit = Math.min(Number(c.req.query('limit')) || 20, 100);
+  const limit = Math.max(1, Math.min(Number(c.req.query('limit')) || 20, 100));
   const before = Number(c.req.query('before')) || 2 ** 31;
   const { results } = await c.env.DB.prepare(
     `SELECT m.*, (SELECT json_group_array(json_object('name', p.player_name, 'userId', p.user_id, 'score', p.score, 'won', p.won))
@@ -98,20 +99,5 @@ history.get('/me/matches', requireAuth, async (c) => {
 
 /** GET /me/stats — agregados por modo de jogo. */
 history.get('/me/stats', requireAuth, async (c) => {
-  const uid = currentUser(c).id;
-  const { results } = await c.env.DB.prepare(
-    `SELECT m.game_mode AS gameMode,
-            count(DISTINCT m.id) AS played,
-            count(DISTINCT CASE WHEN p.won = 1 THEN m.id END) AS wins,
-            COALESCE(sum(p.score), 0) AS totalScore,
-            max(m.ended_at) AS lastPlayedAt
-     FROM matches m
-     LEFT JOIN match_players p ON p.match_id = m.id AND p.user_id = ?1
-     WHERE m.host_user_id = ?1 OR p.user_id IS NOT NULL
-     GROUP BY m.game_mode`,
-  )
-    .bind(uid)
-    .all<{ gameMode: string; played: number; wins: number; totalScore: number; lastPlayedAt: number }>();
-  const totals = results.reduce((a, r) => ({ played: a.played + r.played, wins: a.wins + r.wins }), { played: 0, wins: 0 });
-  return c.json({ totals, byGame: results });
+  return c.json(await getUserGameStats(c.env, currentUser(c).id));
 });

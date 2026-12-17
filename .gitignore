@@ -17,7 +17,6 @@ build/
 **/android/app/build/
 **/android/build/
 *.apk
-!Haxan-Party-WEB/public/*.apk
 *.aab
 *.dex
 *.class

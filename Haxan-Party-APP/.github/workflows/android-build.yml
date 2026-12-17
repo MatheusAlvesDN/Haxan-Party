@@ -24,7 +24,7 @@ jobs:
         uses: actions/setup-java@v3
         with:
           distribution: 'zulu'
-          java-version: '17'
+          java-version: '21'
 
       # 3. Instala o Node.js
       - name: Setup Node.js
@@ -54,7 +54,7 @@ jobs:
           # Se o arquivo de config não existir, cria um automaticamente
           if [ ! -f "capacitor.config.ts" ] && [ ! -f "capacitor.config.json" ]; then
             echo "Configuração ausente. Inicializando Capacitor automaticamente..."
-            npx cap init ITO com.ito.app --web-dir=dist
+            npx cap init "Party Games" com.partygames.app --web-dir=dist
           fi
 
           # Adiciona a plataforma Android se a pasta não existir

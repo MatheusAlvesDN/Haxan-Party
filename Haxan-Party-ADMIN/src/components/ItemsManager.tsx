@@ -204,6 +204,10 @@ export function ItemsManager({ theme, onCountChange }: ItemsManagerProps) {
       toast.error('Defina pelo menos 1 atributo para o tema');
       return;
     }
+    if (new Set(cleaned.map((a) => a.key)).size !== cleaned.length) {
+      toast.error('Há atributos com chaves duplicadas. Use nomes distintos.');
+      return;
+    }
 
     setSavingAttrs(true);
     try {
@@ -369,8 +373,10 @@ export function ItemsManager({ theme, onCountChange }: ItemsManagerProps) {
   };
 
   const handleDelete = async (itemId: number) => {
+    if (!window.confirm(isSuperTrunfo ? 'Excluir esta carta?' : 'Excluir esta opção?')) return;
     try {
       await adminApi.deleteItem(theme.id, itemId);
+      if (editingId === itemId) setEditingId(null);
       const next = items.filter((it) => it.id !== itemId);
       setItems(next);
       onCountChange(theme.id, next.length);
@@ -437,15 +443,19 @@ export function ItemsManager({ theme, onCountChange }: ItemsManagerProps) {
               <button
                 type="button"
                 onClick={() =>
-                  setAttributes((prev) => [
-                    ...prev,
-                    {
-                      key: `attr_${prev.length + 1}`,
-                      name: '',
-                      unit: '',
-                      higherWins: true,
-                    },
-                  ])
+                  setAttributes((prev) => {
+                    let n = prev.length + 1;
+                    while (prev.some((a) => a.key === `attr_${n}`)) n++;
+                    return [
+                      ...prev,
+                      {
+                        key: `attr_${n}`,
+                        name: '',
+                        unit: '',
+                        higherWins: true,
+                      },
+                    ];
+                  })
                 }
                 disabled={attributes.length >= 8}
                 className="flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 px-2.5 py-1 text-xs font-medium text-slate-200 disabled:opacity-40"

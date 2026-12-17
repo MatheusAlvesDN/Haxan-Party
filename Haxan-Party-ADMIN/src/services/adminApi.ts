@@ -96,6 +96,7 @@ export function resolveAdminImageUrl(url?: string | null): string {
 export const getAdminToken = () => sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY);
 
 export const setAdminToken = (token: string, remember = true) => {
+  clearAdminToken();
   if (remember) localStorage.setItem(TOKEN_KEY, token);
   else sessionStorage.setItem(TOKEN_KEY, token);
 };
@@ -110,6 +111,22 @@ export const setOnUnauthorized = (cb: () => void) => {
   onUnauthorized = cb;
 };
 
+async function handleResponse<T>(res: Response, isLogin = false): Promise<T> {
+  if (res.status === 401 && !isLogin) {
+    clearAdminToken();
+    onUnauthorized?.();
+  }
+  const text = await res.text();
+  let data: { detail?: string } = {};
+  try {
+    data = text ? (JSON.parse(text) as { detail?: string }) : {};
+  } catch {}
+  if (!res.ok) {
+    throw new Error(data.detail || `Erro ${res.status}`);
+  }
+  return data as T;
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = getAdminToken();
   const headers: Record<string, string> = {
@@ -119,15 +136,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (token) headers.Authorization = `Bearer ${token}`;
 
   const res = await fetch(`${BASE_URL}/api/v1/admin${path}`, { ...init, headers });
-  if (res.status === 401 && path !== '/login') {
-    clearAdminToken();
-    onUnauthorized?.();
-  }
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error((data as { detail?: string }).detail || `Erro ${res.status}`);
-  }
-  return data as T;
+  return handleResponse<T>(res, path === '/login');
 }
 
 function getItemLabel(item: ThemeItem): string {
@@ -204,15 +213,7 @@ export const adminApi = {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
       body: form,
     });
-    if (res.status === 401) {
-      clearAdminToken();
-      onUnauthorized?.();
-    }
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      throw new Error((data as { detail?: string }).detail || `Erro ${res.status}`);
-    }
-    return data as R2ImageItem;
+    return handleResponse<R2ImageItem>(res);
   },
   listImages: (prefix?: string) =>
     request<{ items: R2ImageItem[] }>(

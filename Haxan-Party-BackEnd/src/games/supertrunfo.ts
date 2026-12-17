@@ -244,6 +244,7 @@ export const supertrunfoEngine: GameEngine<SuperTrunfoState, SuperTrunfoAction, 
             roundWinnerSeatId,
             isTie,
             wonBySuperTrunfo,
+            timer: newTimer(s.timer.durationSec),
           },
         };
       }
@@ -256,15 +257,13 @@ export const supertrunfoEngine: GameEngine<SuperTrunfoState, SuperTrunfoAction, 
 
         const active = activeSeatsWithCards(s);
         if (active.length <= 1) {
-          // Fim de partida: 1 sobrevivente (ou 0 se todos empataram na última carta)
-          let matchWinnerSeatId: string | null = active[0] ?? s.roundWinnerSeatId ?? null;
-          if (!matchWinnerSeatId && s.playedCards && s.playedCards.length > 0) {
-            matchWinnerSeatId = s.turnSeatId;
-          }
+          // Fim de partida: 1 sobrevivente (ou null se todos empataram na última carta)
+          const matchWinnerSeatId: string | null = active[0] ?? s.roundWinnerSeatId ?? null;
           const finishedState: SuperTrunfoState = {
             ...s,
             phase: 'finished',
             matchWinnerSeatId,
+            timer: newTimer(s.timer.durationSec),
           };
           return {
             state: finishedState,
@@ -286,6 +285,7 @@ export const supertrunfoEngine: GameEngine<SuperTrunfoState, SuperTrunfoAction, 
             roundWinnerSeatId: null,
             isTie: false,
             wonBySuperTrunfo: false,
+            timer: newTimer(s.timer.durationSec),
           },
         };
       }
@@ -305,11 +305,12 @@ export const supertrunfoEngine: GameEngine<SuperTrunfoState, SuperTrunfoAction, 
             topSeats.push(id);
           }
         }
-        const matchWinnerSeatId = topSeats.length === 1 ? topSeats[0] : topSeats[0] ?? null;
+        const matchWinnerSeatId = topSeats.length === 1 ? topSeats[0] : null;
         const finishedState: SuperTrunfoState = {
           ...s,
           phase: 'finished',
           matchWinnerSeatId,
+          timer: newTimer(s.timer.durationSec),
         };
         return {
           state: finishedState,

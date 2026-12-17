@@ -7,8 +7,13 @@ BACKEND_DIR="$ROOT_DIR/Haxan-Party-BackEnd"
 DB_NAME="${1:-haxan-party}"
 SQL_FILE="${2:-d1_seed.sql}"
 
-export CLOUDFLARE_API_TOKEN="cfut_VFipLxSo2qhhv7SIr9dgezGo29ZDZ1a1FTvVr9kP82313fad"
-export CLOUDFLARE_ACCOUNT_ID="35c1a2a02bb0619469f5c89ffe75bc51"
+# Carregue CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID do ambiente (ou use `wrangler login`)
+if [ -f "$BACKEND_DIR/.env" ]; then
+    set -a
+    # shellcheck disable=SC1091
+    source "$BACKEND_DIR/.env"
+    set +a
+fi
 
 echo "==================================================="
 echo "☁️  Executando SQL no Cloudflare D1 (REMOTO)"

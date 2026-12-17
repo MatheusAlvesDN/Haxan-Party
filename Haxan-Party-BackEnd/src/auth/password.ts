@@ -18,18 +18,45 @@ export async function hashPassword(password: string): Promise<string> {
 
 export async function verifyPassword(password: string, stored: string): Promise<boolean> {
   const [scheme, iter, saltB64, hashB64] = stored.split('$');
-  if (scheme !== 'pbkdf2' || !iter || !saltB64 || !hashB64) return false;
-  const actual = new Uint8Array(await derive(password, unb64(saltB64), Number(iter)));
-  const expected = unb64(hashB64);
-  if (actual.length !== expected.length) return false;
-  let diff = 0;
-  for (let i = 0; i < actual.length; i++) diff |= actual[i] ^ expected[i];
-  return diff === 0;
+  const iterations = Number(iter);
+  if (
+    scheme !== 'pbkdf2' ||
+    !Number.isInteger(iterations) ||
+    iterations <= 0 ||
+    iterations > ITERATIONS ||
+    !saltB64 ||
+    !hashB64
+  ) {
+    return false;
+  }
+  try {
+    const actual = new Uint8Array(await derive(password, unb64(saltB64), iterations));
+    const expected = unb64(hashB64);
+    if (actual.length !== expected.length) return false;
+    let diff = 0;
+    for (let i = 0; i < actual.length; i++) diff |= actual[i] ^ expected[i];
+    return diff === 0;
+  } catch {
+    return false;
+  }
 }
 
 export async function sha256Hex(s: string): Promise<string> {
   const d = await crypto.subtle.digest('SHA-256', enc.encode(s));
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** Comparação em tempo constante (via hash SHA-256 para não vazar tamanho). */
+export async function timingSafeEqual(a: string, b: string): Promise<boolean> {
+  const [ha, hb] = await Promise.all([
+    crypto.subtle.digest('SHA-256', enc.encode(a)),
+    crypto.subtle.digest('SHA-256', enc.encode(b)),
+  ]);
+  const ua = new Uint8Array(ha);
+  const ub = new Uint8Array(hb);
+  let diff = 0;
+  for (let i = 0; i < ua.length; i++) diff |= ua[i] ^ ub[i];
+  return diff === 0;
 }
 
 export function randomToken(bytes = 32): string {

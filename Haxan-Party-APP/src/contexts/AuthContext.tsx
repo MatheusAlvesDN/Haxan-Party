@@ -75,6 +75,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } catch {}
       }
       session.set(null);
+      for (const k of ['ito_saved_players', 'ito_player_avatars', 'ito_player_name', 'ito_player_avatar', 'ito_user_avatar']) {
+        try {
+          localStorage.removeItem(k);
+        } catch {}
+      }
+      try {
+        sessionStorage.removeItem('ito_last_room');
+      } catch {}
     },
     refreshUser: async () => {
       session.updateUser(await api.me.get());

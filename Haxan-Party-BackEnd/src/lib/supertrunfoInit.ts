@@ -1,6 +1,7 @@
 import type { Env } from '../types';
 
 let initialized = false;
+let initPromise: Promise<void> | null = null;
 
 /**
  * Garante que o jogo 'supertrunfo', suas tabelas e temas iniciais existam no banco D1,
@@ -8,7 +9,9 @@ let initialized = false;
  */
 export async function ensureSuperTrunfoSchema(env: Env): Promise<void> {
   if (initialized) return;
-  try {
+  if (initPromise) return initPromise;
+  initPromise = (async () => {
+    try {
     await env.DB.batch([
       env.DB.prepare(
         `INSERT OR IGNORE INTO games (id, name, description, icon, sort_order)
@@ -135,7 +138,11 @@ export async function ensureSuperTrunfoSchema(env: Env): Promise<void> {
       ]);
     }
     initialized = true;
-  } catch (err) {
-    console.error('Erro ao garantir schema do Super Trunfo:', err);
-  }
+    } catch (err) {
+      console.error('Erro ao garantir schema do Super Trunfo:', err);
+    } finally {
+      initPromise = null;
+    }
+  })();
+  return initPromise;
 }

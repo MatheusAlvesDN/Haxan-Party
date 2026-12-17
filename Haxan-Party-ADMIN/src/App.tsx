@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Database,
   LogOut,
@@ -49,11 +49,12 @@ export function App() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTheme, setEditingTheme] = useState<AdminTheme | null>(null);
   const [mediaGalleryOpen, setMediaGalleryOpen] = useState(false);
+  const themesReqId = useRef(0);
+  const [deletingThemeId, setDeletingThemeId] = useState<string | null>(null);
 
   useEffect(() => {
     setOnUnauthorized(() => {
       setAuthenticated(false);
-      toast.error('Sessão expirada. Faça login novamente.');
     });
 
     const token = getAdminToken();
@@ -88,18 +89,21 @@ export function App() {
   }, [authenticated]);
 
   const loadThemes = async (gameId: GameId, preserveId?: string) => {
+    const reqId = ++themesReqId.current;
     setLoadingThemes(true);
     if (!preserveId) setSelectedTheme(null);
     try {
       const list = await adminApi.getThemes(gameId);
+      if (reqId !== themesReqId.current) return;
       setThemes(list);
       const nextSelected =
         (preserveId ? list.find((t) => t.id === preserveId) : null) ?? list[0] ?? null;
       setSelectedTheme(nextSelected);
     } catch (err) {
+      if (reqId !== themesReqId.current) return;
       toast.error(err instanceof Error ? err.message : 'Erro ao carregar temas');
     } finally {
-      setLoadingThemes(false);
+      if (reqId === themesReqId.current) setLoadingThemes(false);
     }
   };
 
@@ -124,6 +128,7 @@ export function App() {
   };
 
   const handleDeleteTheme = async (theme: AdminTheme) => {
+    if (deletingThemeId === theme.id) return;
     if (
       !window.confirm(
         `Excluir o tema "${theme.name}" e TODAS as suas ${theme.items_count ?? 0} opções? Esta ação não pode ser desfeita.`,
@@ -131,12 +136,15 @@ export function App() {
     ) {
       return;
     }
+    setDeletingThemeId(theme.id);
     try {
       await adminApi.deleteTheme(theme.id);
       toast.success('Tema excluído');
       await loadThemes(selectedGameId);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Erro ao excluir tema');
+    } finally {
+      setDeletingThemeId(null);
     }
   };
 

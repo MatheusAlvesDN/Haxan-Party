@@ -2,8 +2,9 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppEnv, Env } from '../types';
 import { body, fail, parseJson } from '../lib/http';
+import { getUserGameStats } from '../lib/stats';
 import { currentUser, requireAuth } from '../auth/middleware';
-import { getUser, userOut, type UserRow } from './auth';
+import { getUser, publicUserOut, userOut, type UserRow } from './auth';
 
 export const friends = new Hono<AppEnv>();
 friends.use('*', requireAuth);
@@ -131,6 +132,14 @@ friends.post('/request', async (c) => {
        LOWER(email) = LOWER(?2) OR
        LOWER(display_name) = LOWER(?2)
      )
+     ORDER BY
+       CASE
+         WHEN UPPER(friend_code) = UPPER(?2) THEN 0
+         WHEN LOWER(email) = LOWER(?2) THEN 1
+         ELSE 2
+       END,
+       is_guest ASC,
+       created_at ASC
      LIMIT 1`,
   )
     .bind(uid, clean)
@@ -165,7 +174,7 @@ friends.post('/request', async (c) => {
       ok: true,
       status: 'accepted',
       message: `${target.display_name} já havia lhe enviado um pedido! Vocês agora são amigos.`,
-      user: userOut(target),
+      user: publicUserOut(target),
     });
   }
 
@@ -182,7 +191,7 @@ friends.post('/request', async (c) => {
       ok: true,
       status: 'pending',
       message: `Solicitação de amizade enviada para ${target.display_name}!`,
-      user: userOut(target),
+      user: publicUserOut(target),
     },
     201,
   );
@@ -279,25 +288,18 @@ friends.get('/:id/profile', async (c) => {
     }
   }
 
-  // Estatísticas de jogo do usuário
-  const { results: byGame } = await c.env.DB.prepare(
-    `SELECT m.game_mode AS gameMode,
-            count(DISTINCT m.id) AS played,
-            count(DISTINCT CASE WHEN p.won = 1 THEN m.id END) AS wins,
-            COALESCE(sum(p.score), 0) AS totalScore,
-            max(m.ended_at) AS lastPlayedAt
-     FROM matches m
-     LEFT JOIN match_players p ON p.match_id = m.id AND p.user_id = ?1
-     WHERE m.host_user_id = ?1 OR p.user_id IS NOT NULL
-     GROUP BY m.game_mode`,
-  )
-    .bind(target.id)
-    .all<{ gameMode: string; played: number; wins: number; totalScore: number; lastPlayedAt: number }>();
+  const canViewHistory = friendshipStatus === 'self' || friendshipStatus === 'friends';
+  if (!canViewHistory) {
+    return c.json({
+      user: publicUserOut(target),
+      friendshipStatus,
+      stats: { totals: { played: 0, wins: 0 }, byGame: [] },
+      recentMatches: [],
+    });
+  }
 
-  const totals = byGame.reduce(
-    (a, r) => ({ played: a.played + r.played, wins: a.wins + r.wins }),
-    { played: 0, wins: 0 },
-  );
+  // Estatísticas de jogo do usuário
+  const stats = await getUserGameStats(c.env, target.id);
 
   // Últimas partidas do usuário
   const { results: recentMatchesRaw } = await c.env.DB.prepare(
@@ -311,9 +313,9 @@ friends.get('/:id/profile', async (c) => {
     .all<{ id: string; gameMode: string; endedAt: number; won: number | null; score: number | null }>();
 
   return c.json({
-    user: userOut(target),
+    user: friendshipStatus === 'self' ? userOut(target) : publicUserOut(target),
     friendshipStatus,
-    stats: { totals, byGame },
+    stats,
     recentMatches: recentMatchesRaw.map((m) => ({
       id: m.id,
       gameMode: m.gameMode,

@@ -4,11 +4,12 @@ Sistema completo para jogos sociais / party games em grupo (*Ito*, *Impostor*, *
 
 ## 📁 Estrutura do Repositório
 
-O projeto é estruturado com repositórios e submódulos Git para cada aplicação:
+O projeto é estruturado em módulos independentes dentro do repositório:
 
 - **[`Haxan-Party-APP`](./Haxan-Party-APP)**: Aplicativo mobile Android & iOS desenvolvido com **Capacitor**, **React** e **TypeScript**, otimizado para celulares com feedback háptico e animações táteis.
 - **[`Haxan-Party-WEB`](./Haxan-Party-WEB)**: Aplicação web desenvolvida com **Vite**, **React** e **Tailwind CSS**, permitindo jogar diretamente pelo navegador com suporte a salas e QR code.
-- **[`Haxan-Party-BackEnd`](./Haxan-Party-BackEnd)**: Backend serverless em **Cloudflare Workers** com **D1 Database**, WebSockets para multiplayer em tempo real, autenticação Google OAuth e sincronização em nuvem.
+- **[`Haxan-Party-ADMIN`](./Haxan-Party-ADMIN)**: Painel administrativo em **Vite**, **React** e **Tailwind CSS** para gerenciar jogos, temas, cartas de Super Trunfo e galeria de imagens R2.
+- **[`Haxan-Party-BackEnd`](./Haxan-Party-BackEnd)**: Backend serverless em **Cloudflare Workers** com **D1 Database**, R2 Storage, Durable Objects para multiplayer em tempo real, Google OAuth e sincronização em nuvem.
 - **[`utils`](./utils)**: Coleção de scripts utilitários (`.sh` e `.bat`) para orquestrar instalação, execução concorrente e compilação dos módulos.
 
 ## 🚀 Como Iniciar
@@ -36,6 +37,13 @@ npm run dev
 #### Frontend Web (`Haxan-Party-WEB`)
 ```bash
 cd Haxan-Party-WEB
+npm install
+npm run dev
+```
+
+#### Painel Admin (`Haxan-Party-ADMIN`)
+```bash
+cd Haxan-Party-ADMIN
 npm install
 npm run dev
 ```

@@ -35,9 +35,17 @@ const createSchema = z.discriminatedUnion('kind', [
 rooms.post('/', requireAuth, async (c) => {
   const user = currentUser(c);
   let raw: unknown = {};
-  try {
-    raw = await c.req.json();
-  } catch {}
+  const text = await c.req.text();
+  if (text.trim()) {
+    try {
+      raw = JSON.parse(text);
+    } catch {
+      fail(400, 'JSON inválido');
+    }
+  }
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    fail(400, 'JSON inválido');
+  }
   const parsed = createSchema.safeParse({ kind: 'online', ...(raw as object) });
   if (!parsed.success) fail(400, parsed.error.issues[0]?.message ?? 'Dados inválidos');
   const args = parsed.data;
@@ -71,20 +79,29 @@ rooms.get('/:code', async (c) => {
 });
 
 /**
- * WebSocket da sala. Navegadores não enviam headers no WebSocket, então o access token
- * vai na query (?token=...&cid=<id da aba>).
+ * WebSocket da sala. Navegadores enviam o access token via Sec-WebSocket-Protocol
+ * (`haxan-v1, bearer.<token>`) para não expor o JWT na URL; mantém fallback em ?token= para compatibilidade.
  */
 rooms.get('/:code/ws', async (c) => {
   if (c.req.header('Upgrade') !== 'websocket') fail(400, 'Esperado WebSocket');
   const code = normalizeCode(c.req.param('code'));
   if (!validCode(code)) fail(404, 'Sala não encontrada');
-  const user = await verifyAccessToken(c.env, c.req.query('token') ?? '');
+
+  const rawProto = c.req.header('Sec-WebSocket-Protocol') ?? '';
+  const protocols = rawProto.split(',').map((p) => p.trim()).filter(Boolean);
+  const bearerProto = protocols.find((p) => p.startsWith('bearer.'));
+  const token = bearerProto ? bearerProto.slice('bearer.'.length) : (c.req.query('token') ?? '');
+
+  const user = await verifyAccessToken(c.env, token);
   if (!user) fail(401, 'Não autenticado');
 
   const headers = new Headers(c.req.raw.headers);
   headers.set('X-User-Id', user.id);
   headers.set('X-User-Name', encodeURIComponent(user.name).slice(0, 200));
   headers.set('X-Client-Id', (c.req.query('cid') ?? '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64));
+  if (protocols.includes('haxan-v1')) {
+    headers.set('X-WS-Protocol', 'haxan-v1');
+  }
   const stub = c.env.ROOMS.get(c.env.ROOMS.idFromName(code));
   return stub.fetch(new Request(c.req.raw.url, { headers }));
 });

@@ -7,7 +7,8 @@ const ACCESS_TTL = 15 * 60; // 15 min
 const REFRESH_TTL = 30 * 24 * 3600; // 30 dias
 
 const key = (env: Env) => {
-  const secret = env.JWT_SECRET || 'haxan-party-local-dev-jwt-secret-0123456789abcdef';
+  const secret = env.JWT_SECRET?.trim();
+  if (!secret) throw new Error('JWT_SECRET não configurado');
   return new TextEncoder().encode(secret);
 };
 

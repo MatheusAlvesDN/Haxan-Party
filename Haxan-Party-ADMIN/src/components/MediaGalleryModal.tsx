@@ -51,17 +51,28 @@ export function MediaGalleryModal({
   const [uploading, setUploading] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const loadReqId = useRef(0);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const loadImages = async (selectedFolder = folder) => {
+    const reqId = ++loadReqId.current;
     setLoading(true);
     try {
       const prefix = selectedFolder === 'all' ? undefined : `${selectedFolder}/`;
       const res = await adminApi.listImages(prefix);
+      if (reqId !== loadReqId.current) return;
       setItems(res.items);
     } catch (err) {
+      if (reqId !== loadReqId.current) return;
       toast.error(err instanceof Error ? err.message : 'Erro ao listar imagens do R2');
     } finally {
-      setLoading(false);
+      if (reqId === loadReqId.current) setLoading(false);
     }
   };
 
@@ -94,12 +105,17 @@ export function MediaGalleryModal({
     }
   };
 
-  const handleCopy = (item: R2ImageItem) => {
+  const handleCopy = async (item: R2ImageItem) => {
     const fullUrl = resolveAdminImageUrl(item.url);
-    navigator.clipboard.writeText(fullUrl);
-    setCopiedKey(item.key);
-    toast.success('URL da imagem copiada!');
-    setTimeout(() => setCopiedKey(null), 2000);
+    try {
+      await navigator.clipboard.writeText(fullUrl);
+      setCopiedKey(item.key);
+      toast.success('URL da imagem copiada!');
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopiedKey(null), 2000);
+    } catch {
+      toast.error('Não foi possível copiar a URL');
+    }
   };
 
   const handleDelete = async (item: R2ImageItem) => {
@@ -114,7 +130,7 @@ export function MediaGalleryModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
       <div className="w-full max-w-5xl max-h-[90vh] flex flex-col rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="border-b border-slate-800 px-6 py-4 flex flex-wrap items-center justify-between gap-3 bg-slate-950/60">

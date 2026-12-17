@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppEnv } from '../types';
+import { GAME_IDS } from '../types';
 import { body, fail } from '../lib/http';
 import { currentUser, requireAuth } from '../auth/middleware';
 
@@ -67,7 +68,7 @@ invites.post('/', async (c) => {
     z.object({
       friendId: z.string().min(1),
       roomCode: z.string().trim().min(3).max(12),
-      gameMode: z.string().min(1),
+      gameMode: z.enum(GAME_IDS),
     }),
   );
 
