@@ -26,5 +26,5 @@ export type AppEnv = {
   Variables: { user: AuthUser | null };
 };
 
-export const GAME_IDS = ['classic', 'impostor', 'whoami', 'whatdoyouknow', 'translator', 'supertrunfo'] as const;
+export const GAME_IDS = ['classic', 'impostor', 'whoami', 'whatdoyouknow', 'translator', 'supertrunfo', 'playedwith'] as const;
 export type GameId = (typeof GAME_IDS)[number];

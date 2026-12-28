@@ -15,6 +15,8 @@ import { friends } from './routes/friends';
 import { invites } from './routes/invites';
 import { admin } from './routes/admin';
 import { images } from './routes/images';
+import { football } from './routes/football';
+import { whoamiIf } from './routes/whoamiIf';
 
 export { RoomDO } from './rooms/RoomDO';
 
@@ -49,6 +51,8 @@ v1.route('/friends', friends);
 v1.route('/invites', invites);
 v1.route('/admin', admin);
 v1.route('/images', images);
+v1.route('/football', football);
+v1.route('/whoami-if', whoamiIf);
 app.route('/api/v1', v1);
 
 app.notFound((c) => c.json({ detail: 'Não encontrado' }, 404));

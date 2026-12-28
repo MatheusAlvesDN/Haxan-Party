@@ -18,6 +18,7 @@ const MODE_NAMES: Record<string, string> = {
   whatdoyouknow: 'O Que Você Sabe?',
   translator: 'Telefone Sem Fio',
   supertrunfo: 'Super Trunfo',
+  playedwith: 'Joguei Com',
 };
 
 export function GameInvitesBanner({ onAcceptInvite, inGameOrRoom = false }: GameInvitesBannerProps) {

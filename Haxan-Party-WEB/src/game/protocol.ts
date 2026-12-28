@@ -6,7 +6,7 @@
 // Somente tipos e constantes simples (sem dependências).
 // ============================================================================
 
-export type GameMode = 'classic' | 'impostor' | 'whoami' | 'whatdoyouknow' | 'supertrunfo';
+export type GameMode = 'classic' | 'impostor' | 'whoami' | 'whatdoyouknow' | 'supertrunfo' | 'playedwith';
 export type RoomKind = 'local' | 'online';
 export type RoomStage = 'lobby' | 'setup' | 'playing';
 
@@ -294,14 +294,16 @@ export type GameView =
   | { mode: 'impostor'; state: ImpostorView }
   | { mode: 'whoami'; state: WhoAmIView }
   | { mode: 'whatdoyouknow'; state: WhatDoYouKnowView }
-  | { mode: 'supertrunfo'; state: SuperTrunfoView };
+  | { mode: 'supertrunfo'; state: SuperTrunfoView }
+  | { mode: 'playedwith'; state: PlayedWithView };
 
 export type GameAction =
   | ClassicAction
   | ImpostorAction
   | WhoAmIAction
   | WhatDoYouKnowAction
-  | SuperTrunfoAction;
+  | SuperTrunfoAction
+  | PlayedWithAction;
 
 export interface SeatView {
   id: string;
@@ -360,4 +362,57 @@ export const MIN_PLAYERS: Record<GameMode, number> = {
   whoami: 2,
   whatdoyouknow: 3,
   supertrunfo: 2,
+  playedwith: 2,
 };
+
+// ---------------------------------------------------------------- Joguei Com
+export type PlayedWithPhase = 'selecting' | 'clue' | 'round_result' | 'ended';
+
+export interface PlayedWithClue {
+  playedWith: string;
+  playedWithImage?: string | null;
+  notPlayedWith: string;
+  notPlayedWithImage?: string | null;
+}
+
+export interface PlayedWithPlayerStatus {
+  seatId: string;
+  score: number;
+  guessed: boolean;
+  guessedAtClue: number | null;
+  pointsEarned: number;
+  guessedCurrentClue: boolean;
+  lastGuess: string | null;
+}
+
+export interface PlayedWithView {
+  phase: PlayedWithPhase;
+  round: number;
+  hostSeatId: string;
+  clueIndex: number;
+  currentPoints: number;
+  clues: PlayedWithClue[];
+  answer: string | null;
+  answerImageUrl: string | null;
+  answerDescription: string | null;
+  clubsSummary: string[];
+  players: PlayedWithPlayerStatus[];
+  timer: TimerView;
+}
+
+export type PlayedWithAction =
+  | {
+      type: 'START_ROUND';
+      answer: string;
+      aliases: string[];
+      imageUrl?: string | null;
+      description?: string | null;
+      clubsSummary?: string[];
+      clues: PlayedWithClue[];
+    }
+  | { type: 'SUBMIT_GUESS'; text: string }
+  | { type: 'NEXT_CLUE' }
+  | { type: 'REVEAL_ROUND' }
+  | { type: 'NEXT_ROUND' }
+  | { type: 'END_GAME' }
+  | TimerAction;

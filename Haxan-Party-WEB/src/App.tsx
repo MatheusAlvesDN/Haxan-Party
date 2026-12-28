@@ -15,6 +15,7 @@ import ThemeSelectionImpostor from './impostor/ThemeSelection';
 import ThemeSelectionWhoAmI from './whoami/ThemeSelection';
 import ThemeSelectionWhatDoYouKnow from './whatdoyouknow/ThemeSelection';
 import ThemeSelectionSuperTrunfo from './supertrunfo/ThemeSelection';
+import SetupScreenPlayedWith from './playedwith/SetupScreen';
 import TranslatorScreen from './translator/TranslatorScreen';
 import { PlayerRegistrationScreen, type AccentColor } from './components/common/PlayerRegistrationScreen';
 import { SyncWaitingScreen } from './components/common/SyncWaitingScreen';
@@ -34,6 +35,7 @@ const GameScreenImpostor = React.lazy(() => import('./impostor/GameScreen'));
 const GameScreenWhoAmI = React.lazy(() => import('./whoami/GameScreen'));
 const GameScreenWhatDoYouKnow = React.lazy(() => import('./whatdoyouknow/GameScreen'));
 const GameScreenSuperTrunfo = React.lazy(() => import('./supertrunfo/GameScreen'));
+const GameScreenPlayedWith = React.lazy(() => import('./playedwith/GameScreen'));
 
 export type GameMode = RoomGameMode | 'translator';
 
@@ -46,6 +48,7 @@ const ACCENT: Record<RoomGameMode, AccentColor> = {
   whoami: 'emerald',
   whatdoyouknow: 'rose',
   supertrunfo: 'yellow',
+  playedwith: 'emerald',
 };
 const TITLES: Record<RoomGameMode, string> = {
   classic: 'Jogadores (Clássico)',
@@ -53,6 +56,7 @@ const TITLES: Record<RoomGameMode, string> = {
   whoami: 'Jogadores (Quem Sou Eu)',
   whatdoyouknow: 'Jogadores (O Que Você Sabe?)',
   supertrunfo: 'Jogadores (Super Trunfo)',
+  playedwith: 'Jogadores (Joguei Com)',
 };
 const LAST_ROOM_KEY = 'ito_last_room';
 
@@ -65,7 +69,7 @@ function initialFromUrl(): { screen: Screen; mode: RoomGameMode; joinCode: strin
       return {
         screen: 'lobby-setup',
         mode:
-          mode === 'impostor' || mode === 'whoami' || mode === 'whatdoyouknow' || mode === 'supertrunfo'
+          mode === 'impostor' || mode === 'whoami' || mode === 'whatdoyouknow' || mode === 'supertrunfo' || mode === 'playedwith'
             ? mode
             : 'classic',
         joinCode: room.toUpperCase(),
@@ -183,7 +187,7 @@ export default function App() {
   };
 
   const handleAcceptInvite = (code: string, mode: string) => {
-    if (['classic', 'impostor', 'whoami', 'whatdoyouknow', 'supertrunfo'].includes(mode)) {
+    if (['classic', 'impostor', 'whoami', 'whatdoyouknow', 'supertrunfo', 'playedwith'].includes(mode)) {
       setGameMode(mode as RoomGameMode);
     }
     handleConnect('join', code);
@@ -255,6 +259,8 @@ export default function App() {
           return <ThemeSelectionWhatDoYouKnow onBack={onBack} onStart={(themes) => start(themes)} />;
         case 'supertrunfo':
           return <ThemeSelectionSuperTrunfo onBack={onBack} onStart={(themes) => start(themes)} />;
+        case 'playedwith':
+          return <SetupScreenPlayedWith onBack={onBack} onStart={() => start([])} />;
       }
     }
 
@@ -332,9 +338,10 @@ export default function App() {
             onSelectWhoAmI={pick('whoami')}
             onSelectWhatDoYouKnow={pick('whatdoyouknow')}
             onSelectSuperTrunfo={pick('supertrunfo')}
+            onSelectPlayedWith={pick('playedwith')}
             onSelectTranslator={() => setScreen('translator')}
             onJoinRoomCode={(code, mode) => {
-              if (mode && ['classic', 'impostor', 'whoami', 'whatdoyouknow', 'supertrunfo'].includes(mode)) {
+              if (mode && ['classic', 'impostor', 'whoami', 'whatdoyouknow', 'supertrunfo', 'playedwith'].includes(mode)) {
                 setGameMode(mode as RoomGameMode);
               }
               void handleConnect('join', code);
@@ -400,6 +407,8 @@ function renderGame(game: GameView, common: Omit<GameScreenProps<unknown>, 'view
       return <GameScreenWhatDoYouKnow {...common} view={game.state} />;
     case 'supertrunfo':
       return <GameScreenSuperTrunfo {...common} view={game.state} />;
+    case 'playedwith':
+      return <GameScreenPlayedWith {...common} view={game.state} />;
   }
 }
 

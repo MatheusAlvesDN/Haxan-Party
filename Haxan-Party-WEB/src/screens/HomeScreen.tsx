@@ -22,6 +22,7 @@ interface Props {
   onSelectWhoAmI: () => void;
   onSelectWhatDoYouKnow: () => void;
   onSelectSuperTrunfo?: () => void;
+  onSelectPlayedWith?: () => void;
   onSelectTranslator?: () => void;
   onOpenProfile?: () => void;
   onOpenFriends?: () => void;
@@ -32,7 +33,7 @@ interface Props {
 }
 
 export interface GameCatalogItem {
-  id: 'classic' | 'whoami' | 'impostor' | 'whatdoyouknow' | 'translator' | 'supertrunfo';
+  id: 'classic' | 'whoami' | 'impostor' | 'whatdoyouknow' | 'translator' | 'supertrunfo' | 'playedwith';
   name: string;
   shortTag: string;
   category: 'cooperativo' | 'deducao' | 'trivia';
@@ -68,6 +69,7 @@ const MODE_LABEL: Record<string, string> = {
   whatdoyouknow: 'O Que Você Sabe?',
   translator: 'Telefone Sem Fio',
   supertrunfo: 'Super Trunfo',
+  playedwith: 'Joguei Com',
 };
 
 function GameCard({ game }: { game: GameCatalogItem }) {
@@ -330,6 +332,24 @@ export function HomeScreen({
       icon: 'style',
       coverImage: '/assets/covers/supertrunfo.svg',
       action: onSelectSuperTrunfo || onSelectClassic,
+    },
+    {
+      id: 'playedwith',
+      name: 'Joguei Com',
+      shortTag: 'Futebol & Dedução via Wikidata',
+      category: 'trivia',
+      badgeLabel: 'Novo',
+      badgeBg: '#059669',
+      badgeText: '#FFFFFF',
+      badgeIcon: 'sports_soccer',
+      rating: '5.0',
+      description: 'O host escolhe um futebolista e dá 4 pistas ("Joguei com X, não joguei com Y"). Quem descobrir primeiro pontua mais!',
+      players: '2+ jogadores',
+      duration: '10 min por partida',
+      rewardLabel: 'Wikidata Ao Vivo',
+      icon: 'sports_soccer',
+      coverImage: '/assets/covers/whoami.svg',
+      action: onSelectPlayedWith || onSelectClassic,
     },
   ];
 

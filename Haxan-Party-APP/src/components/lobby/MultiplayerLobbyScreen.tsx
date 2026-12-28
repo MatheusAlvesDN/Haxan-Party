@@ -58,6 +58,16 @@ const AVAILABLE_MODES: {
     activeBorder: 'border-emerald-500 ring-2 ring-emerald-500/20 bg-emerald-50/40',
     icon: HelpCircle,
   },
+  {
+    id: 'playedwith',
+    title: 'Joguei Com',
+    subtitle: 'Futebol via Wikidata ao vivo',
+    minPlayers: 2,
+    tag: 'Novo',
+    iconBg: 'bg-emerald-50 text-emerald-600',
+    activeBorder: 'border-emerald-500 ring-2 ring-emerald-500/20 bg-emerald-50/40',
+    icon: HelpCircle,
+  },
 ];
 
 export const MultiplayerLobbyScreen = ({

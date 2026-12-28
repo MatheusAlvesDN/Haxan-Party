@@ -18,6 +18,7 @@ const MODE_LABEL: Record<string, string> = {
   whatdoyouknow: 'O Que Você Sabe?',
   translator: 'Telefone Sem Fio',
   supertrunfo: 'Super Trunfo',
+  playedwith: 'Joguei Com',
 };
 
 interface ProfileScreenProps {

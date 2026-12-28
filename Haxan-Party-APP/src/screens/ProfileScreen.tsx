@@ -17,6 +17,7 @@ const MODE_LABEL: Record<string, string> = {
   whoami: 'Quem Sou Eu?',
   whatdoyouknow: 'O Que Você Sabe?',
   translator: 'Telefone Sem Fio',
+  playedwith: 'Joguei Com',
 };
 
 const formatDate = (unix: number) =>

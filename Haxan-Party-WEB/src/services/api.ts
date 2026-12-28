@@ -114,7 +114,7 @@ export type ApiThemeResponse = {
   is_custom?: boolean;
 };
 
-export type GameId = 'classic' | 'impostor' | 'whoami' | 'whatdoyouknow' | 'translator' | 'supertrunfo';
+export type GameId = 'classic' | 'impostor' | 'whoami' | 'whatdoyouknow' | 'translator' | 'supertrunfo' | 'playedwith';
 
 export type CustomTheme = BaseTheme & {
   questions?: string[];
@@ -439,4 +439,45 @@ export const api = {
         { body: { action } },
       ),
   },
+
+  // --- futebol (Wikidata SPARQL em tempo real) ---
+  football: {
+    search: (q: string) => apiFetch<{ results: FootballSearchResult[] }>(`/football/search?q=${encodeURIComponent(q)}`),
+    player: (qid: string) => apiFetch<FootballerDetails>(`/football/player/${encodeURIComponent(qid)}`),
+    validatePair: (playerId: string, otherId: string) =>
+      apiFetch<PairValidationResult>(
+        `/football/validate-pair?playerId=${encodeURIComponent(playerId)}&otherId=${encodeURIComponent(otherId)}`,
+      ),
+  },
 };
+
+export interface FootballSearchResult {
+  qid: string;
+  name: string;
+  description: string;
+  imageUrl: string | null;
+}
+
+export interface RelatedPlayer {
+  qid: string;
+  name: string;
+  clubName: string;
+  imageUrl: string | null;
+  sitelinks: number;
+}
+
+export interface FootballerDetails {
+  qid: string;
+  name: string;
+  aliases: string[];
+  description: string;
+  imageUrl: string | null;
+  clubs: { clubQid: string; clubName: string; startYear: number | null; endYear: number | null }[];
+  teammates: RelatedPlayer[];
+  nonTeammates: RelatedPlayer[];
+}
+
+export interface PairValidationResult {
+  playedTogether: boolean;
+  sharedClubs: { clubName: string; period: string }[];
+}

@@ -17,6 +17,7 @@ const MODE_NAMES: Record<string, string> = {
   whoami: 'Quem Sou Eu?',
   whatdoyouknow: 'O Que Você Sabe?',
   translator: 'Telefone Sem Fio',
+  playedwith: 'Joguei Com',
 };
 
 export function GameInvitesBanner({ onAcceptInvite, inGameOrRoom = false }: GameInvitesBannerProps) {

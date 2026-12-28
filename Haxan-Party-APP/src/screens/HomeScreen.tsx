@@ -13,6 +13,7 @@ interface Props {
   onSelectImpostor: () => void;
   onSelectWhoAmI: () => void;
   onSelectWhatDoYouKnow: () => void;
+  onSelectPlayedWith?: () => void;
   onSelectTranslator?: () => void;
   onOpenProfile?: () => void;
   onOpenFriends?: () => void;
@@ -23,6 +24,7 @@ export function HomeScreen({
   onSelectImpostor,
   onSelectWhoAmI,
   onSelectWhatDoYouKnow,
+  onSelectPlayedWith,
   onOpenProfile,
   onOpenFriends,
 }: Props) {
@@ -189,6 +191,23 @@ export function HomeScreen({
             </div>
             <ChevronRight className="w-5 h-5 text-slate-300" />
           </div>
+
+          {onSelectPlayedWith && (
+            <div onClick={onSelectPlayedWith} className="bg-white rounded-3xl p-4 flex items-center gap-4 shadow-card cursor-pointer hover:shadow-soft transition-shadow border border-slate-100">
+              <div className="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center shrink-0 font-black text-xs">
+                JOG
+              </div>
+              <div className="flex-1 min-w-0">
+                <h4 className="font-bold text-slate-800 text-base truncate">Joguei Com</h4>
+                <p className="text-slate-500 text-xs truncate font-medium mb-2">Futebol via Wikidata ao vivo</p>
+                <div className="flex items-center gap-2">
+                  <TagChip label="2+" icon={<Users className="w-3 h-3" />} variant="neutral" />
+                  <TagChip label="Novo" variant="success" />
+                </div>
+              </div>
+              <ChevronRight className="w-5 h-5 text-slate-300" />
+            </div>
+          )}
 
         </div>
       </div>

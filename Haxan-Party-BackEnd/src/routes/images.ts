@@ -10,7 +10,7 @@ const ALLOWED_MIME: Record<string, string> = {
   'image/webp': 'webp',
   'image/gif': 'gif',
 };
-export const ALLOWED_FOLDERS = new Set(['avatars', 'themes', 'cards', 'general']);
+export const ALLOWED_FOLDERS = new Set(['avatars', 'themes', 'cards', 'general', 'whoami-if']);
 
 function detectImageMime(bytes: Uint8Array): string | null {
   if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
