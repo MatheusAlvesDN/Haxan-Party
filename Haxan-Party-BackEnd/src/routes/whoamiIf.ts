@@ -13,8 +13,9 @@ interface PersonRow {
   name: string;
   nickname: string;
   course: string;
-  campus: string;
   grad_year: number | null;
+  description: string;
+  studied_at_if: number;
   is_active: number;
   created_at: number;
   updated_at: number;
@@ -50,8 +51,9 @@ async function ensureWhoAmIIfSchema(env: Env): Promise<void> {
         name TEXT NOT NULL,
         nickname TEXT NOT NULL DEFAULT '',
         course TEXT NOT NULL DEFAULT '',
-        campus TEXT NOT NULL DEFAULT '',
         grad_year INTEGER,
+        description TEXT NOT NULL DEFAULT '',
+        studied_at_if INTEGER NOT NULL DEFAULT 1,
         is_active INTEGER NOT NULL DEFAULT 1,
         created_at INTEGER NOT NULL DEFAULT (unixepoch()),
         updated_at INTEGER NOT NULL DEFAULT (unixepoch())
@@ -88,6 +90,20 @@ async function ensureWhoAmIIfSchema(env: Env): Promise<void> {
       `CREATE INDEX IF NOT EXISTS idx_whoami_if_scores_rank ON whoami_if_scores(score DESC, created_at ASC)`,
     ),
   ]);
+  const cols = await env.DB.prepare(`PRAGMA table_info(whoami_if_people)`).all<{ name: string }>();
+  if (!cols.results.some((c) => c.name === 'studied_at_if')) {
+    await env.DB.prepare(
+      `ALTER TABLE whoami_if_people ADD COLUMN studied_at_if INTEGER NOT NULL DEFAULT 1`,
+    ).run();
+  }
+  if (!cols.results.some((c) => c.name === 'description')) {
+    await env.DB.prepare(
+      `ALTER TABLE whoami_if_people ADD COLUMN description TEXT NOT NULL DEFAULT ''`,
+    ).run();
+  }
+  if (cols.results.some((c) => c.name === 'campus')) {
+    await env.DB.prepare(`ALTER TABLE whoami_if_people DROP COLUMN campus`).run();
+  }
   schemaEnsured = true;
 }
 
@@ -110,8 +126,9 @@ const personJsonSchema = z.object({
   name: z.string().trim().min(1).max(120),
   nickname: z.string().trim().max(80).optional().default(''),
   course: z.string().trim().max(100).optional().default(''),
-  campus: z.string().trim().max(100).optional().default(''),
   gradYear: z.number().int().min(1900).max(2100).nullable().optional(),
+  description: z.string().trim().max(500).optional().default(''),
+  studiedAtIf: z.boolean().optional().default(true),
   isActive: z.boolean().optional().default(true),
   ifPhotos: z.array(photoInputSchema).max(20).optional().default([]),
   currentPhotos: z.array(photoInputSchema).max(20).optional().default([]),
@@ -152,8 +169,9 @@ function personOut(p: PersonRow, photos: PhotoRow[]) {
     name: p.name,
     nickname: p.nickname ?? '',
     course: p.course ?? '',
-    campus: p.campus ?? '',
     gradYear: p.grad_year ?? null,
+    description: p.description ?? '',
+    studiedAtIf: !!p.studied_at_if,
     isActive: !!p.is_active,
     ifPhotos,
     currentPhotos,
@@ -232,21 +250,27 @@ export const whoamiIf = new Hono<AppEnv>();
 whoamiIf.get('/people', async (c) => {
   await ensureWhoAmIIfSchema(c.env);
   const course = c.req.query('course')?.trim() || null;
-  const campus = c.req.query('campus')?.trim() || null;
   const yearRaw = c.req.query('year')?.trim();
   const year = yearRaw ? Number(yearRaw) : null;
+  const studiedRaw = c.req.query('studiedAtIf')?.trim().toLowerCase();
+  const studiedFilter =
+    studiedRaw === 'true' || studiedRaw === '1'
+      ? 1
+      : studiedRaw === 'false' || studiedRaw === '0'
+        ? 0
+        : null;
   const limit = Math.min(Math.max(Number(c.req.query('limit')) || 200, 1), 500);
 
   const { results } = await c.env.DB.prepare(
     `SELECT * FROM whoami_if_people
      WHERE is_active = 1
        AND (?1 IS NULL OR LOWER(course) = LOWER(?1))
-       AND (?2 IS NULL OR LOWER(campus) = LOWER(?2))
-       AND (?3 IS NULL OR grad_year = ?3)
+       AND (?2 IS NULL OR grad_year = ?2)
+       AND (?3 IS NULL OR studied_at_if = ?3)
      ORDER BY created_at DESC
      LIMIT ?4`,
   )
-    .bind(course, campus, Number.isInteger(year) ? year : null, limit)
+    .bind(course, Number.isInteger(year) ? year : null, studiedFilter, limit)
     .all<PersonRow>();
 
   return c.json({ people: await loadPeopleWithPhotos(c.env, results) });
@@ -260,16 +284,13 @@ whoamiIf.get('/people/:id', async (c) => {
   return c.json(enriched);
 });
 
-/** Lista opções únicas de curso, campus e ano para filtros na página do jogo. */
+/** Lista opções únicas de curso e ano para filtros na página do jogo. */
 whoamiIf.get('/filters', async (c) => {
   await ensureWhoAmIIfSchema(c.env);
-  const [courses, campuses, years] = await Promise.all([
+  const [courses, years] = await Promise.all([
     c.env.DB.prepare(
       `SELECT DISTINCT course FROM whoami_if_people WHERE is_active = 1 AND course != '' ORDER BY course COLLATE NOCASE`,
     ).all<{ course: string }>(),
-    c.env.DB.prepare(
-      `SELECT DISTINCT campus FROM whoami_if_people WHERE is_active = 1 AND campus != '' ORDER BY campus COLLATE NOCASE`,
-    ).all<{ campus: string }>(),
     c.env.DB.prepare(
       `SELECT DISTINCT grad_year FROM whoami_if_people WHERE is_active = 1 AND grad_year IS NOT NULL ORDER BY grad_year DESC`,
     ).all<{ grad_year: number }>(),
@@ -277,7 +298,6 @@ whoamiIf.get('/filters', async (c) => {
 
   return c.json({
     courses: courses.results.map((r) => r.course),
-    campuses: campuses.results.map((r) => r.campus),
     years: years.results.map((r) => r.grad_year),
   });
 });
@@ -351,8 +371,9 @@ whoamiIf.post('/admin/people', requireAdmin, async (c) => {
   let name = '';
   let nickname = '';
   let course = '';
-  let campus = '';
   let gradYear: number | null = null;
+  let description = '';
+  let studiedAtIf = true;
   let isActive = true;
   const photosToInsert: {
     id: string;
@@ -370,8 +391,9 @@ whoamiIf.post('/admin/people', requireAdmin, async (c) => {
     if (!name) fail(400, 'O nome da pessoa é obrigatório');
     nickname = String(form.get('nickname') ?? '').trim().slice(0, 80);
     course = String(form.get('course') ?? '').trim().slice(0, 100);
-    campus = String(form.get('campus') ?? '').trim().slice(0, 100);
     gradYear = parseOptionalInt(form.get('gradYear'));
+    description = String(form.get('description') ?? '').trim().slice(0, 500);
+    studiedAtIf = parseBoolField(form.get('studiedAtIf'), true);
     isActive = parseBoolField(form.get('isActive'), true);
 
     const ifFiles = extractFiles(form, ['ifPhotos', 'ifPhoto', 'if']);
@@ -402,8 +424,9 @@ whoamiIf.post('/admin/people', requireAdmin, async (c) => {
     name = data.name;
     nickname = data.nickname;
     course = data.course;
-    campus = data.campus;
     gradYear = data.gradYear ?? null;
+    description = data.description;
+    studiedAtIf = data.studiedAtIf;
     isActive = data.isActive;
 
     data.ifPhotos.forEach((ph, idx) => {
@@ -428,9 +451,19 @@ whoamiIf.post('/admin/people', requireAdmin, async (c) => {
 
   const stmts: D1PreparedStatement[] = [
     c.env.DB.prepare(
-      `INSERT INTO whoami_if_people (id, name, nickname, course, campus, grad_year, is_active, created_at, updated_at)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8)`,
-    ).bind(personId, name, nickname, course, campus, gradYear, isActive ? 1 : 0, ts),
+      `INSERT INTO whoami_if_people (id, name, nickname, course, grad_year, description, studied_at_if, is_active, created_at, updated_at)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?9)`,
+    ).bind(
+      personId,
+      name,
+      nickname,
+      course,
+      gradYear,
+      description,
+      studiedAtIf ? 1 : 0,
+      isActive ? 1 : 0,
+      ts,
+    ),
   ];
 
   for (const ph of photosToInsert) {
@@ -456,15 +489,16 @@ whoamiIf.put('/admin/people/:id', requireAdmin, async (c) => {
 
   await c.env.DB.prepare(
     `UPDATE whoami_if_people
-     SET name = ?1, nickname = ?2, course = ?3, campus = ?4, grad_year = ?5, is_active = ?6, updated_at = ?7
-     WHERE id = ?8`,
+     SET name = ?1, nickname = ?2, course = ?3, grad_year = ?4, description = ?5, studied_at_if = ?6, is_active = ?7, updated_at = ?8
+     WHERE id = ?9`,
   )
     .bind(
       data.name ?? existing.name,
       data.nickname ?? existing.nickname,
       data.course ?? existing.course,
-      data.campus ?? existing.campus,
       data.gradYear === undefined ? existing.grad_year : data.gradYear,
+      data.description ?? existing.description,
+      data.studiedAtIf === undefined ? existing.studied_at_if : data.studiedAtIf ? 1 : 0,
       data.isActive === undefined ? existing.is_active : data.isActive ? 1 : 0,
       now(),
       existing.id,

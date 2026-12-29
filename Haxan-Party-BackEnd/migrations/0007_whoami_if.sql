@@ -7,8 +7,9 @@ CREATE TABLE IF NOT EXISTS whoami_if_people (
   name TEXT NOT NULL,
   nickname TEXT NOT NULL DEFAULT '',
   course TEXT NOT NULL DEFAULT '',
-  campus TEXT NOT NULL DEFAULT '',
   grad_year INTEGER,
+  description TEXT NOT NULL DEFAULT '',
+  studied_at_if INTEGER NOT NULL DEFAULT 1,
   is_active INTEGER NOT NULL DEFAULT 1,
   created_at INTEGER NOT NULL DEFAULT (unixepoch()),
   updated_at INTEGER NOT NULL DEFAULT (unixepoch())

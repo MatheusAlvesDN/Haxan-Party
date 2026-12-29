@@ -9,6 +9,7 @@ import {
   EyeOff,
   Loader2,
   Gamepad2,
+  GraduationCap,
   Image as ImageIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -26,6 +27,7 @@ import { LoginScreen } from './components/LoginScreen';
 import { ThemeModal } from './components/ThemeModal';
 import { ItemsManager } from './components/ItemsManager';
 import { MediaGalleryModal } from './components/MediaGalleryModal';
+import { WhoAmIIfManager } from './components/WhoAmIIfManager';
 
 const DEFAULT_GAMES: AdminGame[] = [
   { id: 'classic', name: 'ITO Clássico', description: null, icon: 'Sparkles', sort_order: 0, themes_count: 0 },
@@ -42,6 +44,7 @@ export function App() {
 
   const [games, setGames] = useState<AdminGame[]>(DEFAULT_GAMES);
   const [selectedGameId, setSelectedGameId] = useState<GameId>('classic');
+  const [isWhoAmIIfSelected, setIsWhoAmIIfSelected] = useState(false);
   const [themes, setThemes] = useState<AdminTheme[]>([]);
   const [loadingThemes, setLoadingThemes] = useState(false);
   const [selectedTheme, setSelectedTheme] = useState<AdminTheme | null>(null);
@@ -108,9 +111,9 @@ export function App() {
   };
 
   useEffect(() => {
-    if (!authenticated) return;
+    if (!authenticated || isWhoAmIIfSelected) return;
     loadThemes(selectedGameId);
-  }, [authenticated, selectedGameId]);
+  }, [authenticated, selectedGameId, isWhoAmIIfSelected]);
 
   const handleToggleActive = async (theme: AdminTheme) => {
     try {
@@ -183,11 +186,14 @@ export function App() {
         {/* Seletor de Jogos */}
         <nav className="flex flex-wrap items-center gap-1.5">
           {games.map((g) => {
-            const active = g.id === selectedGameId;
+            const active = !isWhoAmIIfSelected && g.id === selectedGameId;
             return (
               <button
                 key={g.id}
-                onClick={() => setSelectedGameId(g.id)}
+                onClick={() => {
+                  setIsWhoAmIIfSelected(false);
+                  setSelectedGameId(g.id);
+                }}
                 className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
                   active
                     ? 'bg-blue-600 text-white shadow'
@@ -199,6 +205,17 @@ export function App() {
               </button>
             );
           })}
+          <button
+            onClick={() => setIsWhoAmIIfSelected(true)}
+            className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+              isWhoAmIIfSelected
+                ? 'bg-emerald-600 text-white shadow'
+                : 'bg-slate-800/70 text-slate-300 hover:bg-slate-800 hover:text-white'
+            }`}
+          >
+            <GraduationCap className="h-3.5 w-3.5" />
+            IF?
+          </button>
         </nav>
 
         <div className="flex items-center gap-2">
@@ -220,6 +237,9 @@ export function App() {
       </header>
 
       {/* Conteúdo Principal */}
+      {isWhoAmIIfSelected ? (
+        <WhoAmIIfManager />
+      ) : (
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-0 lg:overflow-hidden">
         {/* Coluna Esquerda: Temas */}
         <aside className="lg:col-span-4 xl:col-span-3 border-b lg:border-b-0 lg:border-r border-slate-800 bg-slate-900/30 flex flex-col min-h-0 lg:overflow-hidden">
@@ -349,6 +369,7 @@ export function App() {
           )}
         </main>
       </div>
+      )}
 
       {modalOpen && (
         <ThemeModal

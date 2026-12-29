@@ -66,6 +66,40 @@ export interface R2ImageItem {
   uploaded: string;
 }
 
+export interface WhoAmIIfPhoto {
+  id: string;
+  category: 'if' | 'current';
+  key: string;
+  url: string;
+  sortOrder: number;
+  createdAt: number;
+}
+
+export interface WhoAmIIfPerson {
+  id: string;
+  name: string;
+  nickname: string;
+  course: string;
+  gradYear: number | null;
+  description: string;
+  studiedAtIf: boolean;
+  isActive: boolean;
+  ifPhotos: WhoAmIIfPhoto[];
+  currentPhotos: WhoAmIIfPhoto[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface WhoAmIIfPersonUpdatePayload {
+  name?: string;
+  nickname?: string;
+  course?: string;
+  gradYear?: number | null;
+  description?: string;
+  studiedAtIf?: boolean;
+  isActive?: boolean;
+}
+
 export type ThemeItem = QuestionItem | PersonalityItem | ScenarioItem | SuperTrunfoCardItem;
 
 export interface ThemePayload {
@@ -223,5 +257,52 @@ export const adminApi = {
     request<{ ok: boolean }>(`/images?key=${encodeURIComponent(key)}`, {
       method: 'DELETE',
     }),
+};
+
+async function whoamiIfRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const token = getAdminToken();
+  const isForm = init.body instanceof FormData;
+  const headers: Record<string, string> = {
+    ...(isForm ? {} : { 'Content-Type': 'application/json' }),
+    ...(init.headers as Record<string, string> | undefined),
+  };
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const res = await fetch(`${BASE_URL}/api/v1/whoami-if/admin${path}`, { ...init, headers });
+  return handleResponse<T>(res);
+}
+
+export const whoamiIfApi = {
+  listPeople: async () => {
+    const res = await whoamiIfRequest<{ people: WhoAmIIfPerson[] }>('/people');
+    return res.people;
+  },
+  createPerson: (form: FormData) =>
+    whoamiIfRequest<WhoAmIIfPerson>('/people', { method: 'POST', body: form }),
+  updatePerson: (id: string, payload: WhoAmIIfPersonUpdatePayload) =>
+    whoamiIfRequest<WhoAmIIfPerson>(`/people/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  deletePerson: (id: string) =>
+    whoamiIfRequest<{ ok: boolean }>(`/people/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+  addPhotos: (personId: string, category: 'if' | 'current', files: File[]) => {
+    const form = new FormData();
+    form.append('category', category);
+    for (const file of files) {
+      form.append('photos', file);
+    }
+    return whoamiIfRequest<{ photos: WhoAmIIfPhoto[] }>(
+      `/people/${encodeURIComponent(personId)}/photos`,
+      { method: 'POST', body: form },
+    );
+  },
+  deletePhoto: (personId: string, photoId: string) =>
+    whoamiIfRequest<{ ok: boolean }>(
+      `/people/${encodeURIComponent(personId)}/photos/${encodeURIComponent(photoId)}`,
+      { method: 'DELETE' },
+    ),
 };
 
